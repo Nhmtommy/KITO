@@ -13,9 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Kito — Quotes and invoices for Ugandan business",
-  description:
-    "Create a UGX proforma with VAT, download a compliant PDF, and send it on WhatsApp in 90 seconds. Built for Ugandan SMEs.",
+  title: "Kito — Proforma workspace for Ugandan businesses",
+  description: "Prepare clear UGX proformas with VAT, mobile money details, and print-ready sharing.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -24,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

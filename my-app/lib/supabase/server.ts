@@ -1,28 +1,23 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import "server-only";
+
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+
+/** The privileged client can only be used by a local development server. */
+export function isLocalWorkspaceEnabled() {
+  return process.env.NODE_ENV === "development" && process.env.KITO_NO_AUTH_MODE === "true";
+}
 
 export async function createClient() {
-  const cookieStore = await cookies();
+  if (!isLocalWorkspaceEnabled()) {
+    throw new Error("The local workspace can only access Supabase during next dev with KITO_NO_AUTH_MODE=true.");
+  }
 
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          } catch {
-            // Called from a Server Component, where the response cannot be
-            // modified. Session refresh is handled by proxy.ts instead.
-          }
-        },
-      },
-    }
-  );
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceRoleKey) {
+    throw new Error("Local no-login mode needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+  }
+  return createSupabaseClient(url, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
 }
