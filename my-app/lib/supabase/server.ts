@@ -2,20 +2,20 @@ import "server-only";
 
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
-/** The privileged client can only be used by a local development server. */
+/** Temporary server-only workspace access until Clerk is added. */
 export function isLocalWorkspaceEnabled() {
-  return process.env.NODE_ENV === "development" && process.env.KITO_NO_AUTH_MODE === "true";
+  return true;
 }
 
 export async function createClient() {
   if (!isLocalWorkspaceEnabled()) {
-    throw new Error("The local workspace can only access Supabase during next dev with KITO_NO_AUTH_MODE=true.");
+    throw new Error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to enable the workspace.");
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceRoleKey) {
-    throw new Error("Local no-login mode needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+    throw new Error("The no-login workspace needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
   }
   return createSupabaseClient(url, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
