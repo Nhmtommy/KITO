@@ -95,42 +95,14 @@ export default async function DashboardPage() {
             <MetricCard label="Recent volume" value={formatMoney(recentVolume)} detail="Combined total of the latest 6" icon="∑" accent="green" />
           </section>
 
-          <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_310px]">
-            <section className="surface-card overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-5 py-5 sm:px-6">
-                <div><h2 className="text-base font-bold">Recent proformas</h2><p className="mt-1 text-xs text-muted">The latest documents saved to your workspace</p></div>
-                <Link href="/documents/new" className="text-xs font-bold text-accent transition hover:text-orange-300">Create new <span aria-hidden="true">↗</span></Link>
-              </div>
-              {recentDocuments.length ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left text-sm">
-                    <thead className="bg-surface/70 text-[10px] font-bold uppercase tracking-[0.15em] text-muted"><tr><th scope="col" className="px-6 py-3.5">Document</th><th scope="col" className="px-4 py-3.5">Customer</th><th scope="col" className="px-4 py-3.5">Date</th><th scope="col" className="px-6 py-3.5 text-right">Total</th><th scope="col" className="px-6 py-3.5">Status</th></tr></thead>
-                    <tbody>{recentDocuments.map((document) => {
-                      const client = Array.isArray(document.client) ? document.client[0] : document.client;
-                      return <tr key={document.id} className="border-t border-border-subtle transition hover:bg-hover/25">
-                        <td className="px-6 py-4"><Link href={`/documents/${document.id}`} className="font-mono text-xs font-semibold tabular-nums text-cyan hover:text-sky-300">{document.number}</Link></td>
-                        <td className="px-4 py-4 font-semibold text-primary">{client?.name ?? "—"}</td>
-                        <td className="px-4 py-4 text-xs text-secondary">{new Date(document.created_at).toLocaleDateString("en-UG", { dateStyle: "medium", timeZone: "UTC" })}</td>
-                        <td className="px-6 py-4 text-right font-mono text-xs font-semibold tabular-nums">{formatMoney(Number(document.total))}</td>
-                        <td className="px-6 py-4"><span className="inline-flex rounded-full border border-border-subtle bg-surface px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-secondary">{document.status}</span></td>
-                      </tr>;
-                    })}</tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="px-6 py-12 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent/10 text-xl text-accent">↗</div><h3 className="mt-4 text-sm font-bold">Your first proforma is one step away</h3><p className="mt-2 text-xs text-muted">Add a customer, then build a quote with VAT and mobile money details.</p><Link href="/clients" className="button-secondary mt-5">Add a customer</Link></div>
-              )}
-            </section>
-
-            <aside className="surface-card relative overflow-hidden p-5 sm:p-6">
+          <aside className="surface-card relative mt-5 max-w-2xl overflow-hidden p-5 sm:p-6">
               <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-accent/10 blur-3xl" />
               <div className="relative">
                 <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-accent"><span className="h-1.5 w-1.5 rounded-full bg-accent"/> Workspace insight</p>
                 {customerCount === 0 ? <><h2 className="mt-4 text-lg font-bold leading-snug">Save your first customer</h2><p className="mt-2 text-sm leading-6 text-secondary">Customer details are reused on every proforma, so you can get to the quote faster.</p><Link href="/clients" className="mt-5 inline-flex text-xs font-bold text-cyan hover:text-sky-300">Open customers <span className="ml-1">→</span></Link></> : !latestDocument ? <><h2 className="mt-4 text-lg font-bold leading-snug">Your customers are ready</h2><p className="mt-2 text-sm leading-6 text-secondary">Start a proforma and enter parts, labour, and VAT in one place.</p><Link href="/documents/new" className="mt-5 inline-flex text-xs font-bold text-cyan hover:text-sky-300">Create first proforma <span className="ml-1">→</span></Link></> : <><h2 className="mt-4 text-lg font-bold leading-snug">Latest document ready to share</h2><p className="mt-2 text-sm leading-6 text-secondary">{latestDocument.number} totals <span className="font-mono tabular-nums text-primary">{formatMoney(Number(latestDocument.total))}</span>. Open it to print or share on WhatsApp.</p><Link href={`/documents/${latestDocument.id}`} className="mt-5 inline-flex text-xs font-bold text-cyan hover:text-sky-300">View latest proforma <span className="ml-1">→</span></Link></>}
                 <div className="mt-6 border-t border-border-subtle pt-4 text-[11px] leading-5 text-muted">Proformas are estimates, not tax invoices. Kito keeps that distinction visible on every printout.</div>
               </div>
-            </aside>
-          </div>
+          </aside>
         </>
       )}
     </AppShell>

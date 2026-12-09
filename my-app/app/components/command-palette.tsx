@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 const commands = [
   { label: "Overview", description: "Open your proforma dashboard", href: "/dashboard", keywords: "home dashboard" },
+  { label: "Proformas", description: "Browse recent and all saved proformas", href: "/documents", keywords: "documents quotes estimates saved" },
   { label: "New proforma", description: "Prepare a customer estimate", href: "/documents/new", keywords: "create quote estimate" },
   { label: "Customers", description: "Manage saved customer details", href: "/clients", keywords: "clients contacts" },
   { label: "Business profile", description: "Update company and payment details", href: "/settings", keywords: "settings company" },
