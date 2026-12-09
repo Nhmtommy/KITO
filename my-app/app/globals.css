@@ -271,4 +271,14 @@ select.field-control {
     background: #fff !important;
     background-image: none !important;
   }
+
+  .a4-preview-frame {
+    width: auto !important;
+    height: auto !important;
+  }
+
+  .a4-preview-canvas {
+    width: auto !important;
+    transform: none !important;
+  }
 }
