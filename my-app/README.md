@@ -29,6 +29,8 @@ The main path through Kito is:
 5. Choose whether to include 18% VAT and set a validity date.
 6. Save the document, review it, then print it or open a prefilled WhatsApp message.
 
+The business profile also supports a PNG, JPG, or WebP logo up to 2 MB. Choose the image and click **Upload logo**; saving profile details alone does not upload the file. The logo is stored in Supabase Storage and shown in the business profile and proforma preview.
+
 The dashboard summarizes saved documents and customers. A printed proforma is clearly marked **NON-FISCAL** and includes a disclaimer. It is an estimate, not a tax invoice or fiscal receipt.
 
 The interface includes a product picker, a date picker, a command palette, a responsive navigation shell, and an A4 document preview. The current customer screen creates and lists customers; editing and deleting customers are not implemented in that screen.
@@ -39,6 +41,7 @@ The interface includes a product picker, a date picker, a command palette, a res
 - **React 19** builds the interactive interface. Files with `"use client"` run interactive code in the browser. Most page files are server-rendered and load data before showing the page.
 - **TypeScript** checks the shape of data and code while developing.
 - **Tailwind CSS 4** styles the UI; shared theme and print rules are in `app/globals.css`.
+- **next-themes** applies the selected light or dark theme before the page is shown. The header toggle saves the choice in the browser; the initial setting follows the operating system until the user picks a theme.
 - **Supabase (Postgres)** stores businesses, customers, saved items, documents, and their lines. The browser client helper exists, but the active local workspace uses the server helper.
 - **SQL migrations** create and evolve the schema and database functions. Proforma creation and numbering are handled in Postgres so they can happen together in one transaction.
 - The package scripts use **npm**. There is no PDF-generation library in the current dependencies: the document is HTML styled for A4 and uses the browser print dialog, where the user can choose “Save as PDF.”
@@ -111,7 +114,10 @@ supabase/migrations/0003_next_document_number.sql
 supabase/migrations/0004_create_proformas.sql
 supabase/migrations/0005_company_roles_and_invites.sql
 supabase/migrations/0006_local_workspace_proformas.sql
+supabase/migrations/0007_business_logos.sql
 ```
+
+Migration 0007 creates the `business-logos` Storage bucket. The bucket serves logo files through public URLs so a customer's printed proforma can display the image without a signed-in session. Treat uploaded company logos as public assets. Uploading and profile changes are handled by server API routes.
 
 Then start the local server:
 
@@ -193,6 +199,8 @@ Some schema columns and enum values support planned features beyond the current 
 | Method and path | Purpose |
 | --- | --- |
 | `POST /api/business` | Creates the local business row if one is not selected, or updates the selected business profile. Name, address, and phone are required. |
+| `POST /api/business/logo` | Validates and uploads a PNG, JPG, or WebP logo (maximum 2 MB) to Supabase Storage, updates `businesses.logo_url`, and removes the previous stored logo when possible. |
+| `DELETE /api/business/logo` | Clears `businesses.logo_url` and deletes the business's stored logo when possible. Existing proforma previews use the current business profile, so they stop showing the logo too; saved proforma data is not deleted. |
 | `POST /api/clients` | Adds a customer to the active business. The customer name is required. |
 | `POST /api/documents` | Checks the request fields and delegates atomic proforma creation to the `create_proforma` SQL function. |
 
@@ -233,8 +241,10 @@ Migration 0002 enables row-level security and adds policies designed for authent
 | If you want to change… | Start here |
 | --- | --- |
 | Brand, navigation, shared page layout | `app/components/app-shell.tsx`, `app/globals.css` |
+| Light/dark theme toggle and palette | `app/components/theme-toggle.tsx`, `app/layout.tsx`, `app/globals.css` |
 | Dashboard metrics or recent proformas | `app/dashboard/page.tsx` |
 | Business profile fields | `app/settings/business-profile-form.tsx`, `app/api/business/route.ts`, and matching `businesses` columns |
+| Logo upload, storage rules, or logo on the proforma | `app/api/business/logo/route.ts`, `supabase/migrations/0007_business_logos.sql`, and `app/documents/[id]/page.tsx` |
 | Customer fields and form | `app/clients/clients-manager.tsx`, `app/api/clients/route.ts`, and the `clients` table |
 | New proforma inputs or behavior | `app/documents/new/proforma-form.tsx` and `app/documents/new/page.tsx` |
 | Server-side proforma validation/persistence | `app/api/documents/route.ts` and `create_proforma` in the SQL migrations |

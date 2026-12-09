@@ -1,27 +1,47 @@
 @import "tailwindcss";
 
 :root {
-  --bg-base: #070b14;
-  --bg-surface: #0f172a;
-  --bg-card: #1e293b;
-  --bg-glass: rgba(30, 41, 59, 0.92);
-  --bg-hover: #334155;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
+  color-scheme: light;
+  --bg-base: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-hover: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --text-muted: #64748b;
   --accent-primary: #f97316;
-  --accent-glow: rgba(249, 115, 22, 0.4);
-  --accent-secondary: #38bdf8;
+  --accent-glow: rgba(249, 115, 22, 0.28);
+  --accent-secondary: #0284c7;
   --accent-success: #10b981;
-  --accent-danger: #ef4444;
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-active: rgba(249, 115, 22, 0.5);
-  --shadow-sm-value: 0 1px 2px 0 rgb(0 0 0 / 0.5);
-  --shadow-md-value: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
-  --shadow-glow-value: 0 0 20px -5px var(--accent-glow);
+  --accent-danger: #dc2626;
+  --border-subtle: #e2e8f0;
+  --border-active: rgba(249, 115, 22, 0.65);
+  --shadow-sm-value: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  --shadow-md-value: 0 4px 12px -4px rgb(15 23 42 / 0.12), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+  --shadow-glow-value: 0 4px 20px -5px var(--accent-glow);
   --radius-card: 16px;
   --radius-btn: 10px;
   --radius-full: 9999px;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-base: #070b14;
+  --bg-surface: #0f172a;
+  --bg-card: #1e293b;
+  --bg-glass: rgba(30, 41, 59, 0.94);
+  --bg-hover: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-glow: rgba(249, 115, 22, 0.4);
+  --accent-secondary: #38bdf8;
+  --accent-danger: #f87171;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-active: rgba(249, 115, 22, 0.6);
+  --shadow-sm-value: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --shadow-md-value: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -55,6 +75,7 @@ html {
   min-height: 100%;
   background: var(--bg-base);
   scroll-behavior: smooth;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 body {
@@ -68,6 +89,7 @@ body {
   background-attachment: fixed;
   font-family: "Manrope", var(--font-geist-sans), "Inter", sans-serif;
   font-feature-settings: "ss01" on;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 button,
@@ -125,8 +147,9 @@ textarea:focus-visible {
 .surface-card {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  background: linear-gradient(145deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.96));
+  background: linear-gradient(145deg, var(--bg-card), var(--bg-surface));
   box-shadow: var(--shadow-md-value);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .surface-card-interactive {
@@ -176,7 +199,7 @@ textarea:focus-visible {
   gap: 8px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-btn);
-  background: rgba(30, 41, 59, 0.65);
+  background: var(--bg-glass);
   padding: 0 14px;
   color: var(--text-primary);
   font-size: 13px;
@@ -194,7 +217,7 @@ textarea:focus-visible {
   width: 100%;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-btn);
-  background: rgba(7, 11, 20, 0.62);
+  background: color-mix(in srgb, var(--bg-base) 82%, transparent);
   padding: 0 13px;
   color: var(--text-primary);
   font-size: 13px;
@@ -212,7 +235,6 @@ textarea:focus-visible {
 }
 
 select.field-control {
-  color-scheme: dark;
   appearance: none;
 }
 
@@ -221,7 +243,7 @@ select.field-control {
 }
 
 .command-dialog::backdrop {
-  background: rgba(2, 6, 15, 0.78);
+  background: color-mix(in srgb, var(--bg-base) 76%, transparent);
   backdrop-filter: blur(5px);
 }
 
@@ -243,7 +265,7 @@ select.field-control {
 }
 
 .shimmer {
-  background: linear-gradient(100deg, rgba(30, 41, 59, 0.72) 20%, rgba(51, 65, 85, 0.72) 38%, rgba(30, 41, 59, 0.72) 58%);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--bg-hover) 60%, var(--bg-card)) 20%, var(--bg-hover) 38%, color-mix(in srgb, var(--bg-hover) 60%, var(--bg-card)) 58%);
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
 }

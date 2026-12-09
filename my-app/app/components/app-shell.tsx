@@ -1,6 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import CommandPalette from "./command-palette";
+import ThemeToggle from "./theme-toggle";
 
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: "grid" },
@@ -30,9 +32,11 @@ export default function AppShell({
       <a href="#main-content" className="skip-link print:hidden">Skip to content</a>
       <div className="mx-auto flex min-h-screen max-w-[1600px] print:block print:min-h-0 print:max-w-none">
         <aside className="hidden w-[252px] shrink-0 flex-col border-r border-border-subtle bg-surface px-4 py-6 md:flex print:hidden">
-          <Link href="/dashboard" className="flex items-center gap-3 rounded-xl px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-accent to-orange-400 font-sans text-lg font-extrabold text-[#111827] shadow-glow">K</span>
-            <span><span className="block text-base font-bold tracking-tight text-primary">Kito</span><span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-muted">Proforma workspace</span></span>
+          <Link href="/dashboard" aria-label="Kito home" className="block rounded-xl p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span className="block px-1.5 py-1">
+              <Image src="/kito-logo.png" alt="Kito — Create. Automate. Grow." width={1224} height={469} priority className="h-auto w-full dark:hidden" />
+              <Image src="/kito-logo-dark.png" alt="" aria-hidden="true" width={1224} height={469} priority className="hidden h-auto w-full dark:block" />
+            </span>
           </Link>
 
           <div className="mt-9 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted">Workspace</div>
@@ -61,10 +65,13 @@ export default function AppShell({
 
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-20 border-b border-border-subtle bg-surface/90 px-4 py-3 backdrop-blur-xl sm:px-7 print:hidden">
-            <div className="flex items-center justify-between gap-4">
-              <Link href="/dashboard" className="flex items-center gap-2 font-bold tracking-tight text-primary md:hidden"><span className="grid h-8 w-8 place-items-center rounded-lg bg-accent font-extrabold text-[#111827]">K</span>Kito</Link>
-              <div className="min-w-0 flex-1"><CommandPalette /></div>
-              {action && <div className="shrink-0">{action}</div>}
+            <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-between md:gap-4">
+              <Link href="/dashboard" aria-label="Kito home" className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-primary md:hidden"><span className="grid h-9 w-9 shrink-0 place-items-center"><Image src="/kito-symbol.png" alt="" aria-hidden="true" width={409} height={378} priority className="h-8 w-8 object-contain" /></span><span>Kito</span></Link>
+              <div className="order-3 w-full min-w-0 md:order-none md:w-auto md:flex-1"><CommandPalette /></div>
+              <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 md:order-none md:ml-0 md:gap-2">
+                <ThemeToggle />
+                {action && <div className="shrink-0">{action}</div>}
+              </div>
             </div>
             <nav aria-label="Primary" className="mt-3 flex gap-2 overflow-x-auto md:hidden">
               {navigation.map((item) => {

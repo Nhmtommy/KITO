@@ -1,7 +1,9 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- Preview images are served from Supabase Storage. */
+
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 export type BusinessProfile = {
   id: string;
@@ -38,18 +40,59 @@ export default function BusinessProfileForm({ initial }: Props) {
   const [address, setAddress] = useState(initial?.address ?? "");
   const [phone, setPhone] = useState(initial?.phone ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
+  const [logoUrl, setLogoUrl] = useState(initial?.logo_url ?? null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [hasBusiness, setHasBusiness] = useState(Boolean(initial));
+  const previewUrlRef = useRef<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [momoMtn, setMomoMtn] = useState(initial?.momo_mtn_code ?? "");
   const [momoAirtel, setMomoAirtel] = useState(initial?.momo_airtel_code ?? "");
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [removingLogo, setRemovingLogo] = useState(false);
+
+  useEffect(() => () => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+  }, []);
+
+  function clearLogoPreview() {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = null;
+    setLogoPreview(null);
+  }
+
+  function selectLogo(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0] ?? null;
+    setError(null);
+    if (file && !["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setLogoFile(null);
+      clearLogoPreview();
+      event.currentTarget.value = "";
+      setError("Choose a PNG, JPG, or WebP image.");
+      return;
+    }
+    if (file && file.size > 2 * 1024 * 1024) {
+      setLogoFile(null);
+      clearLogoPreview();
+      event.currentTarget.value = "";
+      setError("Choose an image smaller than 2 MB.");
+      return;
+    }
+    setLogoFile(file);
+    clearLogoPreview();
+    const previewUrl = file ? URL.createObjectURL(file) : null;
+    previewUrlRef.current = previewUrl;
+    setLogoPreview(previewUrl);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     setError(null);
-    setSaved(false);
-
+    setSavedMessage(null);
     try {
       const res = await fetch("/api/business", {
         method: "POST",
@@ -70,13 +113,77 @@ export default function BusinessProfileForm({ initial }: Props) {
         throw new Error(result.error ?? "Something went wrong. Please try again.");
       }
 
-      setSaved(true);
+      setHasBusiness(true);
+      setSavedMessage("Business profile saved.");
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not save the business profile.");
+      const message = caught instanceof Error ? caught.message : "Could not save the business profile.";
+      setError(message);
     } finally {
       setLoading(false);
     }
+  }
+
+  async function uploadLogo() {
+    if (!logoFile) return;
+    if (!hasBusiness) {
+      setError("Save your business profile before uploading its logo.");
+      return;
+    }
+
+    setUploadingLogo(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", logoFile);
+      const response = await fetch("/api/business/logo", { method: "POST", body: formData });
+      const result = (await response.json()) as { error?: string; logo_url?: string };
+      if (!response.ok || !result.logo_url) {
+        throw new Error(result.error ?? "Could not upload the business logo.");
+      }
+      setLogoUrl(result.logo_url);
+      setLogoFile(null);
+      if (logoInputRef.current) logoInputRef.current.value = "";
+      clearLogoPreview();
+      setSavedMessage("Logo uploaded. It is now saved with your business profile.");
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not upload the business logo.");
+    } finally {
+      setUploadingLogo(false);
+    }
+  }
+
+  async function removeLogo() {
+    const confirmed = window.confirm(
+      "Remove this logo from Supabase Storage and the business profile? Existing proforma previews and reprints will also stop showing it. The proformas themselves will remain saved."
+    );
+    if (!confirmed) return;
+
+    setRemovingLogo(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      const response = await fetch("/api/business/logo", { method: "DELETE" });
+      const result = (await response.json()) as { error?: string; success?: boolean; warning?: string };
+      if (!response.ok || !result.success) {
+        throw new Error(result.error ?? "Could not remove the business logo.");
+      }
+      setLogoUrl(null);
+      setSavedMessage(result.warning ?? "Logo removed. Existing proformas will no longer show it.");
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not remove the business logo.");
+    } finally {
+      setRemovingLogo(false);
+    }
+  }
+
+  function clearSelectedLogo() {
+    setLogoFile(null);
+    if (logoInputRef.current) logoInputRef.current.value = "";
+    clearLogoPreview();
   }
 
   return (
@@ -88,6 +195,45 @@ export default function BusinessProfileForm({ initial }: Props) {
         <p className="mt-1 text-sm text-muted">
           Shown in the header of every proforma PDF.
         </p>
+
+        <div className="mt-5 flex flex-wrap items-center gap-4">
+          <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-border-subtle bg-surface">
+            {(logoPreview || logoUrl) ? (
+              <img src={logoPreview ?? logoUrl ?? ""} alt="Business logo preview" className="h-full w-full object-contain p-2" />
+            ) : <span className="text-xs font-semibold text-muted">No logo</span>}
+          </div>
+          <label className="grid min-w-0 flex-1 gap-1.5 text-sm font-semibold text-secondary" htmlFor="business-logo">
+            Company logo
+            <input
+              ref={logoInputRef}
+              id="business-logo"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={selectLogo}
+              className={`${inputClass} cursor-pointer py-2 file:mr-3 file:rounded-md file:border-0 file:bg-hover file:px-3 file:py-1 file:text-xs file:font-semibold file:text-primary`}
+            />
+            <span className="text-xs font-normal text-muted">PNG, JPG, or WebP · maximum 2 MB. Select a file, then choose Upload logo.</span>
+          </label>
+        </div>
+        {logoFile ? (
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" onClick={uploadLogo} className="button-primary" disabled={!hasBusiness || loading || uploadingLogo || removingLogo}>
+              {uploadingLogo ? "Uploading logo…" : "Upload logo"}
+            </button>
+            <button type="button" onClick={clearSelectedLogo} className="button-secondary" disabled={loading || uploadingLogo || removingLogo}>
+              Clear selected image
+            </button>
+          </div>
+        ) : logoUrl ? (
+          <div className="mt-4">
+            <button type="button" onClick={removeLogo} className="button-secondary" disabled={loading || removingLogo}>
+              {removingLogo ? "Removing logo…" : "Remove logo"}
+            </button>
+            <p className="mt-2 text-xs leading-5 text-muted">
+              Removing it also removes it from existing proforma previews and printouts. Saved proformas remain intact.
+            </p>
+          </div>
+        ) : null}
 
         <div className="mt-5 space-y-4">
           <div>
@@ -206,15 +352,15 @@ export default function BusinessProfileForm({ initial }: Props) {
         </p>
       )}
 
-      {saved && (
+      {savedMessage && (
         <p role="status" className="rounded-lg border border-success/20 bg-success/10 px-3 py-2 text-sm text-emerald-200">
-          Profile saved.
+          {savedMessage}
         </p>
       )}
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || uploadingLogo || removingLogo}
         className="button-primary w-full sm:w-auto"
       >
         {loading ? "Saving…" : initial ? "Save changes" : "Save profile"}
