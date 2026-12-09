@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import CommandPalette from "./command-palette";
 import ThemeToggle from "./theme-toggle";
+import PwaInstallButton from "./pwa-install-button";
 
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: "grid" },
@@ -70,6 +71,7 @@ export default function AppShell({
               <Link href="/dashboard" aria-label="Kito home" className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-primary md:hidden"><span className="grid h-9 w-9 shrink-0 place-items-center"><Image src="/kito-symbol.png" alt="" aria-hidden="true" width={409} height={378} priority className="h-8 w-8 brightness-75 object-contain" /></span><span>Kito</span></Link>
               <div className="order-3 w-full min-w-0 md:order-none md:w-auto md:flex-1"><CommandPalette /></div>
               <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 md:order-none md:ml-0 md:gap-2">
+                <PwaInstallButton />
                 <ThemeToggle />
                 {action && <div className="shrink-0">{action}</div>}
               </div>

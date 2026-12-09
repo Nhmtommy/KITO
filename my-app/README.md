@@ -9,6 +9,7 @@ Kito is a web app for a small business to keep customer details, prepare UGX pro
 - [What the app does](#what-the-app-does)
 - [Technology and project layout](#technology-and-project-layout)
 - [Run it on your computer](#run-it-on-your-computer)
+- [Install Kito as an app](#install-kito-as-an-app)
 - [How the app works](#how-the-app-works)
 - [Data model](#data-model)
 - [Routes and API](#routes-and-api)
@@ -27,11 +28,11 @@ The main path through Kito is:
 3. Start a proforma and choose the customer.
 4. Add parts or services, either from saved items or as custom lines.
 5. Choose whether to include 18% VAT and set a validity date.
-6. Save the document, review it, then print it or open a prefilled WhatsApp message.
+6. Save the document, review it, then print it or share the generated PDF through the device share menu.
 
 The business profile also supports a PNG, JPG, or WebP logo up to 2 MB. Choose the image and click **Upload logo**; saving profile details alone does not upload the file. The logo is stored in Supabase Storage and shown in the business profile and proforma preview.
 
-The dashboard summarizes saved documents and customers. A printed proforma is clearly marked **NON-FISCAL** and includes a disclaimer. It is an estimate, not a tax invoice or fiscal receipt.
+The overview summarizes the workspace and provides a workspace insight. The Proformas page contains recent and all saved proformas. A printed proforma is clearly marked **NON-FISCAL** and includes a disclaimer. It is an estimate, not a tax invoice or fiscal receipt.
 
 The interface includes a product picker, a date picker, a command palette, a responsive navigation shell, and an A4 document preview. The current customer screen creates and lists customers; editing and deleting customers are not implemented in that screen.
 
@@ -44,7 +45,8 @@ The interface includes a product picker, a date picker, a command palette, a res
 - **next-themes** applies the selected light or dark theme before the page is shown. The header toggle saves the choice in the browser; the initial setting follows the operating system until the user picks a theme.
 - **Supabase (Postgres)** stores businesses, customers, saved items, documents, and their lines. The browser client helper exists, but the active local workspace uses the server helper.
 - **SQL migrations** create and evolve the schema and database functions. Proforma creation and numbering are handled in Postgres so they can happen together in one transaction.
-- The package scripts use **npm**. There is no PDF-generation library in the current dependencies: the document is HTML styled for A4 and uses the browser print dialog, where the user can choose “Save as PDF.”
+- **Progressive Web App support** provides an installable manifest, device icons, a service worker, and an offline connection message. The service worker caches static app assets and does not cache workspace data.
+- **html2canvas and jsPDF** create a PDF of the proforma preview for file sharing on supported devices. Printing remains available through the browser print dialog.
 
 ### Main folders and files
 
@@ -52,9 +54,10 @@ The interface includes a product picker, a date picker, a command palette, a res
 my-app/
 ├── app/
 │   ├── page.tsx                     # Sends the home route to /dashboard
-│   ├── dashboard/page.tsx           # Summary and recent proformas
+│   ├── dashboard/page.tsx           # Workspace metrics and insight
 │   ├── clients/                     # Customer list and add-customer form
 │   ├── settings/                    # Business profile form
+│   ├── documents/page.tsx           # Recent and all saved proformas
 │   ├── documents/new/               # Proforma form
 │   ├── documents/[id]/              # Saved proforma preview and print/share controls
 │   ├── components/                  # Shared navigation and form controls
@@ -67,7 +70,7 @@ my-app/
 │   ├── migrations/                  # Ordered database schema and function changes
 │   └── RUN_ALL_ship2.sql            # Historical destructive bootstrap; avoid on real data
 ├── Second/                          # Older standalone Express + SQLite invoice prototype
-├── public/                          # Static images and icons
+├── public/                          # Static images, PWA icons, offline page, service worker
 ├── .env.example                     # Names of local environment variables
 └── package.json                     # Dependencies and npm commands
 ```
@@ -75,6 +78,12 @@ my-app/
 `Second/` is a separate, older application. It is not imported by the Next.js app. It uses Express and SQLite and has its own invoice UI and API. Treat it as a historical prototype; the rest of this guide focuses on the active Next.js app.
 
 ## Run it on your computer
+
+### Install Kito as an app
+
+Kito is an installable Progressive Web App (PWA). Host it over HTTPS, open it in a supported browser, then choose **Install Kito** from the download button in the header or use the browser’s install option. On iPhone or iPad, open Kito in Safari, tap **Share**, then select **Add to Home Screen**.
+
+The app shell, icons, and offline message are cached. Creating, opening, and sharing proformas still needs an internet connection because business data lives in Supabase. The service worker intentionally does not save workspace pages or customer data for offline use.
 
 ### Prerequisites
 
