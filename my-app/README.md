@@ -147,15 +147,15 @@ Requirements: Node.js supported by Next.js 16, npm, and a Supabase project.
 2. Set `NEXT_PUBLIC_SUPABASE_URL` and either `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 3. Set the server-only `SUPABASE_SECRET_KEY` for Supabase Auth invitation administration. Older projects can use `SUPABASE_SERVICE_ROLE_KEY` instead.
 4. Install dependencies with `npm install`.
-5. Apply the numbered migrations in order, including `0010_supabase_auth_office_security.sql` and `0011_auth_scoped_actions.sql`.
-6. In Supabase Auth URL configuration, set the local site URL and add the local and production `/auth/callback` URLs to the redirect allowlist. Configure email templates/provider for signup, invitation, and recovery messages.
+5. Apply the numbered migrations in order through `0014_auth_tenant_hardening.sql`.
+6. In Supabase Auth URL configuration, set the local site URL and add the local and production `/auth/callback` URLs to the redirect allowlist. Enable email confirmation in production and configure email templates/provider for signup, invitation, and recovery messages.
 7. Run `npm run dev` and open the local address printed by Next.js.
 
 Never add a secret key to a `NEXT_PUBLIC_` variable, browser code, screenshots, or source control. `.env.local` is not a source file.
 
 ## Database migration and existing data
 
-Apply migrations `0001` through `0009` if they are missing, then apply `0010` and `0011`. These migrations keep existing companies, customers, items, documents, lines, and history. Existing documents receive the company’s default **Main office**. Their creator is deliberately left unknown, so workers do not inherit access to old company-wide documents; owners/managers retain access.
+Apply migrations `0001` through `0009` if they are missing, then apply `0010` through `0014` in order. These migrations keep existing companies, customers, items, documents, lines, and history. Existing documents receive the company’s default **Main office**. Their creator is deliberately left unknown, so workers do not inherit access to old company-wide documents; owners/managers retain access. Migration `0014` revokes older duplicate pending invitations, enforces one unresolved invite per company/email, requires verified email for company creation and invitation acceptance, and makes member access changes atomic.
 
 After the migrations, an administrator must authorize the existing company owner before they can claim the old company. In the Supabase SQL editor, replace the placeholders with the existing company UUID and the owner’s verified Auth email:
 
@@ -201,16 +201,17 @@ npm run lint      # Run ESLint
 
 ## Post-migration security verification
 
-After applying migrations `0010` and `0011` in a non-production Supabase project, verify with separate Auth accounts for a platform admin, owner, manager, and two workers in different offices. Do not use the service-role key for these checks; it bypasses RLS.
+After applying migrations `0010` through `0014` in a non-production Supabase project, verify with separate Auth accounts for a platform admin, owner, manager, and two workers in different offices. Do not use the service-role key for these checks; it bypasses RLS.
 
 1. Sign up as an owner, create a company, add two offices, and create customers and proformas. Confirm the owner sees company-wide records and can manage members.
 2. Invite a manager and workers to different offices. Accept one invite using a different email and confirm the invitation is rejected. Reuse an accepted or revoked token and confirm it is rejected.
-3. As worker A, query the company’s documents and confirm only their own documents from their assigned office are returned. Try another worker’s document UUID in the preview, edit, delete, and confirmation endpoints; access should be denied. Worker A can still add an item description to the shared catalog.
-4. As a manager, confirm the company’s documents are visible, bank fields are readable, and a worker cannot read those fields. Confirm only an owner can promote or remove managers.
-5. Attempt direct `INSERT`, `UPDATE`, or `DELETE` against `documents`, `document_lines`, `activity_log`, and `business_payment_settings` with an authenticated user. Direct writes should be denied; the authorized RPC flows should still work.
-6. Upload a logo as a manager, attempt an upload under another company’s Storage folder, then remove the manager’s own logo. Only the correctly scoped upload/removal should succeed.
-7. As the platform admin, suspend a company and confirm its members lose access immediately; reactivate it and confirm access returns. Inspect the security audit for invite, role, office, claim, logo, proforma, and suspension events.
-8. Bootstrap a test legacy claim for a verified email. Confirm another email cannot claim it, the allowlisted account can claim once, and existing company documents remain available to managers after the claim.
+3. Start from a shared Kito invite while signed out, switch from login to signup, confirm the new account, and verify the callback returns to that invitation. Create a replacement invite for the same company/email and confirm the old link fails while only the newest one appears as pending.
+4. As worker A, query the company’s documents and confirm only their own documents from their assigned office are returned. Try another worker’s document UUID in the preview, edit, delete, and confirmation endpoints; access should be denied. Worker A can still add an item description to the shared catalog.
+5. As a manager, confirm the company’s documents are visible, bank fields are readable, and a worker cannot read those fields. Confirm only an owner can promote or remove managers. Submit a member role-and-office change that fails validation and confirm neither field changed.
+6. Attempt direct `INSERT`, `UPDATE`, or `DELETE` against `documents`, `document_lines`, `activity_log`, and `business_payment_settings` with an authenticated user. Direct writes should be denied; the authorized RPC flows should still work.
+7. Upload a logo as a manager, attempt an upload under another company’s Storage folder, then remove the manager’s own logo. Only the correctly scoped upload/removal should succeed.
+8. As the platform admin, suspend a company and confirm its members lose access immediately; reactivate it and confirm access returns. Inspect the security audit for invite, role, office, claim, logo, proforma, and suspension events.
+9. Bootstrap a test legacy claim for a verified email. Confirm another email cannot claim it, the allowlisted account can claim once, and existing company documents remain available to managers after the claim.
 
 The repository build and ESLint checks validate the application code, but they cannot prove a remote Supabase project has applied these SQL migrations or that its Auth email templates and storage policies match. Run the checks above against the target project before opening registration or team invitations to real users.
 

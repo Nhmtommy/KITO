@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
-import { getWorkspaceAccess, isManagerRole } from "@/lib/business";
+import { getAuthenticatedUser, getWorkspaceAccess, isManagerRole } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
 import { removeNewItemsAfterFailure, saveNewItemsForProforma } from "@/lib/proforma-items";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: RouteContext) {
+  const supabase = await createClient();
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) return NextResponse.json({ error: "Set up your business profile before editing proformas." }, { status: 400 });
+  if (access.role === "platform_admin") {
+    return NextResponse.json({ error: "Platform administrators cannot edit company proformas." }, { status: 403 });
+  }
 
   let body: Record<string, unknown>;
   try {
@@ -42,13 +50,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   }
 
   const { id } = await params;
-  const supabase = await createClient();
-  const access = await getWorkspaceAccess(supabase);
-  if (!access) return NextResponse.json({ error: "Set up your business profile before editing proformas." }, { status: 400 });
   const business = access.business;
   const { data: existing } = await supabase.from("documents").select("created_by,status,office_id").eq("id", id).eq("business_id", business.id).maybeSingle();
   if (!existing) return NextResponse.json({ error: "Proforma not found or access denied." }, { status: 404 });
-  if (!isManagerRole(access.role) && (existing.created_by !== (await supabase.auth.getUser()).data.user?.id || existing.office_id !== access.office.id || !["draft", "sent", "viewed"].includes(existing.status))) {
+  if (!isManagerRole(access.role) && (existing.created_by !== user.id || existing.office_id !== access.office.id || !["draft", "sent", "viewed"].includes(existing.status))) {
     return NextResponse.json({ error: "You do not have permission to edit this proforma." }, { status: 403 });
   }
 
@@ -79,10 +84,16 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
-  const { id } = await params;
   const supabase = await createClient();
+  if (!(await getAuthenticatedUser(supabase))) {
+    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  }
   const access = await getWorkspaceAccess(supabase);
   if (!access) return NextResponse.json({ error: "Business not found." }, { status: 404 });
+  if (access.role === "platform_admin") {
+    return NextResponse.json({ error: "Platform administrators cannot delete company proformas." }, { status: 403 });
+  }
+  const { id } = await params;
 
   const { data, error } = await supabase.rpc("delete_proforma", {
     p_business_id: access.business.id,

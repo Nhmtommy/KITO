@@ -15,7 +15,7 @@ export default async function TeamPage() {
   if (!isManagerRole(access.role)) redirect("/dashboard");
   const [{ data: members }, { data: invites }, { data: audit }] = await Promise.all([
     supabase.from("business_members").select("user_id,email,role,created_at,business_member_offices(office_id,business_offices(name))").eq("business_id", access.business.id).order("created_at"),
-    supabase.from("business_invites").select("id,invited_email,role,expires_at,accepted_at").eq("business_id", access.business.id).is("accepted_at", null).order("created_at", { ascending: false }),
+    supabase.from("business_invites").select("id,invited_email,role,expires_at,accepted_at,revoked_at").eq("business_id", access.business.id).is("accepted_at", null).is("revoked_at", null).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }),
     supabase.from("security_audit_log").select("id,action,target_user_id,target_record_id,created_at").eq("business_id", access.business.id).order("created_at", { ascending: false }).limit(20),
   ]);
   return <AppShell active="/team" businessName={access.business.name} businessLogoUrl={access.business.logo_url} title="Team access" description="Manage company roles, office assignments, and invitations." eyebrow={access.business.name}>

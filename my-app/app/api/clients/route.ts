@@ -1,19 +1,26 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspaceBusiness } from "@/lib/business";
+import { getAuthenticatedUser, getWorkspaceAccess, isManagerRole } from "@/lib/business";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
+  if (!(await getAuthenticatedUser(supabase))) {
+    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  }
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) return NextResponse.json({ error: "Set up your business profile first." }, { status: 400 });
+  if (!isManagerRole(access.role)) {
+    return NextResponse.json({ error: "Company manager access required." }, { status: 403 });
+  }
+
   let body: Record<string, unknown>;
   try { body = await request.json() as Record<string, unknown>; }
   catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
   const name = typeof body.name === "string" ? body.name.trim() : "";
   if (!name) return NextResponse.json({ error: "Customer name is required." }, { status: 400 });
 
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business) return NextResponse.json({ error: "Set up your business profile first." }, { status: 400 });
   const { data: client, error } = await supabase.from("clients").insert({
-    business_id: business.id,
+    business_id: access.business.id,
     name,
     tin: typeof body.tin === "string" ? body.tin.trim() || null : null,
     email: typeof body.email === "string" ? body.email.trim() || null : null,

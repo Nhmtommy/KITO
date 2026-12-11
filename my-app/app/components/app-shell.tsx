@@ -6,7 +6,7 @@ import ThemeToggle from "./theme-toggle";
 import PwaInstallButton from "./pwa-install-button";
 import WorkspaceSwitcher from "./workspace-switcher";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspaceAccess, getWorkspaceBusinesses, isManagerRole } from "@/lib/business";
+import { getAuthenticatedUser, getWorkspaceAccess, getWorkspaceBusinesses, isManagerRole } from "@/lib/business";
 
 /* eslint-disable @next/next/no-img-element -- Company logos are hosted in Supabase Storage. */
 
@@ -41,8 +41,8 @@ export default async function AppShell({
   children: ReactNode;
 }) {
   const supabase = await createClient();
-  const [workspaces, access, { data: auth }] = await Promise.all([getWorkspaceBusinesses(supabase), getWorkspaceAccess(supabase), supabase.auth.getUser()]);
-  const { data: admin } = auth.user ? await supabase.from("platform_admins").select("user_id").eq("user_id", auth.user.id).maybeSingle() : { data: null };
+  const [workspaces, access, user] = await Promise.all([getWorkspaceBusinesses(supabase), getWorkspaceAccess(supabase), getAuthenticatedUser(supabase)]);
+  const { data: admin } = user ? await supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle() : { data: null };
   const visibleNavigation = navigation.filter((item) => {
     if (item.href === "/team") return Boolean(access && isManagerRole(access.role));
     if (item.href === "/platform-admin") return Boolean(admin);

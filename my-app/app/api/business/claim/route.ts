@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { requireAuthenticatedUser } from "@/lib/business";
+import { getAuthenticatedUser } from "@/lib/business";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
-  await requireAuthenticatedUser(supabase);
+  if (!(await getAuthenticatedUser(supabase))) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   let body: { businessId?: unknown };
   try { body = await request.json() as { businessId?: unknown }; }
   catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }

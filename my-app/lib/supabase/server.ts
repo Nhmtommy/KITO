@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
@@ -16,7 +17,7 @@ function publicKey() {
   return key;
 }
 
-export async function createClient() {
+export const createClient = cache(async function createClient() {
   const cookieStore = await cookies();
   return createServerClient(supabaseUrl(), publicKey(), {
     cookieOptions: SUPABASE_COOKIE_OPTIONS,
@@ -33,5 +34,5 @@ export async function createClient() {
       },
     },
   });
-}
+});
 

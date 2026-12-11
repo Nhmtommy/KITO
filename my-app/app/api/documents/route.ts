@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspaceAccess } from "@/lib/business";
+import { getAuthenticatedUser, getWorkspaceAccess } from "@/lib/business";
 import { removeNewItemsAfterFailure, saveNewItemsForProforma, type ProformaItemLine } from "@/lib/proforma-items";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
+  if (!(await getAuthenticatedUser(supabase))) {
+    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  }
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) return NextResponse.json({ error: "Set up your business profile before creating a proforma." }, { status: 400 });
+  if (access.role === "platform_admin") {
+    return NextResponse.json({ error: "Platform administrators cannot create company proformas." }, { status: 403 });
+  }
 
   let body: { clientId?: unknown; vatEnabled?: unknown; notes?: unknown; vehicle?: unknown; registrationNumber?: unknown; mileage?: unknown; lines?: unknown };
   try {
@@ -38,8 +46,6 @@ export async function POST(request: Request) {
     });
   }
 
-  const access = await getWorkspaceAccess(supabase);
-  if (!access) return NextResponse.json({ error: "Set up your business profile before creating a proforma." }, { status: 400 });
   const business = access.business;
 
   let savedItems: Awaited<ReturnType<typeof saveNewItemsForProforma>>;

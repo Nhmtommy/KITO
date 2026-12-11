@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspaceAccess, isManagerRole } from "@/lib/business";
+import { getAuthenticatedUser, getWorkspaceAccess, isManagerRole } from "@/lib/business";
 
 const BUCKET = "business-logos";
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
@@ -28,6 +28,10 @@ function getStoredLogoPath(url: string | null) {
 }
 
 export async function POST(request: Request) {
+  const supabase = await createClient();
+  if (!(await getAuthenticatedUser(supabase))) {
+    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  }
   const contentLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > MAX_FILE_SIZE + 64 * 1024) {
     return NextResponse.json({ error: "Choose an image smaller than 2 MB." }, { status: 413 });
@@ -58,7 +62,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The file contents do not match its image type." }, { status: 400 });
   }
 
-  const supabase = await createClient();
   const access = await getWorkspaceAccess(supabase);
   if (!access) {
     return NextResponse.json({ error: "Save your business profile before uploading a logo." }, { status: 400 });
@@ -109,6 +112,9 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   const supabase = await createClient();
+  if (!(await getAuthenticatedUser(supabase))) {
+    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  }
   const access = await getWorkspaceAccess(supabase);
   if (!access) {
     return NextResponse.json({ error: "Set up your business profile before removing its logo." }, { status: 400 });

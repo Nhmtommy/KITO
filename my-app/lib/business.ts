@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import type { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -15,22 +16,27 @@ export type WorkspaceAccess = {
   office: WorkspaceOffice;
 };
 
-export async function getAuthenticatedUserId(supabase: SupabaseServerClient): Promise<string | null> {
+export const getAuthenticatedUser = cache(async (supabase: SupabaseServerClient) => {
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
-  return data.user.id;
+  return data.user;
+});
+
+export async function getAuthenticatedUserId(supabase: SupabaseServerClient): Promise<string | null> {
+  return (await getAuthenticatedUser(supabase))?.id ?? null;
 }
 
 export async function requireAuthenticatedUser(supabase: SupabaseServerClient) {
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) redirect("/login");
-  return data.user;
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) redirect("/login");
+  return user;
 }
 
-export async function getWorkspaceBusinesses(supabase: SupabaseServerClient) {
+export const getWorkspaceBusinesses = cache(async (supabase: SupabaseServerClient) => {
   const userId = await getAuthenticatedUserId(supabase);
   if (!userId) return [];
-  const { data: platformAdmin } = await supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle();
+  const { data: platformAdmin, error: platformAdminError } = await supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle();
+  if (platformAdminError) throw new Error(`Could not verify platform administrator access: ${platformAdminError.message}`);
   if (platformAdmin) {
     const { data: allBusinesses, error: allBusinessesError } = await supabase.from("businesses").select("id,name,logo_url").order("name");
     if (allBusinessesError) throw new Error(`Could not load company profiles: ${allBusinessesError.message}`);
@@ -55,9 +61,9 @@ export async function getWorkspaceBusinesses(supabase: SupabaseServerClient) {
     const business = businesses?.find((candidate) => candidate.id === membership.business_id);
     return business ? [{ ...business, role: membership.role as BusinessRole }] : [];
   });
-}
+});
 
-export async function getWorkspaceAccess(supabase: SupabaseServerClient): Promise<WorkspaceAccess | null> {
+export const getWorkspaceAccess = cache(async (supabase: SupabaseServerClient): Promise<WorkspaceAccess | null> => {
   const workspaces = await getWorkspaceBusinesses(supabase);
   if (!workspaces.length) return null;
   const cookieStore = await cookies();
@@ -86,12 +92,12 @@ export async function getWorkspaceAccess(supabase: SupabaseServerClient): Promis
     offices,
     office,
   };
-}
+});
 
-export async function getWorkspaceBusiness(supabase: SupabaseServerClient): Promise<WorkspaceBusiness | null> {
+export const getWorkspaceBusiness = cache(async (supabase: SupabaseServerClient): Promise<WorkspaceBusiness | null> => {
   const access = await getWorkspaceAccess(supabase);
   return access?.business ?? null;
-}
+});
 
 export function isManagerRole(role: string | undefined | null) {
   return role === "owner" || role === "manager";

@@ -5,22 +5,25 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
+export default function AuthForm({ mode, next, initialError }: { mode: "login" | "signup"; next?: string; initialError?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError ?? "");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   function destination() {
-    const requested = new URLSearchParams(window.location.search).get("next");
+    const requested = next;
     if (!requested?.startsWith("/") || requested.startsWith("//") || requested.includes("\\")) return "/dashboard";
     try {
       const destinationUrl = new URL(requested, window.location.origin);
       return destinationUrl.origin === window.location.origin ? `${destinationUrl.pathname}${destinationUrl.search}${destinationUrl.hash}` : "/dashboard";
     } catch { return "/dashboard"; }
   }
+
+  const switchPath = mode === "login" ? "/signup" : "/login";
+  const switchHref = next ? `${switchPath}?next=${encodeURIComponent(next)}` : switchPath;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,7 +72,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <button type="submit" disabled={loading} className="button-primary w-full disabled:opacity-60">{loading ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
         </form>
         {mode === "login" && <Link href="/forgot-password" className="mt-4 block text-center text-sm font-semibold text-cyan hover:underline">Forgot password?</Link>}
-        <p className="mt-6 text-center text-sm text-secondary">{mode === "login" ? "New to Kito?" : "Already have an account?"} <Link href={mode === "login" ? "/signup" : "/login"} className="font-semibold text-cyan hover:underline">{mode === "login" ? "Create account" : "Sign in"}</Link></p>
+        <p className="mt-6 text-center text-sm text-secondary">{mode === "login" ? "New to Kito?" : "Already have an account?"} <Link href={switchHref} className="font-semibold text-cyan hover:underline">{mode === "login" ? "Create account" : "Sign in"}</Link></p>
       </section>
     </main>
   );

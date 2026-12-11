@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspaceAccess, isManagerRole } from "@/lib/business";
+import { getAuthenticatedUser, getWorkspaceAccess, isManagerRole } from "@/lib/business";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
+  if (!(await getAuthenticatedUser(supabase))) {
+    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  }
   const access = await getWorkspaceAccess(supabase);
   if (!access || !isManagerRole(access.role)) return NextResponse.json({ error: "Company manager access required." }, { status: 403 });
   let body: { name?: unknown };

@@ -2,12 +2,12 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getWorkspaceAccess } from "@/lib/business";
+import { getAuthenticatedUser, getWorkspaceAccess } from "@/lib/business";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   const access = await getWorkspaceAccess(supabase);
   if (!access || !["owner", "manager"].includes(access.role)) return NextResponse.json({ error: "Company manager access required." }, { status: 403 });
   let body: Record<string, unknown>;
@@ -21,16 +21,20 @@ export async function POST(request: Request) {
   if (!access.offices.some((office) => office.id === officeId)) return NextResponse.json({ error: "Choose an office you manage." }, { status: 400 });
   const rawToken = randomBytes(32).toString("hex");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
-  const { error } = await supabase.from("business_invites").insert({
-    business_id: access.business.id, created_by: auth.user.id, invited_email: email,
-    token_hash: tokenHash, role, office_id: officeId,
-    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+  const { data: invitationData, error } = await supabase.rpc("create_business_invitation", {
+    p_business_id: access.business.id,
+    p_invited_email: email,
+    p_role: role,
+    p_office_id: officeId,
+    p_token_hash: tokenHash,
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  const { data: existingMember } = await supabase.from("business_members").select("user_id").eq("business_id", access.business.id).eq("email", email).maybeSingle();
-  if (existingMember) {
-    await supabase.from("business_invites").delete().eq("business_id", access.business.id).eq("token_hash", tokenHash);
-    return NextResponse.json({ error: "This email already belongs to the company." }, { status: 409 });
+  if (error) {
+    const alreadyMember = error.message.toLowerCase().includes("already belongs");
+    return NextResponse.json({ error: error.message }, { status: alreadyMember ? 409 : 400 });
+  }
+  const invitation = Array.isArray(invitationData) ? invitationData[0] : invitationData;
+  if (!invitation || typeof invitation.expires_at !== "string") {
+    return NextResponse.json({ error: "The invitation was created but its expiry could not be confirmed." }, { status: 500 });
   }
   const invitationUrl = new URL(`/invitations/${rawToken}`, request.url).toString();
   // Supabase sends an authentication invite to new accounts. The one-use Kito
@@ -44,5 +48,5 @@ export async function POST(request: Request) {
   } catch {
     // Existing Auth accounts can use the Kito invitation URL after signing in.
   }
-  return NextResponse.json({ invitationUrl, authInviteSent, expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }, { status: 201 });
+  return NextResponse.json({ invitationUrl, authInviteSent, expiresAt: invitation.expires_at }, { status: 201 });
 }
