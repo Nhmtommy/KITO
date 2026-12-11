@@ -5,6 +5,8 @@ import CommandPalette from "./command-palette";
 import ThemeToggle from "./theme-toggle";
 import PwaInstallButton from "./pwa-install-button";
 
+/* eslint-disable @next/next/no-img-element -- Company logos are hosted in Supabase Storage. */
+
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: "grid" },
   { href: "/documents", label: "Proformas", icon: "documents" },
@@ -20,6 +22,8 @@ export default function AppShell({
   title,
   description,
   action,
+  businessName,
+  businessLogoUrl,
   children,
 }: {
   active: Section;
@@ -27,6 +31,8 @@ export default function AppShell({
   title: string;
   description: string;
   action?: ReactNode;
+  businessName?: string;
+  businessLogoUrl?: string | null;
   children: ReactNode;
 }) {
   return (
@@ -59,10 +65,16 @@ export default function AppShell({
             })}
           </nav>
 
-          <div className="mt-auto rounded-2xl border border-border-subtle bg-card/65 p-4 shadow-card">
-            <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-success shadow-[0_0_12px_var(--accent-success)]"/><span className="text-xs font-semibold text-primary">Local workspace</span></div>
-            <p className="mt-2 text-xs leading-5 text-muted">Your proformas are saved in your Supabase project.</p>
-          </div>
+          <Link href="/settings" aria-label="Manage business profile" className="mt-auto flex min-w-0 items-center gap-3 rounded-2xl border border-border-subtle bg-card/65 p-3 shadow-card transition hover:border-border-active hover:bg-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-zinc-200/70 bg-white p-1.5 dark:border-white/10">
+              {businessLogoUrl ? <img src={businessLogoUrl} alt="" className="h-full w-full object-contain" /> : <span aria-hidden="true" className="text-sm font-extrabold uppercase tracking-wide text-orange-700">{businessName?.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("") || "K"}</span>}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[9px] font-bold uppercase tracking-[0.16em] text-muted">Company</span>
+              <span className="mt-1 block truncate text-sm font-bold text-primary">{businessName || "Set up your company"}</span>
+              <span className="mt-0.5 block text-[10px] text-muted">Business profile <span aria-hidden="true">↗</span></span>
+            </span>
+          </Link>
         </aside>
 
         <div className="min-w-0 flex-1">
@@ -70,7 +82,7 @@ export default function AppShell({
             <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-between md:gap-4">
               <Link href="/dashboard" aria-label="Kito home" className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-primary md:hidden"><span className="grid h-9 w-9 shrink-0 place-items-center"><Image src="/kito-symbol.png" alt="" aria-hidden="true" width={409} height={378} priority className="h-8 w-8 brightness-75 object-contain" /></span><span>Kito</span></Link>
               <div className="order-3 w-full min-w-0 md:order-none md:w-auto md:flex-1"><CommandPalette /></div>
-              <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 md:order-none md:ml-0 md:gap-2">
+              <div className="order-2 ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5 md:order-none md:ml-0 md:flex-nowrap md:gap-2">
                 <PwaInstallButton />
                 <ThemeToggle />
                 {action && <div className="shrink-0">{action}</div>}

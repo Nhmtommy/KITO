@@ -1,31 +1,23 @@
 import { NextResponse } from "next/server";
 import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
 import { getWorkspaceBusiness } from "@/lib/business";
-
-type LineInput = {
-  item_id: string | null;
-  description: string;
-  hs_code: string;
-  quantity: number;
-  unit_price: number;
-  line_order: number;
-};
+import { removeNewItemsAfterFailure, saveNewItemsForProforma, type ProformaItemLine } from "@/lib/proforma-items";
 
 export async function POST(request: Request) {
   if (!isLocalWorkspaceEnabled()) return NextResponse.json({ error: "Local workspace is disabled." }, { status: 404 });
   const supabase = await createClient();
 
-  let body: { clientId?: unknown; vatEnabled?: unknown; validUntil?: unknown; notes?: unknown; vehicle?: unknown; registrationNumber?: unknown; mileage?: unknown; lines?: unknown };
+  let body: { clientId?: unknown; vatEnabled?: unknown; notes?: unknown; vehicle?: unknown; registrationNumber?: unknown; mileage?: unknown; lines?: unknown };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
-  if (typeof body.clientId !== "string" || typeof body.validUntil !== "string" || typeof body.vatEnabled !== "boolean" || !Array.isArray(body.lines) || body.lines.length === 0) {
+  if (typeof body.clientId !== "string" || typeof body.vatEnabled !== "boolean" || !Array.isArray(body.lines) || body.lines.length === 0) {
     return NextResponse.json({ error: "Choose a client and add at least one line item." }, { status: 400 });
   }
 
-  const lines: LineInput[] = [];
+  const lines: ProformaItemLine[] = [];
   for (const [index, raw] of body.lines.entries()) {
     if (typeof raw !== "object" || raw === null) {
       return NextResponse.json({ error: `Line ${index + 1} is incomplete.` }, { status: 400 });
@@ -50,22 +42,31 @@ export async function POST(request: Request) {
   const business = await getWorkspaceBusiness(supabase);
   if (!business) return NextResponse.json({ error: "Set up your business profile before creating a proforma." }, { status: 400 });
 
+  let savedItems: Awaited<ReturnType<typeof saveNewItemsForProforma>>;
+  try {
+    savedItems = await saveNewItemsForProforma(supabase, business.id, lines);
+  } catch {
+    return NextResponse.json({ error: "Could not save a new item to your item library. Please try again." }, { status: 500 });
+  }
+
   const { data, error } = await supabase.rpc("create_proforma", {
     p_business_id: business.id,
     p_client_id: body.clientId,
-    p_lines: lines,
+    p_lines: savedItems.lines,
     p_vat_enabled: body.vatEnabled,
-    p_valid_until: body.validUntil,
+    p_valid_until: new Date().toISOString().slice(0, 10),
     p_notes: typeof body.notes === "string" ? body.notes : null,
     p_vehicle: typeof body.vehicle === "string" ? body.vehicle : null,
     p_registration_number: typeof body.registrationNumber === "string" ? body.registrationNumber : null,
     p_mileage: typeof body.mileage === "string" ? body.mileage : null,
   });
   if (error) {
+    await removeNewItemsAfterFailure(supabase, business.id, savedItems.createdItemIds);
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
   const created = Array.isArray(data) ? data[0] : data;
   if (!created || typeof created.document_id !== "string") {
+    await removeNewItemsAfterFailure(supabase, business.id, savedItems.createdItemIds);
     return NextResponse.json({ error: "The proforma could not be saved." }, { status: 500 });
   }
   return NextResponse.json({ id: created.document_id, number: created.document_number }, { status: 201 });

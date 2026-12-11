@@ -1,9 +1,11 @@
 import Link from "next/link";
 import AppShell from "@/app/components/app-shell";
 import { getWorkspaceBusiness } from "@/lib/business";
-import { formatMoney } from "@/lib/proforma";
+import { formatMoney, formatProformaStatus } from "@/lib/proforma";
 import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import ProformaFilters, { type ProformaFiltersValue } from "./proforma-filters";
+import ProformaStatusSection from "./proforma-status-section";
 
 export const instant = false;
 
@@ -13,27 +15,57 @@ type Proforma = {
   status: string;
   total: number;
   created_at: string;
+  registration_number: string | null;
   client: { name: string }[] | { name: string } | null;
 };
 
-export default async function ProformasPage() {
+export default async function ProformasPage({ searchParams }: PageProps<"/documents">) {
   if (!isLocalWorkspaceEnabled()) redirect("/");
+  const rawSearch = await searchParams;
+  const filters: ProformaFiltersValue = {
+    by: one(rawSearch.by),
+    from: one(rawSearch.from),
+    to: one(rawSearch.to),
+    customer: one(rawSearch.customer),
+    registration: one(rawSearch.registration),
+    minTotal: one(rawSearch.minTotal),
+    maxTotal: one(rawSearch.maxTotal),
+  };
 
   let business: Awaited<ReturnType<typeof getWorkspaceBusiness>> = null;
   let proformas: Proforma[] = [];
+  let customers: { id: string; name: string }[] = [];
   let unavailable = false;
 
   try {
     const supabase = await createClient();
     business = await getWorkspaceBusiness(supabase);
     if (business) {
-      const result = await supabase
+      let query = supabase
         .from("documents")
-        .select("id, number, status, total, created_at, client:clients(name)")
+        .select("id, number, status, total, created_at, registration_number, client:clients(name)")
         .eq("business_id", business.id)
         .order("created_at", { ascending: false });
+
+      if (filters.by === "date") {
+        if (filters.from) query = query.gte("created_at", `${filters.from}T00:00:00.000Z`);
+        if (filters.to) query = query.lte("created_at", `${filters.to}T23:59:59.999Z`);
+      } else if (filters.by === "customer" && filters.customer) query = query.eq("client_id", filters.customer);
+      else if (filters.by === "registration" && filters.registration) query = query.ilike("registration_number", `%${filters.registration}%`);
+      else if (filters.by === "total") {
+        const minTotal = parseAmount(filters.minTotal);
+        const maxTotal = parseAmount(filters.maxTotal);
+        if (minTotal !== null) query = query.gte("total", minTotal);
+        if (maxTotal !== null) query = query.lte("total", maxTotal);
+      }
+      const [result, customerResult] = await Promise.all([
+        query,
+        supabase.from("clients").select("id, name").eq("business_id", business.id).order("name"),
+      ]);
       if (result.error) throw result.error;
+      if (customerResult.error) throw customerResult.error;
       proformas = (result.data ?? []) as Proforma[];
+      customers = customerResult.data ?? [];
     }
   } catch {
     unavailable = true;
@@ -43,8 +75,10 @@ export default async function ProformasPage() {
     <AppShell
       active="/documents"
       eyebrow={business ? business.name : "Kito workspace"}
+      businessName={business?.name}
+      businessLogoUrl={business?.logo_url}
       title="Proformas"
-      description="Browse your recent estimates and find any proforma saved in your workspace."
+      description="Find proformas by date, customer, vehicle registration, or grand total."
       action={business ? <Link href="/documents/new" className="button-primary">New proforma <span aria-hidden="true">↗</span></Link> : undefined}
     >
       {unavailable ? (
@@ -61,6 +95,8 @@ export default async function ProformasPage() {
         </section>
       ) : (
         <>
+          <p className="mb-4 text-sm text-secondary">Need to see how a longer document prints? <Link href="/documents/example" className="font-semibold text-cyan hover:underline">View the two-page proforma example</Link>.</p>
+          <ProformaFilters customers={customers} values={filters} />
           {proformas.length > 0 && (
             <section aria-labelledby="recent-proformas-heading" className="mb-6">
               <div className="mb-3 flex items-end justify-between gap-3">
@@ -70,7 +106,7 @@ export default async function ProformasPage() {
                 {proformas.slice(0, 3).map((doc) => {
                   const client = Array.isArray(doc.client) ? doc.client[0] : doc.client;
                   return <Link key={doc.id} href={`/documents/${doc.id}`} className="surface-card surface-card-interactive min-w-0 p-4">
-                    <div className="flex items-start justify-between gap-3"><span className="font-mono text-xs font-bold tabular-nums text-cyan">{doc.number}</span><span className="rounded-full border border-border-subtle bg-surface px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-secondary">{doc.status}</span></div>
+                    <div className="flex items-start justify-between gap-3"><span className="font-mono text-xs font-bold tabular-nums text-cyan">{doc.number}</span><span className="rounded-full border border-border-subtle bg-surface px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-secondary">{formatProformaStatus(doc.status)}</span></div>
                     <p className="mt-3 truncate text-sm font-semibold">{client?.name ?? "No customer"}</p>
                     <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted"><span>{new Date(doc.created_at).toLocaleDateString("en-UG", { dateStyle: "medium", timeZone: "UTC" })}</span><span className="truncate font-mono font-semibold tabular-nums text-primary">{formatMoney(Number(doc.total))}</span></div>
                   </Link>;
@@ -79,29 +115,25 @@ export default async function ProformasPage() {
             </section>
           )}
 
-          <section aria-labelledby="all-proformas-heading" className="surface-card overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-5 py-5 sm:px-6">
-              <div><h2 id="all-proformas-heading" className="text-base font-bold">All proformas</h2><p className="mt-1 text-xs text-muted">{proformas.length.toLocaleString("en-UG")} saved {proformas.length === 1 ? "proforma" : "proformas"}</p></div>
-              <Link href="/documents/new" className="text-xs font-bold text-accent transition hover:text-orange-300">Create new <span aria-hidden="true">↗</span></Link>
-            </div>
-            {proformas.length ? <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="bg-surface/70 text-[10px] font-bold uppercase tracking-[0.15em] text-muted"><tr><th scope="col" className="px-6 py-3.5">Document</th><th scope="col" className="px-4 py-3.5">Customer</th><th scope="col" className="px-4 py-3.5">Date</th><th scope="col" className="px-6 py-3.5 text-right">Total</th><th scope="col" className="px-6 py-3.5">Status</th></tr></thead>
-                <tbody>{proformas.map((doc) => {
-                  const client = Array.isArray(doc.client) ? doc.client[0] : doc.client;
-                  return <tr key={doc.id} className="border-t border-border-subtle transition hover:bg-hover/25">
-                    <td className="px-6 py-4"><Link href={`/documents/${doc.id}`} className="font-mono text-xs font-semibold tabular-nums text-cyan hover:text-sky-300">{doc.number}</Link></td>
-                    <td className="px-4 py-4 font-semibold text-primary">{client?.name ?? "—"}</td>
-                    <td className="px-4 py-4 text-xs text-secondary">{new Date(doc.created_at).toLocaleDateString("en-UG", { dateStyle: "medium", timeZone: "UTC" })}</td>
-                    <td className="px-6 py-4 text-right font-mono text-xs font-semibold tabular-nums">{formatMoney(Number(doc.total))}</td>
-                    <td className="px-6 py-4"><span className="inline-flex rounded-full border border-border-subtle bg-surface px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-secondary">{doc.status}</span></td>
-                  </tr>;
-                })}</tbody>
-              </table>
-            </div> : <div className="px-6 py-12 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent/10 text-xl text-accent">↗</div><h3 className="mt-4 text-sm font-bold">No proformas yet</h3><p className="mt-2 text-xs text-muted">Create your first estimate to see it here.</p><Link href="/documents/new" className="button-primary mt-5">Create a proforma</Link></div>}
-          </section>
+          <p className="mb-4 text-xs text-muted">Showing {proformas.length.toLocaleString("en-UG")} matching {proformas.length === 1 ? "proforma" : "proformas"}.</p>
+          <ProformaStatusSection title="Pending proformas" documents={proformas.filter((doc) => ["draft", "sent", "viewed"].includes(doc.status))} empty="No pending proformas match these filters." />
+          <ProformaStatusSection title="Confirmed proformas" documents={proformas.filter((doc) => ["accepted", "converted"].includes(doc.status))} empty="No confirmed proformas match these filters." />
+          <ProformaStatusSection title="All proformas" documents={proformas} empty="No proformas match these filters." />
+          {proformas.length === 0 && <section className="surface-card mt-5 px-6 py-12 text-center"><h2 className="text-sm font-bold">No matching proformas</h2><p className="mt-2 text-xs text-muted">Try changing or clearing your search filters.</p></section>}
         </>
       )}
     </AppShell>
   );
 }
+
+function one(value: string | string[] | undefined) {
+  return typeof value === "string" ? value : undefined;
+}
+
+function parseAmount(value?: string) {
+  if (!value || !/^\d+(\.\d{1,2})?$/.test(value)) return null;
+  const amount = Number(value);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+

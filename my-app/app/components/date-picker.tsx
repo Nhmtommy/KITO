@@ -44,7 +44,7 @@ export default function DatePicker({ value, onChange }: { value: string; onChang
     <div className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false); }}>
       <button
         type="button"
-        aria-label={selected ? `Valid until ${selected.toLocaleDateString("en-UG", { dateStyle: "long" })}` : "Choose validity date"}
+        aria-label={selected ? `Date ${selected.toLocaleDateString("en-UG", { dateStyle: "long" })}` : "Choose date"}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
@@ -55,7 +55,7 @@ export default function DatePicker({ value, onChange }: { value: string; onChang
         <CalendarIcon />
       </button>
       {open && (
-        <div role="dialog" aria-label="Choose validity date" className="absolute left-0 top-[calc(100%+8px)] z-30 w-[min(20rem,90vw)] rounded-xl border border-border-active bg-glass p-4 shadow-card backdrop-blur-xl">
+        <div role="dialog" aria-label="Choose date" className="absolute left-0 top-[calc(100%+8px)] z-30 w-[min(20rem,90vw)] rounded-xl border border-border-active bg-glass p-4 shadow-card backdrop-blur-xl">
           <div className="flex items-center justify-between gap-3">
             <button type="button" aria-label="Previous month" onClick={() => setMonth((date) => new Date(date.getFullYear(), date.getMonth() - 1, 1))} className="grid h-10 w-10 place-items-center rounded-lg text-secondary hover:bg-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">‹</button>
             <h3 className="text-sm font-bold">{month.toLocaleDateString("en-UG", { month: "long", year: "numeric" })}</h3>

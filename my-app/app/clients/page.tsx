@@ -21,6 +21,8 @@ export default async function ClientsPage() {
     <AppShell
       active="/clients"
       eyebrow={business.name}
+      businessName={business.name}
+      businessLogoUrl={business.logo_url}
       title="Customers"
       description="Save customer details once, then select them on each new proforma."
     >

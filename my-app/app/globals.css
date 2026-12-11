@@ -303,4 +303,21 @@ select.field-control {
     width: auto !important;
     transform: none !important;
   }
+
+  [data-proforma-items] thead {
+    display: table-header-group;
+  }
+
+  [data-proforma-sample-page] {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  [data-proforma-items] tr,
+  [data-proforma-totals],
+  [data-proforma-summary],
+  [data-proforma-signature] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

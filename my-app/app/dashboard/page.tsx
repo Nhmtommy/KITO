@@ -58,6 +58,8 @@ export default async function DashboardPage() {
     <AppShell
       active="/dashboard"
       eyebrow={business ? business.name : "Kito workspace"}
+      businessName={business?.name}
+      businessLogoUrl={business?.logo_url}
       title="Proforma overview"
       description="Prepare customer estimates, keep payment details close, and share clean proformas in a few steps."
       action={business ? <Link href="/documents/new" className="button-primary">New proforma <span aria-hidden="true">↗</span></Link> : undefined}

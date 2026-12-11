@@ -1,6 +1,6 @@
 import { isLocalWorkspaceEnabled } from "@/lib/supabase/server";
 
-type WorkspaceBusiness = { id: string; name: string };
+type WorkspaceBusiness = { id: string; name: string; logo_url: string | null };
 export type WorkspaceAccess = {
   business: WorkspaceBusiness;
   role: "admin" | "worker";
@@ -20,7 +20,7 @@ export async function getWorkspaceAccess(
   supabase: Awaited<ReturnType<typeof import("@/lib/supabase/server").createClient>>,
 ): Promise<WorkspaceAccess | null> {
   if (isLocalWorkspaceEnabled()) {
-    let query = supabase.from("businesses").select("id, name");
+    let query = supabase.from("businesses").select("id, name, logo_url");
     const configuredId = process.env.KITO_WORKSPACE_BUSINESS_ID;
     if (configuredId) query = query.eq("id", configuredId);
     else query = query.order("created_at", { ascending: true }).limit(1);
@@ -43,7 +43,7 @@ export async function getWorkspaceAccess(
 
   const { data, error } = await supabase
     .from("businesses")
-    .select("id, name")
+    .select("id, name, logo_url")
     .eq("id", membership.business_id)
     .maybeSingle();
   if (error) throw new Error(`Could not load the company profile: ${error.message}`);

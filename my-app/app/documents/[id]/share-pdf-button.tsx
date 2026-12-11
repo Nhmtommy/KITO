@@ -12,6 +12,18 @@ export default function SharePdfButton({ number, message }: { number: string; me
     try {
       const element = document.querySelector<HTMLElement>("[data-proforma-document]");
       if (!element) throw new Error("The proforma preview is not ready.");
+      const table = element.querySelector<HTMLElement>("[data-proforma-items]");
+      const tableRect = table?.getBoundingClientRect();
+      const elementRect = element.getBoundingClientRect();
+      const scale = tableRect && elementRect.width ? 2 : 0;
+      const rowBottoms = table && scale
+        ? Array.from(table.querySelectorAll("tr")).map((row) =>
+            (row.getBoundingClientRect().bottom - elementRect.top) * scale,
+          )
+        : [];
+      const headerRect = table?.querySelector("thead")?.getBoundingClientRect();
+      const headerTop = headerRect && tableRect ? (headerRect.top - elementRect.top) * scale : 0;
+      const headerHeight = headerRect ? headerRect.height * scale : 0;
 
       const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
         import("html2canvas"),
@@ -53,16 +65,28 @@ export default function SharePdfButton({ number, message }: { number: string; me
       });
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const pageHeight = Math.round((canvas.width * 297) / 210);
-      for (let top = 0; top < canvas.height; top += pageHeight) {
-        if (top > 0) pdf.addPage();
-        const sliceHeight = Math.min(pageHeight, canvas.height - top);
+      let top = 0;
+      let pageIndex = 0;
+      while (top < canvas.height) {
+        const repeatedHeaderHeight = pageIndex > 0 ? Math.ceil(headerHeight) : 0;
+        const availableContentHeight = pageHeight - repeatedHeaderHeight;
+        const limit = Math.min(canvas.height, top + availableContentHeight);
+        const rowBoundary = rowBottoms.filter((bottom) => bottom > top + 1 && bottom <= limit).at(-1);
+        const end = rowBoundary ?? limit;
+        const sliceHeight = Math.max(1, end - top);
         const pageCanvas = document.createElement("canvas");
         pageCanvas.width = canvas.width;
-        pageCanvas.height = sliceHeight;
+        pageCanvas.height = pageHeight;
         const context = pageCanvas.getContext("2d");
         if (!context) throw new Error("Could not render the proforma PDF.");
-        context.drawImage(canvas, 0, top, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
-        pdf.addImage(pageCanvas.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, (sliceHeight * 210) / canvas.width, undefined, "FAST");
+        if (pageIndex > 0 && headerHeight > 0) {
+          context.drawImage(canvas, 0, headerTop, canvas.width, headerHeight, 0, 0, canvas.width, repeatedHeaderHeight);
+        }
+        context.drawImage(canvas, 0, top, canvas.width, sliceHeight, 0, repeatedHeaderHeight, canvas.width, sliceHeight);
+        if (pageIndex > 0) pdf.addPage();
+        pdf.addImage(pageCanvas.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+        top = end;
+        pageIndex += 1;
       }
       const blob = pdf.output("blob");
       const file = new File([blob], `${number}.pdf`, { type: "application/pdf" });

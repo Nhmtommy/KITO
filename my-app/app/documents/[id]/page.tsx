@@ -1,9 +1,12 @@
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
 import AppShell from "@/app/components/app-shell";
 import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
-import { formatMoney, PROFORMA_DISCLAIMER } from "@/lib/proforma";
+import { amountInWordsUGX, formatMoney } from "@/lib/proforma";
 import PrintButton from "./print-button";
 import SharePdfButton from "./share-pdf-button";
+import DeleteProformaButton from "./delete-proforma-button";
+import ConfirmProformaButton from "./confirm-proforma-button";
 import { getWorkspaceBusiness } from "@/lib/business";
 import A4Preview from "../a4-preview";
 
@@ -12,7 +15,7 @@ import A4Preview from "../a4-preview";
 export const instant = false;
 
 type Proforma = {
-  id: string; number: string; status: string; valid_until: string; subtotal: number; vat_amount: number; vehicle: string | null; registration_number: string | null; mileage: string | null;
+  id: string; number: string; status: string; created_at: string; subtotal: number; vat_amount: number; vehicle: string | null; registration_number: string | null; mileage: string | null;
   total: number; vat_enabled: boolean; notes: string | null;
   client: { name: string; tin: string | null; phone: string | null; address: string | null } | null;
   lines: Array<{ id: string; order: number; description: string; quantity: number; unit_price: number; line_total: number; hs_code: string | null }>;
@@ -31,25 +34,27 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
   const { data } = await supabase.from("documents").select("*, client:clients(name, tin, phone, address), lines:document_lines(*)").eq("id", id).eq("business_id", workspace.id).maybeSingle();
   if (!data) notFound();
   const doc = data as unknown as Proforma;
+  const issueDate = new Date(doc.created_at).toLocaleDateString("en-UG", { dateStyle: "long", timeZone: "UTC" });
+  const compactRows = doc.lines.length >= 8;
   const whatsappText = [
     `Please find proforma ${doc.number} from ${business.name}.`,
-    `Total: ${formatMoney(Number(doc.total))}. Valid until ${new Date(doc.valid_until).toLocaleDateString("en-UG", { dateStyle: "medium", timeZone: "UTC" })}.`,
+    `Date: ${issueDate}. Grand total: ${formatMoney(Number(doc.total))}.`,
     business.momo_mtn_code ? `MTN MoMo: ${business.momo_mtn_code}` : "",
     business.momo_airtel_code ? `Airtel Money: ${business.momo_airtel_code}` : "",
   ].filter(Boolean).join("\n");
 
   return (
     <AppShell
-      active="/dashboard"
+      active="/documents"
       eyebrow={business.name}
+      businessName={business.name}
+      businessLogoUrl={business.logo_url}
       title="Proforma preview"
-      description={`${doc.number} · Valid until ${new Date(doc.valid_until).toLocaleDateString("en-UG", { dateStyle: "medium", timeZone: "UTC" })}`}
-      action={<div className="flex gap-2"><SharePdfButton number={doc.number} message={whatsappText} /><PrintButton /></div>}
+      description={`${doc.number} · Date ${issueDate}`}
+      action={<div className="flex flex-wrap justify-end gap-2">{["draft", "sent", "viewed"].includes(doc.status) && <ConfirmProformaButton id={doc.id} number={doc.number} />}<Link href={`/documents/${doc.id}/edit`} className="button-secondary !min-h-11">Edit</Link><DeleteProformaButton id={doc.id} number={doc.number} /><SharePdfButton number={doc.number} message={whatsappText} /><PrintButton /></div>}
     >
       <A4Preview>
-        <article data-proforma-document className="relative min-h-[1123px] w-[794px] overflow-hidden rounded-lg bg-white px-14 py-14 text-zinc-900 shadow-2xl print:min-h-0 print:w-auto print:overflow-visible print:rounded-none print:p-10 print:shadow-none">
-          <div data-proforma-watermark aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rotate-[-32deg] whitespace-nowrap text-[clamp(34px,8vw,76px)] font-black tracking-widest text-zinc-200/70">NON-FISCAL</div>
-          <div className="relative">
+        <article data-proforma-document className="min-h-[1123px] w-[794px] overflow-hidden rounded-lg bg-white px-12 py-12 text-zinc-900 shadow-2xl print:min-h-0 print:w-auto print:overflow-visible print:rounded-none print:px-10 print:py-10 print:shadow-none">
             <header className="flex justify-between gap-6 border-b-2 border-orange-600 pb-7">
               <div className="flex min-w-0 items-center gap-4">
                 {business.logo_url && (
@@ -60,23 +65,55 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
                 <div>
                   <p className="text-2xl font-bold tracking-tight">{business.name}</p>
                   <p className="mt-2 whitespace-pre-line text-sm leading-6 text-zinc-600">{business.address}</p>
-                  {business.tin && <p className="mt-1 text-sm text-zinc-600">TIN: {business.tin}</p>}
                   <p className="mt-1 text-sm text-zinc-600">{business.phone}{business.email ? ` · ${business.email}` : ""}</p>
                 </div>
               </div>
-              <div className="text-right">
-                <p className="text-sm font-bold tracking-[0.18em] text-orange-700">PROFORMA INVOICE</p>
-                <p className="mt-3 font-mono text-lg font-bold tabular-nums">{doc.number}</p>
-                <p className="mt-1 text-sm text-zinc-600">Status: {doc.status}</p>
-              </div>
             </header>
-            <section className="my-7 grid gap-5 border-b border-zinc-200 pb-6 sm:grid-cols-2"><div><p className="text-xs font-bold uppercase tracking-wide text-zinc-500">Prepared for</p><p className="mt-2 font-semibold">{doc.client?.name ?? "Customer"}</p>{doc.client?.tin && <p className="text-sm text-zinc-600">TIN: {doc.client.tin}</p>}{doc.client?.address && <p className="whitespace-pre-line text-sm text-zinc-600">{doc.client.address}</p>}{doc.client?.phone && <p className="text-sm text-zinc-600">{doc.client.phone}</p>}</div><div className="sm:text-right"><p className="text-xs font-bold uppercase tracking-wide text-zinc-500">Valid until</p><p className="mt-2 font-semibold">{new Date(doc.valid_until).toLocaleDateString("en-UG", { dateStyle: "long", timeZone: "UTC" })}</p>{[doc.vehicle, doc.registration_number, doc.mileage].filter(Boolean).length > 0 && <p className="mt-3 text-sm text-zinc-600">{[doc.vehicle, doc.registration_number, doc.mileage].filter(Boolean).join(" · ")}</p>}</div></section>
-            <table className="w-full border-collapse text-sm"><thead><tr className="border-b-2 border-zinc-900 text-left text-xs uppercase tracking-wide text-zinc-600"><th className="py-3 pr-2">Description</th><th className="px-2 py-3 text-right">Qty</th><th className="px-2 py-3 text-right">Unit price</th><th className="py-3 pl-2 text-right">Amount</th></tr></thead><tbody>{doc.lines.sort((a, b) => a.order - b.order).map((line) => <tr key={line.id} className="border-b border-zinc-200"><td className="py-4 pr-2">{line.description}{line.hs_code && <span className="block text-xs text-zinc-500">HS {line.hs_code}</span>}</td><td className="px-2 py-4 text-right tabular-nums">{Number(line.quantity).toLocaleString("en-UG")}</td><td className="px-2 py-4 text-right tabular-nums">{formatMoney(Number(line.unit_price))}</td><td className="py-4 pl-2 text-right font-medium tabular-nums">{formatMoney(Number(line.line_total))}</td></tr>)}</tbody></table>
-            <section className="ml-auto mt-6 w-full max-w-sm space-y-3 text-sm"><div className="flex justify-between"><span className="text-zinc-600">Subtotal</span><span className="font-mono font-medium tabular-nums">{formatMoney(Number(doc.subtotal))}</span></div><div className="flex justify-between"><span className="text-zinc-600">{doc.vat_enabled ? "VAT (18%)" : "VAT (exempt/export)"}</span><span className="font-mono font-medium tabular-nums">{doc.vat_enabled ? formatMoney(Number(doc.vat_amount)) : "Not applicable"}</span></div><div className="flex justify-between border-t-2 border-zinc-900 pt-3 text-base"><span className="font-bold">Total due</span><span className="font-mono font-bold tabular-nums">{formatMoney(Number(doc.total))}</span></div></section>
-            {doc.notes && <p className="mt-7 whitespace-pre-line text-sm text-zinc-700"><strong>Notes:</strong> {doc.notes}</p>}
-            {(business.momo_mtn_code || business.momo_airtel_code) && <section className="mt-8 rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm"><p className="font-semibold">Mobile Money payment</p>{business.momo_mtn_code && <p className="mt-1">MTN MoMo: {business.momo_mtn_code}</p>}{business.momo_airtel_code && <p className="mt-1">Airtel Money: {business.momo_airtel_code}</p>}</section>}
-            <footer className="mt-10 border-t border-zinc-200 pt-5 text-xs leading-5 text-zinc-600"><p className="font-semibold text-zinc-800">{PROFORMA_DISCLAIMER}</p><p className="mt-4 text-center font-bold tracking-widest text-orange-800">PROFORMA INVOICE — NON-FISCAL</p></footer>
-          </div>
+            <div className="mb-5 mt-3 grid grid-cols-3 items-start gap-2 border-b border-zinc-200 pb-3 text-xs">
+              <p className="pt-1 text-left">{business.tin && <><span className="font-bold text-zinc-700">TIN:</span> {business.tin}</>}</p>
+              <div className="min-w-0 text-center">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-orange-700">Proforma invoice</p>
+              </div>
+              <p className="pt-1 text-right"><span className="font-bold uppercase tracking-wide text-orange-700">Date</span><span className="mx-1 text-zinc-300">·</span><span className="font-medium text-zinc-800">{issueDate}</span></p>
+            </div>
+            <section className="mb-7 grid grid-cols-2 items-start gap-8">
+              <div className="min-w-0 pt-2">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-700">PI TO:</p>
+                <p className="mt-2 break-words text-sm font-semibold">{doc.client?.name ?? "Customer"}</p>
+              </div>
+              <div className="min-w-0">
+                <table className="w-full table-fixed border-collapse border border-zinc-300 text-[10px]">
+                  <tbody>
+                    <tr><th colSpan={2} className="border-b border-zinc-300 px-2 py-2 text-left text-xs font-bold">Vehicle details</th></tr>
+                    {doc.vehicle && <tr className="border-b border-zinc-200"><th className="w-2/5 border-r border-zinc-200 px-2 py-2 text-left font-semibold text-zinc-600">Vehicle</th><td className="break-words px-2 py-2 font-medium">{doc.vehicle}</td></tr>}
+                    {doc.registration_number && <tr className="border-b border-zinc-200"><th className="w-2/5 border-r border-zinc-200 px-2 py-2 text-left font-semibold text-zinc-600">Registration</th><td className="break-words px-2 py-2 font-medium">{doc.registration_number}</td></tr>}
+                    {doc.mileage && <tr><th className="w-2/5 border-r border-zinc-200 px-2 py-2 text-left font-semibold text-zinc-600">Mileage</th><td className="break-words px-2 py-2 font-medium">{doc.mileage}</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <p className="mb-3 text-right text-[10px] text-zinc-500">Proforma no. <span className="font-mono font-semibold tabular-nums text-zinc-800">{doc.number}</span></p>
+            <table data-proforma-items className="w-full border-collapse border border-zinc-400 text-sm">
+              <thead><tr className="border-b border-zinc-400 text-left text-xs font-extrabold uppercase tracking-wide text-zinc-900"><th className="w-10 border-r border-zinc-300 px-2 py-3 text-center">No.</th><th className="border-r border-zinc-300 px-3 py-3">Item / service</th><th className="w-20 border-r border-zinc-300 px-2 py-3 text-right">Quantity</th><th className="w-32 border-r border-zinc-300 px-2 py-3 text-right">Rate</th><th className="w-36 px-3 py-3 text-right">Amount</th></tr></thead>
+              <tbody>{doc.lines.sort((a, b) => a.order - b.order).map((line, index) => <tr key={line.id} className="break-inside-avoid border-b border-zinc-300"><td className={`border-r border-zinc-300 px-2 text-center font-mono text-xs text-zinc-500 ${compactRows ? "py-2" : "py-4"}`}>{String(index + 1).padStart(2, "0")}</td><td className={`border-r border-zinc-300 px-3 ${compactRows ? "py-2" : "py-4"}`}>{line.description}{line.hs_code && <span className="block text-xs text-zinc-500">HS {line.hs_code}</span>}</td><td className={`border-r border-zinc-300 px-2 text-right tabular-nums ${compactRows ? "py-2" : "py-4"}`}>{Number(line.quantity).toLocaleString("en-UG")}</td><td className={`border-r border-zinc-300 px-2 text-right tabular-nums ${compactRows ? "py-2" : "py-4"}`}>{formatMoney(Number(line.unit_price))}</td><td className={`px-3 text-right font-medium tabular-nums ${compactRows ? "py-2" : "py-4"}`}>{formatMoney(Number(line.line_total))}</td></tr>)}</tbody>
+              <tfoot data-proforma-totals className="font-mono tabular-nums">
+                <tr className="border-b border-zinc-300"><th scope="row" colSpan={4} className="border-r border-zinc-300 px-3 py-3 text-left font-semibold text-zinc-600">Subtotal</th><td className="px-3 py-3 text-right font-semibold">{formatMoney(Number(doc.subtotal))}</td></tr>
+                <tr className="border-b border-zinc-300"><th scope="row" colSpan={4} className="border-r border-zinc-300 px-3 py-3 text-left font-semibold text-zinc-600">VAT ({doc.vat_enabled ? "18%" : "exempt/export"})</th><td className="px-3 py-3 text-right font-semibold">{doc.vat_enabled ? formatMoney(Number(doc.vat_amount)) : "Not applicable"}</td></tr>
+                <tr className="border-t-2 border-zinc-500 text-base"><th scope="row" colSpan={4} className="border-r border-zinc-300 px-3 py-4 text-left font-bold">Grand total</th><td className="px-3 py-4 text-right font-bold text-orange-800">{formatMoney(Number(doc.total))}</td></tr>
+              </tfoot>
+            </table>
+            <section aria-label="Total amount in words" data-proforma-summary className="mt-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-600">Amount in words</p>
+              <p className="mt-1 text-sm font-semibold leading-6 text-zinc-900">{amountInWordsUGX(Number(doc.total))}</p>
+            </section>
+            {(business.momo_mtn_code || business.momo_airtel_code) && <section className="mt-8 border-t border-zinc-200 pt-5 text-sm"><p className="font-semibold">Mobile Money payment details</p><div className="mt-2 flex flex-wrap gap-x-8 gap-y-1 text-zinc-600">{business.momo_mtn_code && <p>MTN MoMo: {business.momo_mtn_code}</p>}{business.momo_airtel_code && <p>Airtel Money: {business.momo_airtel_code}</p>}</div></section>}
+            <section data-proforma-signature className="mt-12 flex justify-end break-inside-avoid">
+              <div className="w-64 text-center">
+                <div className="h-14 border-b border-zinc-500" />
+                <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-600">Authorized signature</p>
+                <p className="mt-1 text-xs font-semibold text-zinc-800">For {business.name}</p>
+              </div>
+            </section>
         </article>
       </A4Preview>
       <style>{`@media print { @page { size: A4; margin: 12mm; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }`}</style>

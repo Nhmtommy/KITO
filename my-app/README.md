@@ -27,7 +27,7 @@ The main path through Kito is:
 2. Save a customer.
 3. Start a proforma and choose the customer.
 4. Add parts or services, either from saved items or as custom lines.
-5. Choose whether to include 18% VAT and set a validity date.
+5. Choose whether to include 18% VAT.
 6. Save the document, review it, then print it or share the generated PDF through the device share menu.
 
 The business profile also supports a PNG, JPG, or WebP logo up to 2 MB. Choose the image and click **Upload logo**; saving profile details alone does not upload the file. The logo is stored in Supabase Storage and shown in the business profile and proforma preview.
@@ -124,9 +124,14 @@ supabase/migrations/0004_create_proformas.sql
 supabase/migrations/0005_company_roles_and_invites.sql
 supabase/migrations/0006_local_workspace_proformas.sql
 supabase/migrations/0007_business_logos.sql
+supabase/migrations/0008_manage_proformas.sql
+supabase/migrations/0009_confirm_proformas.sql
 ```
 
 Migration 0007 creates the `business-logos` Storage bucket. The bucket serves logo files through public URLs so a customer's printed proforma can display the image without a signed-in session. Treat uploaded company logos as public assets. Uploading and profile changes are handled by server API routes.
+
+Migration 0008 adds transactional proforma editing and deletion. Apply it after 0007 before using those actions; deleting a proforma also deletes its line items and activity history.
+Migration 0009 adds the pending-to-confirmed status transition. Apply it after 0008 before using the confirmation action.
 
 Then start the local server:
 
@@ -196,11 +201,13 @@ Some schema columns and enum values support planned features beyond the current 
 | URL | What it shows |
 | --- | --- |
 | `/` | Redirects to `/dashboard`. |
-| `/dashboard` | Workspace connection/setup state, counts, recent documents, and shortcuts. |
+| `/dashboard` | Workspace connection/setup state, summary metrics, and workspace insight. |
+| `/documents` | Recent and all saved proformas. |
 | `/clients` | Customer list and add-customer dialog. |
 | `/settings` | Business name, TIN, contact details, and mobile-money codes. |
 | `/documents/new` | New proforma form with customer, validity, optional vehicle details, line items, VAT, and notes. |
-| `/documents/{id}` | Saved proforma preview, WhatsApp link, and print button. |
+| `/documents/{id}` | Saved proforma preview with edit, delete, PDF share, and print actions. |
+| `/documents/{id}/edit` | Edit the saved customer, terms, line items, VAT setting, and notes. |
 | `/login`, `/signup` | Currently redirect to `/dashboard`; these are not authentication screens. |
 
 ### API endpoints
@@ -212,6 +219,8 @@ Some schema columns and enum values support planned features beyond the current 
 | `DELETE /api/business/logo` | Clears `businesses.logo_url` and deletes the business's stored logo when possible. Existing proforma previews use the current business profile, so they stop showing the logo too; saved proforma data is not deleted. |
 | `POST /api/clients` | Adds a customer to the active business. The customer name is required. |
 | `POST /api/documents` | Checks the request fields and delegates atomic proforma creation to the `create_proforma` SQL function. |
+| `PATCH /api/documents/{id}` | Atomically updates a proforma and replaces its lines while preserving its number and status. |
+| `DELETE /api/documents/{id}` | Permanently deletes a proforma, its line items, and its activity history after user confirmation. |
 
 The endpoints currently accept requests without a signed-in user because they use the local server-side service-role client. Do not interpret the database's authenticated-user RLS policies as protection for the running app in this mode.
 
@@ -233,13 +242,13 @@ The SQL function also calculates totals before inserting the document, so the da
 
 ### A4 preview, printing, and WhatsApp
 
-`app/documents/[id]/page.tsx` builds the document from business, customer, document, and line data. It includes contact details, validity date, optional vehicle and mileage, line totals, VAT, payment codes, and notes. It displays the exact disclaimer from `lib/proforma.ts` and a diagonal NON-FISCAL watermark.
+`app/documents/[id]/page.tsx` builds the document from business, customer, document, and line data. It includes the proforma issue date, contact details, optional vehicle and mileage, line totals, VAT, amount in words, payment codes, and notes. It displays the exact disclaimer from `lib/proforma.ts` and a diagonal NON-FISCAL watermark.
 
-The WhatsApp button opens `wa.me` with a prefilled message containing the proforma number, total, validity date, and configured mobile-money codes. It does not upload or attach a PDF, and it does not create a public share link. Printing is browser-based; select “Save as PDF” in the print dialog if you need a PDF file.
+The WhatsApp button creates a PDF from the preview and opens the device share menu so the user can choose WhatsApp and send the actual file. Browsers without file sharing download the PDF and open a prefilled WhatsApp message; attach the downloaded file in that chat. Printing is also browser-based; select “Save as PDF” in the print dialog.
 
 ## Supabase setup and database changes
 
-The migrations are the source of truth for the database shape. Apply missing migrations in numeric order and keep them in source control. The app calls a PostgreSQL RPC (remote procedure call), `create_proforma`, so the SQL function's argument names and types must stay aligned with the JSON mapping in `app/api/documents/route.ts`.
+The migrations are the source of truth for the database shape. Apply missing migrations in numeric order and keep them in source control. The app calls PostgreSQL RPCs (remote procedure calls) for atomic proforma creation, updates, and deletes; keep their argument names and types aligned with the handlers under `app/api/documents/`.
 
 `supabase/RUN_ALL_ship2.sql` is a historical convenience script that begins by dropping tables, functions, and enum types before recreating them. **It can delete existing data. Do not run it on a database containing anything you need.** Use the numbered migrations for normal setup. Back up important data before making database changes.
 
@@ -256,7 +265,8 @@ Migration 0002 enables row-level security and adds policies designed for authent
 | Logo upload, storage rules, or logo on the proforma | `app/api/business/logo/route.ts`, `supabase/migrations/0007_business_logos.sql`, and `app/documents/[id]/page.tsx` |
 | Customer fields and form | `app/clients/clients-manager.tsx`, `app/api/clients/route.ts`, and the `clients` table |
 | New proforma inputs or behavior | `app/documents/new/proforma-form.tsx` and `app/documents/new/page.tsx` |
-| Server-side proforma validation/persistence | `app/api/documents/route.ts` and `create_proforma` in the SQL migrations |
+| Edit a saved proforma | `app/documents/[id]/edit/page.tsx` and `app/documents/new/proforma-form.tsx` |
+| Create, update, or delete a proforma | `app/api/documents/` route handlers and RPC functions in migrations 0004–0008 |
 | Document preview and printed layout | `app/documents/[id]/page.tsx`, `app/documents/a4-preview.tsx`, `app/documents/[id]/print-button.tsx`, and print rules in `app/globals.css` |
 | Currency, VAT, disclaimer text | `lib/proforma.ts` (keep browser totals and printed copy consistent) |
 | Active business selection | `lib/business.ts` |

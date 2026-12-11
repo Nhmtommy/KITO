@@ -18,6 +18,8 @@ export default async function SettingsPage() {
   return (
     <AppShell
       active="/settings"
+      businessName={workspace?.name}
+      businessLogoUrl={workspace?.logo_url}
       eyebrow="Workspace settings"
       title="Business profile"
       description="These details appear on every proforma, so customers know who prepared the estimate and how to pay."

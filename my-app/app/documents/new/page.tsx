@@ -15,15 +15,17 @@ export default async function NewProformaPage() {
 
   const [{ data: rawClients }, { data: rawItems }] = await Promise.all([
     supabase.from("clients").select("id, name, tin, phone, address").eq("business_id", business.id).order("name"),
-    supabase.from("items").select("id, description, unit_price, hs_code").eq("business_id", business.id).order("description"),
+    supabase.from("items").select("id, description, unit_price, hs_code, unit").eq("business_id", business.id).order("description"),
   ]);
   const clients = (rawClients ?? []) as ClientOption[];
   const items = (rawItems ?? []) as ItemOption[];
 
   return (
     <AppShell
-      active="/dashboard"
+      active="/documents"
       eyebrow={business.name}
+      businessName={business.name}
+      businessLogoUrl={business.logo_url}
       title="New proforma"
       description="Choose a customer, add parts or services, and review UGX totals before saving."
     >
