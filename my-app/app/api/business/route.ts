@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getAuthenticatedUser, getWorkspaceAccess } from "@/lib/business";
+import { getAuthenticatedUser, getWorkspaceAccess, isManagerRole } from "@/lib/business";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -16,6 +16,9 @@ export async function POST(request: Request) {
 
   const access = await getWorkspaceAccess(supabase);
   if (access) {
+    if (!isManagerRole(access.role)) {
+      return NextResponse.json({ error: "Company owner or manager access required." }, { status: 403 });
+    }
     const { error } = await supabase.rpc("update_business_profile", {
       p_business_id: access.business.id, p_name: name, p_tin: tin || null, p_address: address,
       p_phone: phone, p_email: email || null, p_momo_mtn: momoMtn || null, p_momo_airtel: momoAirtel || null,

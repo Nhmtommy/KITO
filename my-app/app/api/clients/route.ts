@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     email: typeof body.email === "string" ? body.email.trim() || null : null,
     phone: typeof body.phone === "string" ? body.phone.trim() || null : null,
     address: typeof body.address === "string" ? body.address.trim() || null : null,
-  }).select("id, name, tin, phone, address").single();
+  }).select("id, name, tin, email, phone, address").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json(client, { status: 201 });
 }

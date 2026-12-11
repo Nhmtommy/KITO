@@ -51,6 +51,7 @@ export default function ClientsManager({ initial, canManage = true }: { initial:
   }
 
   return <>
+    {!canManage && <p className="surface-card p-4 text-sm text-secondary">Only company owners and managers can add or remove customers. Ask an owner or manager if you need a customer added.</p>}
     {canManage && formOpen && <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFormOpen(false); }} className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
       <section role="dialog" aria-modal="true" aria-labelledby="add-customer-title" className="surface-card max-h-[90vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6">
     <form onSubmit={submit} className="space-y-4">
