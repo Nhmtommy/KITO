@@ -29,8 +29,9 @@ export async function POST(request: Request) {
     p_token_hash: tokenHash,
   });
   if (error) {
-    const alreadyMember = error.message.toLowerCase().includes("already belongs");
-    return NextResponse.json({ error: error.message }, { status: alreadyMember ? 409 : 400 });
+    const message = error.message.toLowerCase();
+    const conflict = message.includes("already belongs") || message.includes("pending invitation");
+    return NextResponse.json({ error: error.message }, { status: conflict ? 409 : 400 });
   }
   const invitation = Array.isArray(invitationData) ? invitationData[0] : invitationData;
   if (!invitation || typeof invitation.expires_at !== "string") {

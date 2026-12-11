@@ -10,7 +10,10 @@ export async function POST(request: Request) {
   catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
   if (typeof body.businessId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.businessId)) return NextResponse.json({ error: "Enter a valid company ID." }, { status: 400 });
   const { data, error } = await supabase.rpc("claim_legacy_business", { p_business_id: body.businessId });
-  if (error) return NextResponse.json({ error: error.message }, { status: 403 });
+  if (error) {
+    const conflict = error.message.toLowerCase().includes("already belongs");
+    return NextResponse.json({ error: error.message }, { status: conflict ? 409 : 403 });
+  }
   const response = NextResponse.json({ success: true });
   const options = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/" };
   response.cookies.set("kito-active-business", data, options);

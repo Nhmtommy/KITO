@@ -28,7 +28,10 @@ export async function POST(request: Request) {
     p_name: name, p_tin: tin || null, p_address: address, p_phone: phone, p_email: email || null,
     p_default_currency: "UGX", p_vat_enabled: true, p_momo_mtn: momoMtn || null, p_momo_airtel: momoAirtel || null,
   });
-  if (error || typeof businessId !== "string") return NextResponse.json({ error: error?.message ?? "Could not create company." }, { status: 400 });
+  if (error || typeof businessId !== "string") {
+    const conflict = error?.message.toLowerCase().includes("already belongs") ?? false;
+    return NextResponse.json({ error: error?.message ?? "Could not create company." }, { status: conflict ? 409 : 400 });
+  }
   const response = NextResponse.json({ success: true, business_id: businessId });
   response.cookies.set("kito-active-business", businessId, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
   return response;

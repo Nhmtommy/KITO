@@ -49,15 +49,21 @@ export const getWorkspaceBusinesses = cache(async (supabase: SupabaseServerClien
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Could not load company memberships: ${error.message}`);
   if (!memberships?.length) return [];
-
-  const ids = memberships.map((membership) => membership.business_id);
+  // Legacy accounts may still have memberships in multiple companies before
+  // the one-company database constraint is applied. Keep the app usable while
+  // exposing only one tenant, and honor a previously selected authorized one.
+  const cookieStore = await cookies();
+  const preferredBusinessId = cookieStore.get("kito-active-business")?.value;
+  const selectedMembership = memberships.find((membership) => membership.business_id === preferredBusinessId) ?? memberships[0];
+  const visibleMemberships = [selectedMembership];
+  const ids = visibleMemberships.map((membership) => membership.business_id);
   const { data: businesses, error: businessError } = await supabase
     .from("businesses")
     .select("id, name, logo_url")
     .in("id", ids);
   if (businessError) throw new Error(`Could not load company profiles: ${businessError.message}`);
 
-  return memberships.flatMap((membership) => {
+  return visibleMemberships.flatMap((membership) => {
     const business = businesses?.find((candidate) => candidate.id === membership.business_id);
     return business ? [{ ...business, role: membership.role as BusinessRole }] : [];
   });
