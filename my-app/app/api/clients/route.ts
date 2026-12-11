@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getAuthenticatedUser, getWorkspaceAccess, isManagerRole } from "@/lib/business";
+import { getAuthenticatedUser, getWorkspaceAccess } from "@/lib/business";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -9,8 +9,8 @@ export async function POST(request: Request) {
   }
   const access = await getWorkspaceAccess(supabase);
   if (!access) return NextResponse.json({ error: "Set up your business profile first." }, { status: 400 });
-  if (!isManagerRole(access.role)) {
-    return NextResponse.json({ error: "Company manager access required." }, { status: 403 });
+  if (access.role === "platform_admin") {
+    return NextResponse.json({ error: "Platform administrators cannot create company customers." }, { status: 403 });
   }
 
   let body: Record<string, unknown>;

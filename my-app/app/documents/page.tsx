@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AppShell from "@/app/components/app-shell";
+import WorkspaceActions from "@/app/components/workspace-actions";
 import { getWorkspaceAccess, requireAuthenticatedUser, type WorkspaceAccess } from "@/lib/business";
 import { formatMoney, formatProformaStatus } from "@/lib/proforma";
 import { createClient } from "@/lib/supabase/server";
@@ -80,7 +81,7 @@ export default async function ProformasPage({ searchParams }: PageProps<"/docume
       businessLogoUrl={business?.logo_url}
       title="Proformas"
       description="Find proformas by date, customer, vehicle registration, or grand total."
-      action={business && access?.role !== "platform_admin" ? <Link href="/documents/new" className="button-primary">New proforma <span aria-hidden="true">↗</span></Link> : undefined}
+      action={business && access?.role !== "platform_admin" ? <WorkspaceActions /> : undefined}
     >
       {unavailable ? (
         <section role="alert" className="surface-card border border-amber-400/20 p-6 sm:p-8">

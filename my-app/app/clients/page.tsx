@@ -6,9 +6,10 @@ import ClientsManager, { type ClientRecord } from "./clients-manager";
 
 export const instant = false;
 
-export default async function ClientsPage() {
+export default async function ClientsPage({ searchParams }: PageProps<"/clients">) {
   const supabase = await createClient();
   await requireAuthenticatedUser(supabase);
+  const params = await searchParams;
   const access = await getWorkspaceAccess(supabase);
   if (!access) redirect("/settings");
   const business = access.business;
@@ -27,7 +28,7 @@ export default async function ClientsPage() {
       title="Customers"
       description="Save customer details once, then select them on each new proforma."
     >
-      <ClientsManager initial={(data ?? []) as ClientRecord[]} canManage={isManagerRole(access.role)} />
+      <ClientsManager initial={(data ?? []) as ClientRecord[]} canManage={isManagerRole(access.role)} canAdd={access.role !== "platform_admin"} openNewOnLoad={params.new === "1"} />
     </AppShell>
   );
 }

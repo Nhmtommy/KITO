@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import AppShell from "@/app/components/app-shell";
+import WorkspaceActions from "@/app/components/workspace-actions";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspaceAccess, requireAuthenticatedUser, type WorkspaceAccess } from "@/lib/business";
 import { formatMoney } from "@/lib/proforma";
@@ -75,7 +76,7 @@ export default async function DashboardPage() {
       businessLogoUrl={business?.logo_url}
       title="Proforma overview"
       description="Prepare customer estimates, keep payment details close, and share clean proformas in a few steps."
-      action={business && access?.role !== "platform_admin" ? <Link href="/documents/new" className="button-primary">New proforma <span aria-hidden="true">↗</span></Link> : undefined}
+      action={business && access?.role !== "platform_admin" ? <WorkspaceActions /> : undefined}
     >
       {workspaceUnavailable ? (
         <section role="alert" className="surface-card border border-amber-400/20 p-6 sm:p-8">
@@ -114,7 +115,7 @@ export default async function DashboardPage() {
               <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-accent/10 blur-3xl" />
               <div className="relative">
                 <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-accent"><span className="h-1.5 w-1.5 rounded-full bg-accent"/> Workspace insight</p>
-                {customerCount === 0 ? <><h2 className="mt-4 text-lg font-bold leading-snug">Save your first customer</h2><p className="mt-2 text-sm leading-6 text-secondary">Customer details are reused on every proforma, so you can get to the quote faster.</p><Link href="/clients" className="mt-5 inline-flex text-xs font-bold text-cyan hover:text-sky-300">Open customers <span className="ml-1">→</span></Link></> : !latestDocument ? <><h2 className="mt-4 text-lg font-bold leading-snug">Your customers are ready</h2><p className="mt-2 text-sm leading-6 text-secondary">Start a proforma and enter parts, labour, and VAT in one place.</p><Link href="/documents/new" className="mt-5 inline-flex text-xs font-bold text-cyan hover:text-sky-300">Create first proforma <span className="ml-1">→</span></Link></> : <><h2 className="mt-4 text-lg font-bold leading-snug">Latest document ready to share</h2><p className="mt-2 text-sm leading-6 text-secondary">{latestDocument.number} totals <span className="font-mono tabular-nums text-primary">{formatMoney(Number(latestDocument.total))}</span>. Open it to print or share on WhatsApp.</p><Link href={`/documents/${latestDocument.id}`} className="mt-5 inline-flex text-xs font-bold text-cyan hover:text-sky-300">View latest proforma <span className="ml-1">→</span></Link></>}
+                {customerCount === 0 ? <><h2 className="mt-4 text-lg font-bold leading-snug">Save your first customer</h2><p className="mt-2 text-sm leading-6 text-secondary">Customer details are reused on every proforma, so you can get to the quote faster.</p><Link href="/clients?new=1" className="mt-5 inline-flex text-xs font-bold text-cyan hover:text-sky-300">New customer <span className="ml-1">→</span></Link></> : !latestDocument ? <><h2 className="mt-4 text-lg font-bold leading-snug">Your customers are ready</h2><p className="mt-2 text-sm leading-6 text-secondary">Start a proforma and enter parts, labour, and VAT in one place.</p><Link href="/documents/new" className="mt-5 inline-flex text-xs font-bold text-cyan hover:text-sky-300">Create first proforma <span className="ml-1">→</span></Link></> : <><h2 className="mt-4 text-lg font-bold leading-snug">Latest document ready to share</h2><p className="mt-2 text-sm leading-6 text-secondary">{latestDocument.number} totals <span className="font-mono tabular-nums text-primary">{formatMoney(Number(latestDocument.total))}</span>. Open it to print or share on WhatsApp.</p><Link href={`/documents/${latestDocument.id}`} className="mt-5 inline-flex text-xs font-bold text-cyan hover:text-sky-300">View latest proforma <span className="ml-1">→</span></Link></>}
                 <div className="mt-6 border-t border-border-subtle pt-4 text-[11px] leading-5 text-muted">Proformas are estimates, not tax invoices. Kito keeps that distinction visible on every printout.</div>
               </div>
           </aside>
