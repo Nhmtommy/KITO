@@ -44,7 +44,7 @@ export default async function ProformasPage({ searchParams }: PageProps<"/docume
     if (business) {
       let query = supabase
         .from("documents")
-        .select("id, number, status, total, created_at, registration_number, client:clients(name)")
+        .select("id, number, status, total, created_at, registration_number, client:clients!documents_business_client_fkey(name)")
         .eq("business_id", business.id)
         .order("created_at", { ascending: false });
 

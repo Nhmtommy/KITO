@@ -36,7 +36,7 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
   ]);
   if (!businessData) redirect("/settings");
   const business = { ...businessData, momo_mtn_code: paymentData?.momo_mtn_code ?? null, momo_airtel_code: paymentData?.momo_airtel_code ?? null } as Business;
-  const { data } = await supabase.from("documents").select("*, client:clients(name, tin, phone, address), lines:document_lines(*)").eq("id", id).eq("business_id", workspace.id).maybeSingle();
+  const { data } = await supabase.from("documents").select("*, client:clients!documents_business_client_fkey(name, tin, phone, address), lines:document_lines(*)").eq("id", id).eq("business_id", workspace.id).maybeSingle();
   if (!data) notFound();
   const doc = data as unknown as Proforma;
   const issueDate = new Date(doc.created_at).toLocaleDateString("en-UG", { dateStyle: "long", timeZone: "UTC" });

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import AppShell from "@/app/components/app-shell";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspaceAccess, requireAuthenticatedUser, type WorkspaceAccess } from "@/lib/business";
@@ -16,6 +17,7 @@ type RecentDocument = {
 };
 
 export default async function DashboardPage() {
+  await connection();
   const supabase = await createClient();
   await requireAuthenticatedUser(supabase);
 
@@ -25,15 +27,18 @@ export default async function DashboardPage() {
   let documentCount = 0;
   let customerCount = 0;
   let workspaceUnavailable = false;
+  let workspaceErrorMessage = "";
+  let workspaceQueryStep = "company and office access";
 
   try {
     access = await getWorkspaceAccess(supabase);
     business = access?.business ?? null;
     if (business) {
+      workspaceQueryStep = "proforma and customer summary";
       const [documentsResult, customersResult] = await Promise.all([
         supabase
           .from("documents")
-          .select("id, number, status, total, created_at, client:clients(name)", { count: "exact" })
+          .select("id, number, status, total, created_at, client:clients!documents_business_client_fkey(name)", { count: "exact" })
           .eq("business_id", business.id)
           .order("created_at", { ascending: false })
           .limit(6),
@@ -42,13 +47,20 @@ export default async function DashboardPage() {
           .select("id", { count: "exact", head: true })
           .eq("business_id", business.id),
       ]);
-      if (documentsResult.error) throw documentsResult.error;
-      if (customersResult.error) throw customersResult.error;
+      if (documentsResult.error) throw new Error(`Proforma query failed: ${documentsResult.error.message} (code ${documentsResult.error.code || "unknown"})`);
+      if (customersResult.error) throw new Error(`Customer query failed: ${customersResult.error.message} (code ${customersResult.error.code || "unknown"})`);
       recentDocuments = (documentsResult.data ?? []) as RecentDocument[];
       documentCount = documentsResult.count ?? recentDocuments.length;
       customerCount = customersResult.count ?? 0;
     }
-  } catch {
+  } catch (error) {
+    const errorObject = typeof error === "object" && error !== null ? error as Record<string, unknown> : null;
+    const message = error instanceof Error ? error.message : typeof errorObject?.message === "string" ? errorObject.message : String(error);
+    const code = typeof errorObject?.code === "string" ? ` · code ${errorObject.code}` : "";
+    const details = typeof errorObject?.details === "string" ? ` · ${errorObject.details}` : "";
+    const hint = typeof errorObject?.hint === "string" ? ` · hint: ${errorObject.hint}` : "";
+    workspaceErrorMessage = `${message}${code}${details}${hint}`;
+    console.error(`[dashboard] Failed during ${workspaceQueryStep}: ${workspaceErrorMessage}`);
     workspaceUnavailable = true;
   }
 
@@ -67,7 +79,7 @@ export default async function DashboardPage() {
     >
       {workspaceUnavailable ? (
         <section role="alert" className="surface-card border border-amber-400/20 p-6 sm:p-8">
-          <div className="flex items-start gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-400/10 text-lg text-amber-300">!</span><div><h2 className="text-lg font-bold">Can’t connect to your workspace</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-secondary">Check the Supabase URL, server key, and internet connection in <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-primary">.env.local</code>, then retry.</p><Link href="/dashboard" className="button-secondary mt-5">Retry connection</Link></div></div>
+          <div className="flex items-start gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-400/10 text-lg text-amber-300">!</span><div><h2 className="text-lg font-bold">Can’t load your workspace</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-secondary">Kito reached the app, but could not load the workspace data. Retry once. If it happens again, check the development server terminal for the database error.</p>{process.env.NODE_ENV !== "production" && workspaceErrorMessage && <p className="mt-3 max-w-2xl break-words rounded-lg border border-border-subtle bg-surface p-3 font-mono text-xs text-secondary">Details: {workspaceErrorMessage}</p>}<Link href="/dashboard" className="button-secondary mt-5">Retry connection</Link></div></div>
         </section>
       ) : !business ? (
         <section className="relative overflow-hidden rounded-card border border-border-subtle bg-card p-6 shadow-card sm:p-9">
