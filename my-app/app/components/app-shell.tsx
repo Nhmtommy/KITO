@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 import CommandPalette from "./command-palette";
 import ThemeToggle from "./theme-toggle";
 import PwaInstallButton from "./pwa-install-button";
+import WorkspaceSwitcher from "./workspace-switcher";
+import { createClient } from "@/lib/supabase/server";
+import { getWorkspaceAccess, getWorkspaceBusinesses, isManagerRole } from "@/lib/business";
 
 /* eslint-disable @next/next/no-img-element -- Company logos are hosted in Supabase Storage. */
 
@@ -11,12 +14,14 @@ const navigation = [
   { href: "/dashboard", label: "Overview", icon: "grid" },
   { href: "/documents", label: "Proformas", icon: "documents" },
   { href: "/clients", label: "Customers", icon: "users" },
+  { href: "/team", label: "Team access", icon: "users" },
+  { href: "/platform-admin", label: "Platform admin", icon: "settings" },
   { href: "/settings", label: "Business profile", icon: "settings" },
 ] as const;
 
 type Section = (typeof navigation)[number]["href"];
 
-export default function AppShell({
+export default async function AppShell({
   active,
   eyebrow = "Kito workspace",
   title,
@@ -35,6 +40,14 @@ export default function AppShell({
   businessLogoUrl?: string | null;
   children: ReactNode;
 }) {
+  const supabase = await createClient();
+  const [workspaces, access, { data: auth }] = await Promise.all([getWorkspaceBusinesses(supabase), getWorkspaceAccess(supabase), supabase.auth.getUser()]);
+  const { data: admin } = auth.user ? await supabase.from("platform_admins").select("user_id").eq("user_id", auth.user.id).maybeSingle() : { data: null };
+  const visibleNavigation = navigation.filter((item) => {
+    if (item.href === "/team") return Boolean(access && isManagerRole(access.role));
+    if (item.href === "/platform-admin") return Boolean(admin);
+    return true;
+  });
   return (
     <div className="min-h-screen bg-background text-primary print:bg-white print:text-zinc-900">
       <a href="#main-content" className="skip-link print:hidden">Skip to content</a>
@@ -49,7 +62,7 @@ export default function AppShell({
 
           <div className="mt-9 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted">Workspace</div>
           <nav aria-label="Primary" className="mt-3 space-y-1">
-            {navigation.map((item) => {
+            {visibleNavigation.map((item) => {
               const selected = active === item.href;
               return (
                 <Link
@@ -83,13 +96,15 @@ export default function AppShell({
               <Link href="/dashboard" aria-label="Kito home" className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-primary md:hidden"><span className="grid h-9 w-9 shrink-0 place-items-center"><Image src="/kito-symbol.png" alt="" aria-hidden="true" width={409} height={378} priority className="h-8 w-8 brightness-75 object-contain" /></span><span>Kito</span></Link>
               <div className="order-3 w-full min-w-0 md:order-none md:w-auto md:flex-1"><CommandPalette /></div>
               <div className="order-2 ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5 md:order-none md:ml-0 md:flex-nowrap md:gap-2">
+                <WorkspaceSwitcher workspaces={workspaces} activeBusinessId={access?.business.id ?? null} offices={access?.offices ?? []} activeOfficeId={access?.office.id ?? null} />
                 <PwaInstallButton />
                 <ThemeToggle />
+                <form action="/api/auth/logout" method="post"><button className="button-secondary !min-h-9 !px-2.5 text-xs" type="submit">Sign out</button></form>
                 {action && <div className="shrink-0">{action}</div>}
               </div>
             </div>
             <nav aria-label="Primary" className="mt-3 flex gap-2 overflow-x-auto md:hidden">
-              {navigation.map((item) => {
+              {visibleNavigation.map((item) => {
                 const selected = active === item.href;
                 return <Link key={item.href} href={item.href} aria-current={selected ? "page" : undefined} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold ${selected ? "bg-accent/10 text-accent" : "text-secondary hover:bg-hover/60"}`}>{item.label}</Link>;
               })}

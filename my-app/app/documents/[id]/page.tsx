@@ -1,13 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import AppShell from "@/app/components/app-shell";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { amountInWordsUGX, formatMoney } from "@/lib/proforma";
 import PrintButton from "./print-button";
 import SharePdfButton from "./share-pdf-button";
 import DeleteProformaButton from "./delete-proforma-button";
 import ConfirmProformaButton from "./confirm-proforma-button";
-import { getWorkspaceBusiness } from "@/lib/business";
+import { getWorkspaceAccess, isManagerRole, requireAuthenticatedUser } from "@/lib/business";
 import A4Preview from "../a4-preview";
 
 /* eslint-disable @next/next/no-img-element -- Business logos are stored in Supabase Storage. */
@@ -15,7 +15,7 @@ import A4Preview from "../a4-preview";
 export const instant = false;
 
 type Proforma = {
-  id: string; number: string; status: string; created_at: string; subtotal: number; vat_amount: number; vehicle: string | null; registration_number: string | null; mileage: string | null;
+  id: string; number: string; status: string; created_at: string; created_by: string | null; subtotal: number; vat_amount: number; vehicle: string | null; registration_number: string | null; mileage: string | null;
   total: number; vat_enabled: boolean; notes: string | null;
   client: { name: string; tin: string | null; phone: string | null; address: string | null } | null;
   lines: Array<{ id: string; order: number; description: string; quantity: number; unit_price: number; line_total: number; hs_code: string | null }>;
@@ -23,14 +23,19 @@ type Proforma = {
 type Business = { id: string; name: string; tin: string | null; address: string; phone: string; email: string | null; logo_url: string | null; momo_mtn_code: string | null; momo_airtel_code: string | null };
 
 export default async function ProformaPage({ params }: PageProps<"/documents/[id]">) {
-  if (!isLocalWorkspaceEnabled()) redirect("/");
   const { id } = await params;
   const supabase = await createClient();
-  const workspace = await getWorkspaceBusiness(supabase);
-  if (!workspace) redirect("/settings");
-  const { data: businessData } = await supabase.from("businesses").select("*").eq("id", workspace.id).maybeSingle();
+  await requireAuthenticatedUser(supabase);
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) redirect("/settings");
+  const workspace = access.business;
+  const currentUser = await requireAuthenticatedUser(supabase);
+  const [{ data: businessData }, { data: paymentData }] = await Promise.all([
+    supabase.from("businesses").select("id,name,tin,address,phone,email,logo_url").eq("id", workspace.id).maybeSingle(),
+    supabase.from("business_public_payment").select("momo_mtn_code,momo_airtel_code").eq("business_id", workspace.id).maybeSingle(),
+  ]);
   if (!businessData) redirect("/settings");
-  const business = businessData as Business;
+  const business = { ...businessData, momo_mtn_code: paymentData?.momo_mtn_code ?? null, momo_airtel_code: paymentData?.momo_airtel_code ?? null } as Business;
   const { data } = await supabase.from("documents").select("*, client:clients(name, tin, phone, address), lines:document_lines(*)").eq("id", id).eq("business_id", workspace.id).maybeSingle();
   if (!data) notFound();
   const doc = data as unknown as Proforma;
@@ -51,7 +56,7 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
       businessLogoUrl={business.logo_url}
       title="Proforma preview"
       description={`${doc.number} · Date ${issueDate}`}
-      action={<div className="flex flex-wrap justify-end gap-2">{["draft", "sent", "viewed"].includes(doc.status) && <ConfirmProformaButton id={doc.id} number={doc.number} />}<Link href={`/documents/${doc.id}/edit`} className="button-secondary !min-h-11">Edit</Link><DeleteProformaButton id={doc.id} number={doc.number} /><SharePdfButton number={doc.number} message={whatsappText} /><PrintButton /></div>}
+      action={<div className="flex flex-wrap justify-end gap-2">{isManagerRole(access.role) && ["draft", "sent", "viewed"].includes(doc.status) && <ConfirmProformaButton id={doc.id} number={doc.number} />}{(isManagerRole(access.role) || (doc.created_by === currentUser.id && ["draft", "sent", "viewed"].includes(doc.status))) && <><Link href={`/documents/${doc.id}/edit`} className="button-secondary !min-h-11">Edit</Link><DeleteProformaButton id={doc.id} number={doc.number} /></>}<SharePdfButton number={doc.number} message={whatsappText} /><PrintButton /></div>}
     >
       <A4Preview>
         <article data-proforma-document className="min-h-[1123px] w-[794px] overflow-hidden rounded-lg bg-white px-12 py-12 text-zinc-900 shadow-2xl print:min-h-0 print:w-auto print:overflow-visible print:rounded-none print:px-10 print:py-10 print:shadow-none">

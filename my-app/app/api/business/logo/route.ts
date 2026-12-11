@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
-import { getWorkspaceBusiness } from "@/lib/business";
+import { createClient } from "@/lib/supabase/server";
+import { getWorkspaceAccess, isManagerRole } from "@/lib/business";
 
 const BUCKET = "business-logos";
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
@@ -28,10 +28,6 @@ function getStoredLogoPath(url: string | null) {
 }
 
 export async function POST(request: Request) {
-  if (!isLocalWorkspaceEnabled()) {
-    return NextResponse.json({ error: "Local workspace is disabled." }, { status: 404 });
-  }
-
   const contentLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > MAX_FILE_SIZE + 64 * 1024) {
     return NextResponse.json({ error: "Choose an image smaller than 2 MB." }, { status: 413 });
@@ -63,10 +59,12 @@ export async function POST(request: Request) {
   }
 
   const supabase = await createClient();
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business) {
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) {
     return NextResponse.json({ error: "Save your business profile before uploading a logo." }, { status: 400 });
   }
+  if (!isManagerRole(access.role)) return NextResponse.json({ error: "Only company owners and managers can change its logo." }, { status: 403 });
+  const business = access.business;
 
   const oldLogoPathResult = await supabase
     .from("businesses")
@@ -110,15 +108,13 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
-  if (!isLocalWorkspaceEnabled()) {
-    return NextResponse.json({ error: "Local workspace is disabled." }, { status: 404 });
-  }
-
   const supabase = await createClient();
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business) {
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) {
     return NextResponse.json({ error: "Set up your business profile before removing its logo." }, { status: 400 });
   }
+  if (!isManagerRole(access.role)) return NextResponse.json({ error: "Only company owners and managers can change its logo." }, { status: 403 });
+  const business = access.business;
 
   const { data: profile, error: readError } = await supabase
     .from("businesses")

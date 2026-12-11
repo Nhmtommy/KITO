@@ -13,7 +13,9 @@ export default function PwaInstallButton() {
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
-    setInstalled(window.matchMedia("(display-mode: standalone)").matches);
+    const initialStateFrame = window.requestAnimationFrame(() => {
+      setInstalled(window.matchMedia("(display-mode: standalone)").matches);
+    });
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
@@ -25,6 +27,7 @@ export default function PwaInstallButton() {
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
+      window.cancelAnimationFrame(initialStateFrame);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
     };

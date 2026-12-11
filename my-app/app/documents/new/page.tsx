@@ -1,17 +1,19 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import AppShell from "@/app/components/app-shell";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
-import { getWorkspaceBusiness } from "@/lib/business";
+import { createClient } from "@/lib/supabase/server";
+import { getWorkspaceAccess, requireAuthenticatedUser } from "@/lib/business";
 import ProformaForm, { type ClientOption, type ItemOption } from "./proforma-form";
 
 export const instant = false;
 
 export default async function NewProformaPage() {
-  if (!isLocalWorkspaceEnabled()) redirect("/");
   const supabase = await createClient();
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business) redirect("/settings");
+  await requireAuthenticatedUser(supabase);
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) redirect("/settings");
+  if (access.role === "platform_admin") redirect("/documents");
+  const business = access.business;
 
   const [{ data: rawClients }, { data: rawItems }] = await Promise.all([
     supabase.from("clients").select("id, name, tin, phone, address").eq("business_id", business.id).order("name"),

@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
+import AuthForm from "@/app/auth-form";
 
 export const instant = false;
 
-export default function SignupRedirectPage() {
-  redirect("/dashboard");
+export default function SignupPage() {
+  return <AuthForm mode="signup" />;
 }

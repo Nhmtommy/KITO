@@ -1,60 +1,98 @@
-import { isLocalWorkspaceEnabled } from "@/lib/supabase/server";
+import "server-only";
 
-type WorkspaceBusiness = { id: string; name: string; logo_url: string | null };
+import type { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
+export type BusinessRole = "owner" | "manager" | "worker" | "platform_admin";
+export type WorkspaceBusiness = { id: string; name: string; logo_url: string | null };
+export type WorkspaceOffice = { id: string; name: string };
 export type WorkspaceAccess = {
   business: WorkspaceBusiness;
-  role: "admin" | "worker";
+  role: BusinessRole;
+  offices: WorkspaceOffice[];
+  office: WorkspaceOffice;
 };
 
-export async function getAuthenticatedUserId(
-  supabase: Awaited<ReturnType<typeof import("@/lib/supabase/server").createClient>>,
-): Promise<string | null> {
-  const { data, error } = await supabase.auth.getClaims();
-  if (error?.name === "AuthSessionMissingError") return null;
-  if (error) throw new Error("Could not verify the Supabase session.");
-  const subject = data?.claims?.sub;
-  return typeof subject === "string" ? subject : null;
+export async function getAuthenticatedUserId(supabase: SupabaseServerClient): Promise<string | null> {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return null;
+  return data.user.id;
 }
 
-export async function getWorkspaceAccess(
-  supabase: Awaited<ReturnType<typeof import("@/lib/supabase/server").createClient>>,
-): Promise<WorkspaceAccess | null> {
-  if (isLocalWorkspaceEnabled()) {
-    let query = supabase.from("businesses").select("id, name, logo_url");
-    const configuredId = process.env.KITO_WORKSPACE_BUSINESS_ID;
-    if (configuredId) query = query.eq("id", configuredId);
-    else query = query.order("created_at", { ascending: true }).limit(1);
+export async function requireAuthenticatedUser(supabase: SupabaseServerClient) {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) redirect("/login");
+  return data.user;
+}
 
-    const { data, error } = await query.maybeSingle();
-    if (error) throw new Error(`Could not load the local business workspace: ${error.message}`);
-    const business = (data as WorkspaceBusiness | null) ?? null;
-    return business ? { business, role: "admin" } : null;
+export async function getWorkspaceBusinesses(supabase: SupabaseServerClient) {
+  const userId = await getAuthenticatedUserId(supabase);
+  if (!userId) return [];
+  const { data: platformAdmin } = await supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle();
+  if (platformAdmin) {
+    const { data: allBusinesses, error: allBusinessesError } = await supabase.from("businesses").select("id,name,logo_url").order("name");
+    if (allBusinessesError) throw new Error(`Could not load company profiles: ${allBusinessesError.message}`);
+    return (allBusinesses ?? []).map((business) => ({ ...business, role: "platform_admin" as BusinessRole }));
   }
-
-  // RLS limits this query to the signed-in user's company memberships.
-  const { data: membership, error: membershipError } = await supabase
+  const { data: memberships, error } = await supabase
     .from("business_members")
-    .select("business_id, role")
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (membershipError) throw new Error(`Could not load company membership: ${membershipError.message}`);
-  if (!membership) return null;
+    .select("business_id, role, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Could not load company memberships: ${error.message}`);
+  if (!memberships?.length) return [];
 
-  const { data, error } = await supabase
+  const ids = memberships.map((membership) => membership.business_id);
+  const { data: businesses, error: businessError } = await supabase
     .from("businesses")
     .select("id, name, logo_url")
-    .eq("id", membership.business_id)
-    .maybeSingle();
-  if (error) throw new Error(`Could not load the company profile: ${error.message}`);
-  const business = (data as WorkspaceBusiness | null) ?? null;
-  if (!business) return null;
-  return { business, role: membership.role === "admin" ? "admin" : "worker" };
+    .in("id", ids);
+  if (businessError) throw new Error(`Could not load company profiles: ${businessError.message}`);
+
+  return memberships.flatMap((membership) => {
+    const business = businesses?.find((candidate) => candidate.id === membership.business_id);
+    return business ? [{ ...business, role: membership.role as BusinessRole }] : [];
+  });
 }
 
-export async function getWorkspaceBusiness(
-  supabase: Awaited<ReturnType<typeof import("@/lib/supabase/server").createClient>>,
-): Promise<WorkspaceBusiness | null> {
+export async function getWorkspaceAccess(supabase: SupabaseServerClient): Promise<WorkspaceAccess | null> {
+  const workspaces = await getWorkspaceBusinesses(supabase);
+  if (!workspaces.length) return null;
+  const cookieStore = await cookies();
+  const preferredBusinessId = cookieStore.get("kito-active-business")?.value;
+  const selected = workspaces.find((workspace) => workspace.id === preferredBusinessId) ?? workspaces[0];
+  const officeQuery = selected.role === "owner" || selected.role === "manager" || selected.role === "platform_admin"
+    ? supabase.from("business_offices").select("id, name").eq("business_id", selected.id)
+    : supabase.from("business_member_offices").select("office_id, business_offices(id, name)")
+      .eq("business_id", selected.id).eq("user_id", await getAuthenticatedUserId(supabase));
+  const { data: memberships, error: officeError } = await officeQuery;
+  if (officeError) throw new Error(`Could not load office access: ${officeError.message}`);
+
+  const offices = (memberships ?? []).flatMap((membership) => {
+    if ("business_offices" in membership) {
+      const office = Array.isArray(membership.business_offices) ? membership.business_offices[0] : membership.business_offices;
+      return office ? [{ id: office.id, name: office.name }] : [];
+    }
+    return [{ id: membership.id, name: membership.name }];
+  });
+  if (!offices.length) return null;
+  const preferredOfficeId = cookieStore.get("kito-active-office")?.value;
+  const office = offices.find((candidate) => candidate.id === preferredOfficeId) ?? offices[0];
+  return {
+    business: { id: selected.id, name: selected.name, logo_url: selected.logo_url },
+    role: selected.role,
+    offices,
+    office,
+  };
+}
+
+export async function getWorkspaceBusiness(supabase: SupabaseServerClient): Promise<WorkspaceBusiness | null> {
   const access = await getWorkspaceAccess(supabase);
   return access?.business ?? null;
+}
+
+export function isManagerRole(role: string | undefined | null) {
+  return role === "owner" || role === "manager";
 }

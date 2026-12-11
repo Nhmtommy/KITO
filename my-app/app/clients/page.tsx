@@ -1,16 +1,17 @@
 import { redirect } from "next/navigation";
 import AppShell from "@/app/components/app-shell";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
-import { getWorkspaceBusiness } from "@/lib/business";
+import { createClient } from "@/lib/supabase/server";
+import { getWorkspaceAccess, isManagerRole, requireAuthenticatedUser } from "@/lib/business";
 import ClientsManager, { type ClientRecord } from "./clients-manager";
 
 export const instant = false;
 
 export default async function ClientsPage() {
-  if (!isLocalWorkspaceEnabled()) redirect("/");
   const supabase = await createClient();
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business) redirect("/settings");
+  await requireAuthenticatedUser(supabase);
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) redirect("/settings");
+  const business = access.business;
   const { data } = await supabase
     .from("clients")
     .select("id, name, tin, email, phone, address")
@@ -26,7 +27,7 @@ export default async function ClientsPage() {
       title="Customers"
       description="Save customer details once, then select them on each new proforma."
     >
-      <ClientsManager initial={(data ?? []) as ClientRecord[]} />
+      <ClientsManager initial={(data ?? []) as ClientRecord[]} canManage={isManagerRole(access.role)} />
     </AppShell>
   );
 }

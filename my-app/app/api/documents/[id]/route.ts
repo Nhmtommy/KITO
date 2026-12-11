@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { getWorkspaceBusiness } from "@/lib/business";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
+import { getWorkspaceAccess, isManagerRole } from "@/lib/business";
+import { createClient } from "@/lib/supabase/server";
 import { removeNewItemsAfterFailure, saveNewItemsForProforma } from "@/lib/proforma-items";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: RouteContext) {
-  if (!isLocalWorkspaceEnabled()) return NextResponse.json({ error: "Workspace is disabled." }, { status: 404 });
 
   let body: Record<string, unknown>;
   try {
@@ -44,8 +43,14 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
   const { id } = await params;
   const supabase = await createClient();
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business) return NextResponse.json({ error: "Set up your business profile before editing proformas." }, { status: 400 });
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) return NextResponse.json({ error: "Set up your business profile before editing proformas." }, { status: 400 });
+  const business = access.business;
+  const { data: existing } = await supabase.from("documents").select("created_by,status,office_id").eq("id", id).eq("business_id", business.id).maybeSingle();
+  if (!existing) return NextResponse.json({ error: "Proforma not found or access denied." }, { status: 404 });
+  if (!isManagerRole(access.role) && (existing.created_by !== (await supabase.auth.getUser()).data.user?.id || existing.office_id !== access.office.id || !["draft", "sent", "viewed"].includes(existing.status))) {
+    return NextResponse.json({ error: "You do not have permission to edit this proforma." }, { status: 403 });
+  }
 
   let savedItems: Awaited<ReturnType<typeof saveNewItemsForProforma>>;
   try {
@@ -74,14 +79,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
-  if (!isLocalWorkspaceEnabled()) return NextResponse.json({ error: "Workspace is disabled." }, { status: 404 });
   const { id } = await params;
   const supabase = await createClient();
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business) return NextResponse.json({ error: "Business not found." }, { status: 404 });
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) return NextResponse.json({ error: "Business not found." }, { status: 404 });
 
   const { data, error } = await supabase.rpc("delete_proforma", {
-    p_business_id: business.id,
+    p_business_id: access.business.id,
     p_document_id: id,
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });

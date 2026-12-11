@@ -1,9 +1,8 @@
 import Link from "next/link";
 import AppShell from "@/app/components/app-shell";
-import { getWorkspaceBusiness } from "@/lib/business";
+import { getWorkspaceAccess, requireAuthenticatedUser, type WorkspaceAccess } from "@/lib/business";
 import { formatMoney, formatProformaStatus } from "@/lib/proforma";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import ProformaFilters, { type ProformaFiltersValue } from "./proforma-filters";
 import ProformaStatusSection from "./proforma-status-section";
 
@@ -20,7 +19,8 @@ type Proforma = {
 };
 
 export default async function ProformasPage({ searchParams }: PageProps<"/documents">) {
-  if (!isLocalWorkspaceEnabled()) redirect("/");
+  const supabase = await createClient();
+  await requireAuthenticatedUser(supabase);
   const rawSearch = await searchParams;
   const filters: ProformaFiltersValue = {
     by: one(rawSearch.by),
@@ -32,14 +32,15 @@ export default async function ProformasPage({ searchParams }: PageProps<"/docume
     maxTotal: one(rawSearch.maxTotal),
   };
 
-  let business: Awaited<ReturnType<typeof getWorkspaceBusiness>> = null;
+  let access: WorkspaceAccess | null = null;
+  let business: WorkspaceAccess["business"] | null = null;
   let proformas: Proforma[] = [];
   let customers: { id: string; name: string }[] = [];
   let unavailable = false;
 
   try {
-    const supabase = await createClient();
-    business = await getWorkspaceBusiness(supabase);
+    access = await getWorkspaceAccess(supabase);
+    business = access?.business ?? null;
     if (business) {
       let query = supabase
         .from("documents")
@@ -79,7 +80,7 @@ export default async function ProformasPage({ searchParams }: PageProps<"/docume
       businessLogoUrl={business?.logo_url}
       title="Proformas"
       description="Find proformas by date, customer, vehicle registration, or grand total."
-      action={business ? <Link href="/documents/new" className="button-primary">New proforma <span aria-hidden="true">↗</span></Link> : undefined}
+      action={business && access?.role !== "platform_admin" ? <Link href="/documents/new" className="button-primary">New proforma <span aria-hidden="true">↗</span></Link> : undefined}
     >
       {unavailable ? (
         <section role="alert" className="surface-card border border-amber-400/20 p-6 sm:p-8">

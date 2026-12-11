@@ -6,7 +6,7 @@ import Link from "next/link";
 export type ClientRecord = { id: string; name: string; tin: string | null; email: string | null; phone: string | null; address: string | null };
 const fieldClass = "field-control";
 
-export default function ClientsManager({ initial }: { initial: ClientRecord[] }) {
+export default function ClientsManager({ initial, canManage = true }: { initial: ClientRecord[]; canManage?: boolean }) {
   const [clients, setClients] = useState(initial);
   const [name, setName] = useState("");
   const [tin, setTin] = useState("");
@@ -51,7 +51,7 @@ export default function ClientsManager({ initial }: { initial: ClientRecord[] })
   }
 
   return <>
-    {formOpen && <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFormOpen(false); }} className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
+    {canManage && formOpen && <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFormOpen(false); }} className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
       <section role="dialog" aria-modal="true" aria-labelledby="add-customer-title" className="surface-card max-h-[90vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6">
     <form onSubmit={submit} className="space-y-4">
       <div className="flex items-start justify-between gap-4"><div><h2 id="add-customer-title" className="font-bold">Add customer</h2><p className="mt-1 text-sm text-muted">Name is the only required field.</p></div><button type="button" aria-label="Close form" onClick={() => setFormOpen(false)} className="button-secondary !min-h-9 !px-3">✕</button></div>
@@ -67,11 +67,11 @@ export default function ClientsManager({ initial }: { initial: ClientRecord[] })
     </div>}
     <div className="grid items-start gap-6">
     <section className="surface-card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle p-5 sm:p-6"><div><h2 className="font-bold">Saved customers</h2><p className="mt-1 text-xs text-muted"><span className="font-mono tabular-nums text-secondary">{clients.length}</span> saved</p></div><div className="flex items-center gap-4"><Link href="/documents/new" className="text-xs font-bold text-cyan hover:text-sky-300">New proforma →</Link><button type="button" onClick={() => setFormOpen(true)} className="button-primary">Add customer</button></div></div>
-      {clients.length ? <ul className="divide-y divide-border-subtle">{clients.map((client) => <li key={client.id} className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6"><div className="min-w-0"><p className="truncate text-sm font-bold">{client.name}</p><p className="mt-1 truncate text-xs text-muted">{[client.phone, client.email, client.tin ? `TIN ${client.tin}` : ""].filter(Boolean).join(" · ") || "No contact details added"}</p></div><button type="button" onClick={() => { setClientToDelete(client); setDeleteError(""); }} aria-label={`Remove ${client.name}`} className="button-secondary min-h-10 shrink-0 px-3 text-xs text-danger">Remove</button></li>)}</ul> : <div className="p-10 text-center text-sm text-muted">Your saved customers will appear here.</div>}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle p-5 sm:p-6"><div><h2 className="font-bold">Saved customers</h2><p className="mt-1 text-xs text-muted"><span className="font-mono tabular-nums text-secondary">{clients.length}</span> saved</p></div><div className="flex items-center gap-4"><Link href="/documents/new" className="text-xs font-bold text-cyan hover:text-sky-300">New proforma →</Link>{canManage && <button type="button" onClick={() => setFormOpen(true)} className="button-primary">Add customer</button>}</div></div>
+      {clients.length ? <ul className="divide-y divide-border-subtle">{clients.map((client) => <li key={client.id} className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6"><div className="min-w-0"><p className="truncate text-sm font-bold">{client.name}</p><p className="mt-1 truncate text-xs text-muted">{[client.phone, client.email, client.tin ? `TIN ${client.tin}` : ""].filter(Boolean).join(" · ") || "No contact details added"}</p></div>{canManage && <button type="button" onClick={() => { setClientToDelete(client); setDeleteError(""); }} aria-label={`Remove ${client.name}`} className="button-secondary min-h-10 shrink-0 px-3 text-xs text-danger">Remove</button>}</li>)}</ul> : <div className="p-10 text-center text-sm text-muted">Your saved customers will appear here.</div>}
     </section>
     </div>
-    {clientToDelete && <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleting) setClientToDelete(null); }}>
+    {canManage && clientToDelete && <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleting) setClientToDelete(null); }}>
       <section role="alertdialog" aria-modal="true" aria-labelledby="remove-customer-title" aria-describedby="remove-customer-description" className="surface-card w-full max-w-md p-6 shadow-card">
         <h2 id="remove-customer-title" className="text-lg font-bold">Remove customer?</h2>
         <p className="mt-2 break-words font-semibold text-accent">{clientToDelete.name}</p>

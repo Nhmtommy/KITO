@@ -2,6 +2,16 @@
 -- Existing company/proforma rows are retained and assigned to a default office.
 
 -- Replace the early enum-based roles while preserving old member rows.
+-- The previous migration created policies that compare these enum columns.
+-- Drop them before changing the columns to text; they are recreated below
+-- after the role model has been migrated.
+drop policy if exists business_members_select on business_members;
+drop policy if exists business_members_delete on business_members;
+drop policy if exists business_invites_select on business_invites;
+drop policy if exists business_invites_insert on business_invites;
+drop policy if exists business_invites_delete on business_invites;
+
+alter table business_invites drop constraint if exists business_invites_role_check;
 alter table business_members alter column role drop default;
 alter table business_members alter column role type text using
   case role::text when 'admin' then 'owner' else role::text end;
@@ -13,7 +23,6 @@ alter table business_invites alter column role drop default;
 alter table business_invites alter column role type text using
   case role::text when 'admin' then 'manager' else role::text end;
 alter table business_invites alter column role set default 'worker';
-alter table business_invites drop constraint if exists business_invites_role_check;
 alter table business_invites add constraint business_invites_role_check
   check (role in ('manager', 'worker'));
 
@@ -183,11 +192,11 @@ create or replace function can_read_document(p_document_id uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from documents d where d.id = p_document_id
-      and is_platform_admin() or d.id = p_document_id and (
+      and (is_platform_admin() or (
         is_business_manager(d.business_id) or (
           is_office_member(d.business_id, d.office_id) and d.created_by = auth.uid()
         )
-      )
+      ))
   );
 $$;
 
@@ -367,7 +376,8 @@ create policy business_invites_select on business_invites for select to authenti
   using (is_platform_admin() or is_business_manager(business_id));
 create policy business_invites_insert on business_invites for insert to authenticated
   with check (is_business_manager(business_id) and created_by = auth.uid()
-    and invited_email is not null and role = 'worker');
+    and invited_email is not null and role in ('manager','worker')
+    and (role = 'worker' or is_business_owner(business_id)));
 create policy business_invites_delete on business_invites for delete to authenticated
   using (is_business_manager(business_id));
 
@@ -405,6 +415,3 @@ grant execute on function is_business_owner(uuid) to authenticated;
 grant execute on function is_office_member(uuid,uuid) to authenticated;
 grant execute on function can_read_document(uuid) to authenticated;
 
-insert into security_audit_log(actor_id, business_id, action, details)
-select auth.uid(), null, 'auth_security_migration_applied', jsonb_build_object('migration','0010')
-where false;

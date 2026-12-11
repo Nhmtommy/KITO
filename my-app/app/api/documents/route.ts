@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
-import { getWorkspaceBusiness } from "@/lib/business";
+import { createClient } from "@/lib/supabase/server";
+import { getWorkspaceAccess } from "@/lib/business";
 import { removeNewItemsAfterFailure, saveNewItemsForProforma, type ProformaItemLine } from "@/lib/proforma-items";
 
 export async function POST(request: Request) {
-  if (!isLocalWorkspaceEnabled()) return NextResponse.json({ error: "Local workspace is disabled." }, { status: 404 });
   const supabase = await createClient();
 
   let body: { clientId?: unknown; vatEnabled?: unknown; notes?: unknown; vehicle?: unknown; registrationNumber?: unknown; mileage?: unknown; lines?: unknown };
@@ -39,8 +38,9 @@ export async function POST(request: Request) {
     });
   }
 
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business) return NextResponse.json({ error: "Set up your business profile before creating a proforma." }, { status: 400 });
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) return NextResponse.json({ error: "Set up your business profile before creating a proforma." }, { status: 400 });
+  const business = access.business;
 
   let savedItems: Awaited<ReturnType<typeof saveNewItemsForProforma>>;
   try {
@@ -49,12 +49,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Could not save a new item to your item library. Please try again." }, { status: 500 });
   }
 
-  const { data, error } = await supabase.rpc("create_proforma", {
+  const { data, error } = await supabase.rpc("create_proforma_for_office", {
     p_business_id: business.id,
+    p_office_id: access.office.id,
     p_client_id: body.clientId,
     p_lines: savedItems.lines,
     p_vat_enabled: body.vatEnabled,
-    p_valid_until: new Date().toISOString().slice(0, 10),
+    p_document_date: new Date().toISOString().slice(0, 10),
     p_notes: typeof body.notes === "string" ? body.notes : null,
     p_vehicle: typeof body.vehicle === "string" ? body.vehicle : null,
     p_registration_number: typeof body.registrationNumber === "string" ? body.registrationNumber : null,

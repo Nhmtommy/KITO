@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import AppShell from "@/app/components/app-shell";
-import { getWorkspaceBusiness } from "@/lib/business";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
+import { getWorkspaceAccess, requireAuthenticatedUser } from "@/lib/business";
+import { createClient } from "@/lib/supabase/server";
 import ProformaForm, { type ClientOption, type ItemOption, type ProformaFormInitialData } from "@/app/documents/new/proforma-form";
 
 export const instant = false;
@@ -18,19 +18,23 @@ type SavedLine = {
 };
 
 export default async function EditProformaPage({ params }: PageProps<"/documents/[id]/edit">) {
-  if (!isLocalWorkspaceEnabled()) redirect("/");
   const { id } = await params;
   const supabase = await createClient();
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business) redirect("/settings");
+  await requireAuthenticatedUser(supabase);
+  const access = await getWorkspaceAccess(supabase);
+  if (!access) redirect("/settings");
+  if (access.role === "platform_admin") redirect(`/documents/${id}`);
+  const business = access.business;
 
   const { data: rawDocument, error: documentError } = await supabase
     .from("documents")
-    .select("id, number, client_id, vat_enabled, notes, vehicle, registration_number, mileage, lines:document_lines(*)")
+    .select("id, number, created_by, client_id, vat_enabled, notes, vehicle, registration_number, mileage, lines:document_lines(*)")
     .eq("id", id)
     .eq("business_id", business.id)
     .maybeSingle();
   if (documentError || !rawDocument) notFound();
+  const { data: currentUser } = await supabase.auth.getUser();
+  if (access.role === "worker" && rawDocument.created_by !== currentUser.user?.id) redirect(`/documents/${id}`);
 
   const [{ data: rawClients }, { data: rawItems }] = await Promise.all([
     supabase.from("clients").select("id, name, tin, phone, address").eq("business_id", business.id).order("name"),
@@ -41,6 +45,7 @@ export default async function EditProformaPage({ params }: PageProps<"/documents
   const document = rawDocument as unknown as {
     id: string;
     number: string;
+    created_by: string | null;
     client_id: string;
     vat_enabled: boolean;
     notes: string | null;

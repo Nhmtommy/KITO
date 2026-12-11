@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { getWorkspaceBusiness } from "@/lib/business";
 
 export async function POST(request: Request) {
-  if (!isLocalWorkspaceEnabled()) return NextResponse.json({ error: "Local workspace is disabled." }, { status: 404 });
   const supabase = await createClient();
   let body: Record<string, unknown>;
   try { body = await request.json() as Record<string, unknown>; }

@@ -1,53 +1,35 @@
 import { NextResponse } from "next/server";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
-import { getWorkspaceBusiness } from "@/lib/business";
+import { createClient } from "@/lib/supabase/server";
+import { getWorkspaceAccess, requireAuthenticatedUser } from "@/lib/business";
 
 export async function POST(request: Request) {
-  if (!isLocalWorkspaceEnabled()) return NextResponse.json({ error: "Local workspace is disabled." }, { status: 404 });
   const supabase = await createClient();
-
+  await requireAuthenticatedUser(supabase);
   let body: Record<string, unknown>;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  try { body = await request.json() as Record<string, unknown>; }
+  catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
+
+  const str = (key: string) => typeof body[key] === "string" ? (body[key] as string).trim() : "";
+  const name = str("name"), tin = str("tin"), address = str("address"), phone = str("phone"), email = str("email");
+  const momoMtn = str("momo_mtn"), momoAirtel = str("momo_airtel");
+  if (!name || !address || !phone) return NextResponse.json({ error: "Business name, address and phone are required." }, { status: 400 });
+
+  const access = await getWorkspaceAccess(supabase);
+  if (access) {
+    const { error } = await supabase.rpc("update_business_profile", {
+      p_business_id: access.business.id, p_name: name, p_tin: tin || null, p_address: address,
+      p_phone: phone, p_email: email || null, p_momo_mtn: momoMtn || null, p_momo_airtel: momoAirtel || null,
+    });
+    if (error) return NextResponse.json({ error: error.message }, { status: 403 });
+    return NextResponse.json({ success: true });
   }
 
-  const name = String(body.name ?? "").trim();
-  const tin = String(body.tin ?? "").trim() || null;
-  const address = String(body.address ?? "").trim();
-  const phone = String(body.phone ?? "").trim();
-  const email = String(body.email ?? "").trim() || null;
-  const momoMtn = String(body.momo_mtn ?? "").trim() || null;
-  const momoAirtel = String(body.momo_airtel ?? "").trim() || null;
-
-  if (!name || !address || !phone) {
-    return NextResponse.json(
-      { error: "Business name, address and phone are required." },
-      { status: 400 }
-    );
-  }
-
-  const profile = {
-    name,
-    tin,
-    address,
-    phone,
-    email,
-    momo_mtn_code: momoMtn,
-    momo_airtel_code: momoAirtel,
-  };
-  const business = await getWorkspaceBusiness(supabase);
-  if (!business && process.env.KITO_WORKSPACE_BUSINESS_ID) {
-    return NextResponse.json({ error: "KITO_WORKSPACE_BUSINESS_ID does not match a business in Supabase." }, { status: 400 });
-  }
-  const { error } = business
-    ? await supabase.from("businesses").update(profile).eq("id", business.id)
-    : await supabase.from("businesses").insert({ ...profile, user_id: null });
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  return NextResponse.json({ success: true });
+  const { data: businessId, error } = await supabase.rpc("create_business_for_current_user", {
+    p_name: name, p_tin: tin || null, p_address: address, p_phone: phone, p_email: email || null,
+    p_default_currency: "UGX", p_vat_enabled: true, p_momo_mtn: momoMtn || null, p_momo_airtel: momoAirtel || null,
+  });
+  if (error || typeof businessId !== "string") return NextResponse.json({ error: error?.message ?? "Could not create company." }, { status: 400 });
+  const response = NextResponse.json({ success: true, business_id: businessId });
+  response.cookies.set("kito-active-business", businessId, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+  return response;
 }

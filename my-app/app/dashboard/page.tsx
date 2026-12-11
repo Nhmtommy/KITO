@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import AppShell from "@/app/components/app-shell";
-import { createClient, isLocalWorkspaceEnabled } from "@/lib/supabase/server";
-import { getWorkspaceBusiness } from "@/lib/business";
+import { createClient } from "@/lib/supabase/server";
+import { getWorkspaceAccess, requireAuthenticatedUser, type WorkspaceAccess } from "@/lib/business";
 import { formatMoney } from "@/lib/proforma";
 
 export const instant = false;
@@ -17,17 +16,19 @@ type RecentDocument = {
 };
 
 export default async function DashboardPage() {
-  if (!isLocalWorkspaceEnabled()) redirect("/");
+  const supabase = await createClient();
+  await requireAuthenticatedUser(supabase);
 
-  let business: Awaited<ReturnType<typeof getWorkspaceBusiness>> = null;
+  let access: WorkspaceAccess | null = null;
+  let business: WorkspaceAccess["business"] | null = null;
   let recentDocuments: RecentDocument[] = [];
   let documentCount = 0;
   let customerCount = 0;
   let workspaceUnavailable = false;
 
   try {
-    const supabase = await createClient();
-    business = await getWorkspaceBusiness(supabase);
+    access = await getWorkspaceAccess(supabase);
+    business = access?.business ?? null;
     if (business) {
       const [documentsResult, customersResult] = await Promise.all([
         supabase
@@ -62,7 +63,7 @@ export default async function DashboardPage() {
       businessLogoUrl={business?.logo_url}
       title="Proforma overview"
       description="Prepare customer estimates, keep payment details close, and share clean proformas in a few steps."
-      action={business ? <Link href="/documents/new" className="button-primary">New proforma <span aria-hidden="true">↗</span></Link> : undefined}
+      action={business && access?.role !== "platform_admin" ? <Link href="/documents/new" className="button-primary">New proforma <span aria-hidden="true">↗</span></Link> : undefined}
     >
       {workspaceUnavailable ? (
         <section role="alert" className="surface-card border border-amber-400/20 p-6 sm:p-8">
