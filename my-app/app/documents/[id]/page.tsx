@@ -54,7 +54,7 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
   if (lineError) throw new Error(`Could not load proforma items: ${lineError.message}`);
   const doc = { ...documentData, client: clientData, lines: lineData ?? [] } as unknown as Proforma;
   const issueDate = new Date(doc.created_at).toLocaleDateString("en-UG", { dateStyle: "long", timeZone: "UTC" });
-  const compactRows = doc.lines.length >= 8;
+  const compactRows = doc.lines.length >= 5;
   const whatsappText = [
     `Please find proforma ${doc.number} from ${business.name}.`,
     `Date: ${issueDate}. Grand total: ${formatMoney(Number(doc.total))}.`,
@@ -73,7 +73,7 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
       action={<div className="flex flex-wrap justify-end gap-2">{isManagerRole(access.role) && ["draft", "sent", "viewed"].includes(doc.status) && <ConfirmProformaButton id={doc.id} number={doc.number} />}{(isManagerRole(access.role) || (doc.created_by === currentUser.id && ["draft", "sent", "viewed"].includes(doc.status))) && <><Link href={`/documents/${doc.id}/edit`} className="button-secondary !min-h-11">Edit</Link><DeleteProformaButton id={doc.id} number={doc.number} /></>}<SharePdfButton number={doc.number} message={whatsappText} /><PrintButton /></div>}
     >
       <A4Preview>
-        <article data-proforma-document className="min-h-[1123px] w-[794px] overflow-hidden rounded-lg bg-white px-12 py-12 text-zinc-900 shadow-2xl print:min-h-0 print:w-auto print:overflow-visible print:rounded-none print:px-10 print:py-10 print:shadow-none">
+        <article data-proforma-document className="min-h-[1123px] w-[794px] overflow-hidden rounded-lg bg-white px-12 py-12 text-zinc-900 shadow-2xl print:min-h-0 print:w-auto print:overflow-visible print:rounded-none print:px-8 print:py-8 print:shadow-none">
             <header className="flex justify-between gap-6 border-b-2 border-orange-600 pb-7">
               <div className="flex min-w-0 items-center gap-4">
                 {business.logo_url && (
@@ -135,7 +135,7 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
             </section>
         </article>
       </A4Preview>
-      <style>{`@media print { @page { size: A4; margin: 12mm; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }`}</style>
+      <style>{`@media print { @page { size: A4; margin: 8mm; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }`}</style>
     </AppShell>
   );
 }

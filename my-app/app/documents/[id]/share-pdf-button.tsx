@@ -13,6 +13,7 @@ export default function SharePdfButton({ number, message }: { number: string; me
       const element = document.querySelector<HTMLElement>("[data-proforma-document]");
       if (!element) throw new Error("The proforma preview is not ready.");
       const table = element.querySelector<HTMLElement>("[data-proforma-items]");
+      const itemCount = table?.querySelectorAll("tbody tr").length ?? 0;
       const tableRect = table?.getBoundingClientRect();
       const elementRect = element.getBoundingClientRect();
       const scale = tableRect && elementRect.width ? 2 : 0;
@@ -64,29 +65,57 @@ export default function SharePdfButton({ number, message }: { number: string; me
         },
       });
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
-      const pageHeight = Math.round((canvas.width * 297) / 210);
-      let top = 0;
-      let pageIndex = 0;
-      while (top < canvas.height) {
-        const repeatedHeaderHeight = pageIndex > 0 ? Math.ceil(headerHeight) : 0;
-        const availableContentHeight = pageHeight - repeatedHeaderHeight;
-        const limit = Math.min(canvas.height, top + availableContentHeight);
-        const rowBoundary = rowBottoms.filter((bottom) => bottom > top + 1 && bottom <= limit).at(-1);
-        const end = rowBoundary ?? limit;
-        const sliceHeight = Math.max(1, end - top);
+      // Round up so a CSS A4 height rounded to whole pixels cannot spill a
+      // one-pixel blank sliver onto an extra page.
+      const pageHeight = Math.ceil((canvas.width * 297) / 210);
+      const singlePageScale = pageHeight / canvas.height;
+      if (itemCount <= 5 && canvas.height > pageHeight && singlePageScale >= 0.9) {
         const pageCanvas = document.createElement("canvas");
         pageCanvas.width = canvas.width;
         pageCanvas.height = pageHeight;
         const context = pageCanvas.getContext("2d");
         if (!context) throw new Error("Could not render the proforma PDF.");
-        if (pageIndex > 0 && headerHeight > 0) {
-          context.drawImage(canvas, 0, headerTop, canvas.width, headerHeight, 0, 0, canvas.width, repeatedHeaderHeight);
-        }
-        context.drawImage(canvas, 0, top, canvas.width, sliceHeight, 0, repeatedHeaderHeight, canvas.width, sliceHeight);
-        if (pageIndex > 0) pdf.addPage();
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+        const renderedWidth = canvas.width * singlePageScale;
+        context.drawImage(
+          canvas,
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+          (canvas.width - renderedWidth) / 2,
+          0,
+          renderedWidth,
+          pageHeight,
+        );
         pdf.addImage(pageCanvas.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297, undefined, "FAST");
-        top = end;
-        pageIndex += 1;
+      } else {
+        let top = 0;
+        let pageIndex = 0;
+        while (top < canvas.height) {
+          const repeatedHeaderHeight = pageIndex > 0 ? Math.ceil(headerHeight) : 0;
+          const availableContentHeight = pageHeight - repeatedHeaderHeight;
+          const limit = Math.min(canvas.height, top + availableContentHeight);
+          const rowBoundary = rowBottoms.filter((bottom) => bottom > top + 1 && bottom <= limit).at(-1);
+          const end = rowBoundary ?? limit;
+          const sliceHeight = Math.max(1, end - top);
+          const pageCanvas = document.createElement("canvas");
+          pageCanvas.width = canvas.width;
+          pageCanvas.height = pageHeight;
+          const context = pageCanvas.getContext("2d");
+          if (!context) throw new Error("Could not render the proforma PDF.");
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+          if (pageIndex > 0 && headerHeight > 0) {
+            context.drawImage(canvas, 0, headerTop, canvas.width, headerHeight, 0, 0, canvas.width, repeatedHeaderHeight);
+          }
+          context.drawImage(canvas, 0, top, canvas.width, sliceHeight, 0, repeatedHeaderHeight, canvas.width, sliceHeight);
+          if (pageIndex > 0) pdf.addPage();
+          pdf.addImage(pageCanvas.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+          top = end;
+          pageIndex += 1;
+        }
       }
       const blob = pdf.output("blob");
       const file = new File([blob], `${number}.pdf`, { type: "application/pdf" });
