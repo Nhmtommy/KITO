@@ -25,20 +25,34 @@ type Business = { id: string; name: string; tin: string | null; address: string;
 export default async function ProformaPage({ params }: PageProps<"/documents/[id]">) {
   const { id } = await params;
   const supabase = await createClient();
-  await requireAuthenticatedUser(supabase);
-  const access = await getWorkspaceAccess(supabase);
+  const currentUser = await requireAuthenticatedUser(supabase);
+  const access = await getWorkspaceAccess(supabase, currentUser.id);
   if (!access) redirect("/settings");
   const workspace = access.business;
-  const currentUser = await requireAuthenticatedUser(supabase);
   const [{ data: businessData }, { data: paymentData }] = await Promise.all([
     supabase.from("businesses").select("id,name,tin,address,phone,email,logo_url").eq("id", workspace.id).maybeSingle(),
     supabase.from("business_public_payment").select("momo_mtn_code,momo_airtel_code").eq("business_id", workspace.id).maybeSingle(),
   ]);
   if (!businessData) redirect("/settings");
   const business = { ...businessData, momo_mtn_code: paymentData?.momo_mtn_code ?? null, momo_airtel_code: paymentData?.momo_airtel_code ?? null } as Business;
-  const { data } = await supabase.from("documents").select("*, client:clients!documents_business_client_fkey(name, tin, phone, address), lines:document_lines(*)").eq("id", id).eq("business_id", workspace.id).maybeSingle();
-  if (!data) notFound();
-  const doc = data as unknown as Proforma;
+  const { data: documentData, error: documentError } = await supabase
+    .from("documents")
+    .select("*")
+    .eq("id", id)
+    .eq("business_id", workspace.id)
+    .maybeSingle();
+  if (documentError) throw new Error(`Could not load proforma: ${documentError.message}`);
+  if (!documentData) notFound();
+
+  const [{ data: clientData, error: clientError }, { data: lineData, error: lineError }] = await Promise.all([
+    supabase.from("clients").select("name, tin, phone, address")
+      .eq("id", documentData.client_id).eq("business_id", workspace.id).maybeSingle(),
+    supabase.from("document_lines").select("*")
+      .eq("document_id", id).eq("business_id", workspace.id).order("order", { ascending: true }),
+  ]);
+  if (clientError) throw new Error(`Could not load the proforma customer: ${clientError.message}`);
+  if (lineError) throw new Error(`Could not load proforma items: ${lineError.message}`);
+  const doc = { ...documentData, client: clientData, lines: lineData ?? [] } as unknown as Proforma;
   const issueDate = new Date(doc.created_at).toLocaleDateString("en-UG", { dateStyle: "long", timeZone: "UTC" });
   const compactRows = doc.lines.length >= 8;
   const whatsappText = [

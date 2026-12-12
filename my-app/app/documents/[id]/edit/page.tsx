@@ -20,26 +20,28 @@ type SavedLine = {
 export default async function EditProformaPage({ params }: PageProps<"/documents/[id]/edit">) {
   const { id } = await params;
   const supabase = await createClient();
-  await requireAuthenticatedUser(supabase);
-  const access = await getWorkspaceAccess(supabase);
+  const currentUser = await requireAuthenticatedUser(supabase);
+  const access = await getWorkspaceAccess(supabase, currentUser.id);
   if (!access) redirect("/settings");
   if (access.role === "platform_admin") redirect(`/documents/${id}`);
   const business = access.business;
 
   const { data: rawDocument, error: documentError } = await supabase
     .from("documents")
-    .select("id, number, created_by, client_id, vat_enabled, notes, vehicle, registration_number, mileage, lines:document_lines(*)")
+    .select("id, number, created_by, client_id, vat_enabled, notes, vehicle, registration_number, mileage")
     .eq("id", id)
     .eq("business_id", business.id)
     .maybeSingle();
-  if (documentError || !rawDocument) notFound();
-  const { data: currentUser } = await supabase.auth.getUser();
-  if (access.role === "worker" && rawDocument.created_by !== currentUser.user?.id) redirect(`/documents/${id}`);
+  if (documentError) throw new Error(`Could not load proforma for editing: ${documentError.message}`);
+  if (!rawDocument) notFound();
+  if (access.role === "worker" && rawDocument.created_by !== currentUser.id) redirect(`/documents/${id}`);
 
-  const [{ data: rawClients }, { data: rawItems }] = await Promise.all([
+  const [{ data: rawLines, error: linesError }, { data: rawClients }, { data: rawItems }] = await Promise.all([
+    supabase.from("document_lines").select("*").eq("document_id", id).eq("business_id", business.id).order("order", { ascending: true }),
     supabase.from("clients").select("id, name, tin, phone, address").eq("business_id", business.id).order("name"),
     supabase.from("items").select("id, description, unit_price, hs_code, unit").eq("business_id", business.id).order("description"),
   ]);
+  if (linesError) throw new Error(`Could not load proforma items for editing: ${linesError.message}`);
   const clients = (rawClients ?? []) as ClientOption[];
   const items = (rawItems ?? []) as ItemOption[];
   const document = rawDocument as unknown as {
@@ -54,6 +56,7 @@ export default async function EditProformaPage({ params }: PageProps<"/documents
     mileage: string | null;
     lines: SavedLine[];
   };
+  document.lines = rawLines ?? [];
   const initialData: ProformaFormInitialData = {
     clientId: document.client_id,
     vatEnabled: document.vat_enabled,
