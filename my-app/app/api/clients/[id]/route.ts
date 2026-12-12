@@ -4,10 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const supabase = await createClient();
-  if (!(await getAuthenticatedUser(supabase))) {
-    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) {
+    return NextResponse.json({ error: "Your sign-in session could not be verified. Refresh the page; sign in again if needed." }, { status: 401 });
   }
-  const access = await getWorkspaceAccess(supabase);
+  const access = await getWorkspaceAccess(supabase, user.id);
   if (!access) return NextResponse.json({ error: "Company workspace not found." }, { status: 403 });
   if (!isManagerRole(access.role)) {
     return NextResponse.json({ error: "Company manager access required." }, { status: 403 });

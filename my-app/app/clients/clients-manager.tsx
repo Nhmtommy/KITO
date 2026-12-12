@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { authenticatedFetch } from "@/lib/supabase/authenticated-fetch";
 
 export type ClientRecord = { id: string; name: string; tin: string | null; email: string | null; phone: string | null; address: string | null };
 const fieldClass = "field-control";
@@ -25,7 +26,7 @@ export default function ClientsManager({ initial, canManage = true, canAdd = tru
     setDeleting(true);
     setDeleteError("");
     try {
-      const response = await fetch(`/api/clients/${clientToDelete.id}`, { method: "DELETE" });
+      const response = await authenticatedFetch(`/api/clients/${clientToDelete.id}`, { method: "DELETE" });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error ?? "Could not remove this customer.");
       setClients((current) => current.filter((client) => client.id !== clientToDelete.id));
@@ -40,7 +41,7 @@ export default function ClientsManager({ initial, canManage = true, canAdd = tru
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(null);
     try {
-      const response = await fetch("/api/clients", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, tin, email, phone, address }) });
+      const response = await authenticatedFetch("/api/clients", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, tin, email, phone, address }) });
       const result = await response.json() as ClientRecord & { error?: string };
       if (!response.ok) throw new Error(result.error ?? "Could not save customer.");
       setClients((current) => [...current, result].sort((a, b) => a.name.localeCompare(b.name)));

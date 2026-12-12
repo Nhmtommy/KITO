@@ -29,8 +29,9 @@ function getStoredLogoPath(url: string | null) {
 
 export async function POST(request: Request) {
   const supabase = await createClient();
-  if (!(await getAuthenticatedUser(supabase))) {
-    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) {
+    return NextResponse.json({ error: "Your sign-in session could not be verified. Refresh the page; sign in again if needed." }, { status: 401 });
   }
   const contentLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > MAX_FILE_SIZE + 64 * 1024) {
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The file contents do not match its image type." }, { status: 400 });
   }
 
-  const access = await getWorkspaceAccess(supabase);
+  const access = await getWorkspaceAccess(supabase, user.id);
   if (!access) {
     return NextResponse.json({ error: "Save your business profile before uploading a logo." }, { status: 400 });
   }
@@ -112,10 +113,11 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   const supabase = await createClient();
-  if (!(await getAuthenticatedUser(supabase))) {
-    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) {
+    return NextResponse.json({ error: "Your sign-in session could not be verified. Refresh the page; sign in again if needed." }, { status: 401 });
   }
-  const access = await getWorkspaceAccess(supabase);
+  const access = await getWorkspaceAccess(supabase, user.id);
   if (!access) {
     return NextResponse.json({ error: "Set up your business profile before removing its logo." }, { status: 400 });
   }

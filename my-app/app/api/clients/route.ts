@@ -4,10 +4,11 @@ import { getAuthenticatedUser, getWorkspaceAccess } from "@/lib/business";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
-  if (!(await getAuthenticatedUser(supabase))) {
-    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) {
+    return NextResponse.json({ error: "Your sign-in session could not be verified. Refresh the page; sign in again if needed." }, { status: 401 });
   }
-  const access = await getWorkspaceAccess(supabase);
+  const access = await getWorkspaceAccess(supabase, user.id);
   if (!access) return NextResponse.json({ error: "Set up your business profile first." }, { status: 400 });
   if (access.role === "platform_admin") {
     return NextResponse.json({ error: "Platform administrators cannot create company customers." }, { status: 403 });

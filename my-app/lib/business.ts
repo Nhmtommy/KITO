@@ -32,8 +32,8 @@ export async function requireAuthenticatedUser(supabase: SupabaseServerClient) {
   return user;
 }
 
-export const getWorkspaceBusinesses = cache(async (supabase: SupabaseServerClient) => {
-  const userId = await getAuthenticatedUserId(supabase);
+export const getWorkspaceBusinesses = cache(async (supabase: SupabaseServerClient, knownUserId?: string | null) => {
+  const userId = knownUserId === undefined ? await getAuthenticatedUserId(supabase) : knownUserId;
   if (!userId) return [];
   const { data: platformAdmin, error: platformAdminError } = await supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle();
   if (platformAdminError) throw new Error(`Could not verify platform administrator access: ${platformAdminError.message}`);
@@ -69,8 +69,8 @@ export const getWorkspaceBusinesses = cache(async (supabase: SupabaseServerClien
   });
 });
 
-export const getWorkspaceAccess = cache(async (supabase: SupabaseServerClient): Promise<WorkspaceAccess | null> => {
-  const workspaces = await getWorkspaceBusinesses(supabase);
+export const getWorkspaceAccess = cache(async (supabase: SupabaseServerClient, knownUserId?: string | null): Promise<WorkspaceAccess | null> => {
+  const workspaces = await getWorkspaceBusinesses(supabase, knownUserId);
   if (!workspaces.length) return null;
   const cookieStore = await cookies();
   const preferredBusinessId = cookieStore.get("kito-active-business")?.value;
@@ -78,7 +78,7 @@ export const getWorkspaceAccess = cache(async (supabase: SupabaseServerClient): 
   const officeQuery = selected.role === "owner" || selected.role === "manager" || selected.role === "platform_admin"
     ? supabase.from("business_offices").select("id, name").eq("business_id", selected.id)
     : supabase.from("business_member_offices").select("office_id, business_offices(id, name)")
-      .eq("business_id", selected.id).eq("user_id", await getAuthenticatedUserId(supabase));
+      .eq("business_id", selected.id).eq("user_id", knownUserId ?? await getAuthenticatedUserId(supabase));
   const { data: memberships, error: officeError } = await officeQuery;
   if (officeError) throw new Error(`Could not load office access: ${officeError.message}`);
 
@@ -100,8 +100,8 @@ export const getWorkspaceAccess = cache(async (supabase: SupabaseServerClient): 
   };
 });
 
-export const getWorkspaceBusiness = cache(async (supabase: SupabaseServerClient): Promise<WorkspaceBusiness | null> => {
-  const access = await getWorkspaceAccess(supabase);
+export const getWorkspaceBusiness = cache(async (supabase: SupabaseServerClient, knownUserId?: string | null): Promise<WorkspaceBusiness | null> => {
+  const access = await getWorkspaceAccess(supabase, knownUserId);
   return access?.business ?? null;
 });
 

@@ -4,6 +4,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { authenticatedFetch } from "@/lib/supabase/authenticated-fetch";
 
 export type BusinessProfile = {
   id: string;
@@ -94,7 +95,7 @@ export default function BusinessProfileForm({ initial }: Props) {
     setError(null);
     setSavedMessage(null);
     try {
-      const res = await fetch("/api/business", {
+      const res = await authenticatedFetch("/api/business", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -137,7 +138,7 @@ export default function BusinessProfileForm({ initial }: Props) {
     try {
       const formData = new FormData();
       formData.append("file", logoFile);
-      const response = await fetch("/api/business/logo", { method: "POST", body: formData });
+      const response = await authenticatedFetch("/api/business/logo", { method: "POST", body: formData });
       const result = (await response.json()) as { error?: string; logo_url?: string };
       if (!response.ok || !result.logo_url) {
         throw new Error(result.error ?? "Could not upload the business logo.");
@@ -165,7 +166,7 @@ export default function BusinessProfileForm({ initial }: Props) {
     setError(null);
     setSavedMessage(null);
     try {
-      const response = await fetch("/api/business/logo", { method: "DELETE" });
+      const response = await authenticatedFetch("/api/business/logo", { method: "DELETE" });
       const result = (await response.json()) as { error?: string; success?: boolean; warning?: string };
       if (!response.ok || !result.success) {
         throw new Error(result.error ?? "Could not remove the business logo.");

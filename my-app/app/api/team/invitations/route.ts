@@ -3,12 +3,13 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthenticatedUser, getWorkspaceAccess } from "@/lib/business";
+import { siteUrl } from "@/lib/site-url";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
   const user = await getAuthenticatedUser(supabase);
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  const access = await getWorkspaceAccess(supabase);
+  const access = await getWorkspaceAccess(supabase, user.id);
   if (!access || !["owner", "manager"].includes(access.role)) return NextResponse.json({ error: "Company manager access required." }, { status: 403 });
   let body: Record<string, unknown>;
   try { body = await request.json() as Record<string, unknown>; }
@@ -37,13 +38,13 @@ export async function POST(request: Request) {
   if (!invitation || typeof invitation.expires_at !== "string") {
     return NextResponse.json({ error: "The invitation was created but its expiry could not be confirmed." }, { status: 500 });
   }
-  const invitationUrl = new URL(`/invitations/${rawToken}`, request.url).toString();
+  const invitationUrl = siteUrl(`/invitations/${rawToken}`).toString();
   // Supabase sends an authentication invite to new accounts. The one-use Kito
   // invitation link is returned for the manager to share through their channel.
   let authInviteSent = false;
   try {
     const invited = await createAdminClient().auth.admin.inviteUserByEmail(email, {
-      redirectTo: new URL(`/auth/callback?next=${encodeURIComponent(`/invitations/${rawToken}`)}`, request.url).toString(),
+      redirectTo: siteUrl(`/auth/callback?next=${encodeURIComponent(`/invitations/${rawToken}`)}`).toString(),
     });
     authInviteSent = !invited.error;
   } catch {

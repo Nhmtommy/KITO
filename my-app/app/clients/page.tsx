@@ -8,9 +8,9 @@ export const instant = false;
 
 export default async function ClientsPage({ searchParams }: PageProps<"/clients">) {
   const supabase = await createClient();
-  await requireAuthenticatedUser(supabase);
+  const user = await requireAuthenticatedUser(supabase);
   const params = await searchParams;
-  const access = await getWorkspaceAccess(supabase);
+  const access = await getWorkspaceAccess(supabase, user.id);
   if (!access) redirect("/settings");
   const business = access.business;
   const { data } = await supabase

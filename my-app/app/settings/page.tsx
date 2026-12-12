@@ -8,8 +8,8 @@ export const instant = false;
 
 export default async function SettingsPage() {
   const supabase = await createClient();
-  await requireAuthenticatedUser(supabase);
-  const access = await getWorkspaceAccess(supabase);
+  const user = await requireAuthenticatedUser(supabase);
+  const access = await getWorkspaceAccess(supabase, user.id);
   if (access && !isManagerRole(access.role)) {
     return (
       <AppShell

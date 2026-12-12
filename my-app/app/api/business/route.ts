@@ -4,7 +4,8 @@ import { getAuthenticatedUser, getWorkspaceAccess, isManagerRole } from "@/lib/b
 
 export async function POST(request: Request) {
   const supabase = await createClient();
-  if (!(await getAuthenticatedUser(supabase))) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) return NextResponse.json({ error: "Your sign-in session could not be verified. Refresh the page; sign in again if needed." }, { status: 401 });
   let body: Record<string, unknown>;
   try { body = await request.json() as Record<string, unknown>; }
   catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
   const momoMtn = str("momo_mtn"), momoAirtel = str("momo_airtel");
   if (!name || !address || !phone) return NextResponse.json({ error: "Business name, address and phone are required." }, { status: 400 });
 
-  const access = await getWorkspaceAccess(supabase);
+  const access = await getWorkspaceAccess(supabase, user.id);
   if (access) {
     if (!isManagerRole(access.role)) {
       return NextResponse.json({ error: "Company owner or manager access required." }, { status: 403 });

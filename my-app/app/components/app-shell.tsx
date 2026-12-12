@@ -41,7 +41,11 @@ export default async function AppShell({
   children: ReactNode;
 }) {
   const supabase = await createClient();
-  const [workspaces, access, user] = await Promise.all([getWorkspaceBusinesses(supabase), getWorkspaceAccess(supabase), getAuthenticatedUser(supabase)]);
+  const user = await getAuthenticatedUser(supabase);
+  const [workspaces, access] = await Promise.all([
+    getWorkspaceBusinesses(supabase, user?.id ?? null),
+    getWorkspaceAccess(supabase, user?.id ?? null),
+  ]);
   const { data: admin } = user ? await supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle() : { data: null };
   const canManageBusinessProfile = !access || isManagerRole(access.role);
   const visibleNavigation = navigation.filter((item) => {

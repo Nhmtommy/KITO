@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { siteUrl } from "@/lib/site-url";
 
 export default function AuthForm({ mode, next, initialError }: { mode: "login" | "signup"; next?: string; initialError?: string }) {
   const router = useRouter();
@@ -41,7 +42,7 @@ export default function AuthForm({ mode, next, initialError }: { mode: "login" |
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination() === "/dashboard" ? "/settings" : destination())}` },
+          options: { emailRedirectTo: siteUrl(`/auth/callback?next=${encodeURIComponent(destination() === "/dashboard" ? "/settings" : destination())}`).toString() },
         });
         if (authError) throw authError;
         if (data.session) {
