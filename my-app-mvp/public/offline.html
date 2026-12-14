@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f97316">
+    <title>Kito is offline</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+      body { display: grid; min-height: 100vh; margin: 0; place-items: center; padding: 24px; box-sizing: border-box; }
+      main { width: min(100%, 440px); padding: 32px; border: 1px solid #e2e8f0; border-radius: 20px; background: white; box-shadow: 0 12px 35px #0f172a12; }
+      h1 { margin: 0; font-size: 1.5rem; }
+      p { color: #475569; line-height: 1.6; }
+      button { margin-top: 12px; padding: 12px 18px; border: 0; border-radius: 10px; background: #f97316; color: #111827; font: inherit; font-weight: 700; cursor: pointer; }
+      @media (prefers-color-scheme: dark) { :root { background: #070b14; color: #f8fafc; } main { border-color: #334155; background: #0f172a; } p { color: #cbd5e1; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You’re offline</h1>
+      <p>Kito needs an internet connection to load your workspace and proformas. Reconnect, then try again.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>
