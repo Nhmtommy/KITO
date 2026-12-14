@@ -97,19 +97,19 @@ export default async function AppShell({
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 border-b border-border-subtle bg-surface/90 px-4 py-3 backdrop-blur-xl sm:px-7 print:hidden">
+          <header className="sticky top-0 z-20 border-b border-border-subtle bg-surface/90 px-3 py-2.5 backdrop-blur-xl sm:px-7 sm:py-3 print:hidden">
             <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-between md:gap-4">
               <Link href="/dashboard" aria-label="Kito home" className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-primary md:hidden"><span className="grid h-9 w-9 shrink-0 place-items-center"><Image src="/kito-symbol.png" alt="" aria-hidden="true" width={409} height={378} priority className="h-8 w-8 brightness-75 object-contain" /></span><span>Kito</span></Link>
               <div className="order-3 w-full min-w-0 md:order-none md:w-auto md:flex-1"><CommandPalette /></div>
-              <div className="order-2 ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5 md:order-none md:ml-0 md:flex-nowrap md:gap-2">
+              <div className="order-2 ml-auto flex max-w-[calc(100%-52px)] min-w-0 shrink items-center justify-end gap-1 overflow-x-auto md:order-none md:ml-0 md:max-w-none md:shrink-0 md:flex-nowrap md:gap-2">
                 <WorkspaceSwitcher workspaces={workspaces} activeBusinessId={access?.business.id ?? null} offices={access?.offices ?? []} activeOfficeId={access?.office.id ?? null} />
                 <PwaInstallButton />
                 <ThemeToggle />
-                <form action="/api/auth/logout" method="post"><button className="button-secondary !min-h-9 !px-2.5 text-xs" type="submit">Sign out</button></form>
-                {action && <div className="shrink-0">{action}</div>}
+                <form action="/api/auth/logout" method="post"><button className="button-secondary !min-h-9 !px-2 text-xs" type="submit" aria-label="Sign out"><span className="hidden sm:inline">Sign out</span><span className="sm:hidden" aria-hidden="true">Exit</span></button></form>
+                {action && <div className="max-w-full shrink-0">{action}</div>}
               </div>
             </div>
-            <nav aria-label="Primary" className="mt-3 flex gap-2 overflow-x-auto md:hidden">
+            <nav aria-label="Primary" className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto pb-0.5 md:hidden">
               {visibleNavigation.map((item) => {
                 const selected = active === item.href;
                 return <Link key={item.href} href={item.href} aria-current={selected ? "page" : undefined} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold ${selected ? "bg-accent/10 text-accent" : "text-secondary hover:bg-hover/60"}`}>{item.label}</Link>;
@@ -117,8 +117,8 @@ export default async function AppShell({
             </nav>
           </header>
 
-          <main id="main-content" className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-7 sm:py-9 print:max-w-none print:p-0">
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-9 print:hidden">
+          <main id="main-content" className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-7 sm:py-9 print:max-w-none print:p-0">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-9 print:hidden">
               <div className="max-w-3xl">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
                 <h1 className="mt-2 text-2xl font-bold tracking-[-0.04em] text-primary sm:text-3xl">{title}</h1>
