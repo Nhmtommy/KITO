@@ -49,7 +49,8 @@ export default function ProformaStatusSection({
       </h2>
       <div id={panelId} hidden={!open}>
         {documents.length ? (
-          <div className="overflow-x-auto border-t border-border-subtle">
+          <>
+            <div className="hidden overflow-x-auto border-t border-border-subtle md:block">
             <table className="w-full min-w-[700px] text-left text-sm">
               <thead className="bg-surface/70 text-[10px] font-bold uppercase tracking-[0.15em] text-muted">
                 <tr>
@@ -77,7 +78,27 @@ export default function ProformaStatusSection({
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+            <ul className="divide-y divide-border-subtle border-t border-border-subtle md:hidden">
+              {documents.map((doc) => {
+                const client = Array.isArray(doc.client) ? doc.client[0] : doc.client;
+                return (
+                  <li key={doc.id} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <Link href={`/documents/${doc.id}`} className="min-w-0 break-all font-mono text-xs font-semibold tabular-nums text-cyan">{doc.number}</Link>
+                      <span className="shrink-0 rounded-full border border-border-subtle bg-surface px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-secondary">{formatProformaStatus(doc.status)}</span>
+                    </div>
+                    <p className="mt-2 break-words text-sm font-semibold text-primary">{client?.name ?? "—"}</p>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted">
+                      <span>{new Date(doc.created_at).toLocaleDateString("en-UG", { dateStyle: "medium", timeZone: "UTC" })}</span>
+                      <span className="font-mono font-semibold tabular-nums text-primary">{formatMoney(Number(doc.total))}</span>
+                    </div>
+                    {doc.registration_number && <p className="mt-1 text-xs text-muted">Registration: {doc.registration_number}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         ) : (
           <p className="border-t border-border-subtle px-5 py-6 text-sm text-muted sm:px-6">{empty}</p>
         )}

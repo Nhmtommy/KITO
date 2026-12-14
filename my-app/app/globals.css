@@ -81,6 +81,7 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
+  overflow-x: clip;
   color: var(--text-primary);
   background-color: var(--bg-base);
   background-image:
@@ -112,6 +113,14 @@ textarea:focus-visible {
 ::selection {
   color: #111827;
   background: var(--accent-primary);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-link {
