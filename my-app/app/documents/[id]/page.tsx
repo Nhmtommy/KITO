@@ -55,13 +55,7 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
   const doc = { ...documentData, client: clientData, lines: lineData ?? [] } as unknown as Proforma;
   const issueDate = new Date(doc.created_at).toLocaleDateString("en-UG", { dateStyle: "long", timeZone: "UTC" });
   const compactRows = doc.lines.length >= 5;
-  const pdfData = {
-    number: doc.number, date: issueDate, client: doc.client?.name ?? "Customer",
-    vehicle: doc.vehicle, registration: doc.registration_number, mileage: doc.mileage,
-    subtotal: Number(doc.subtotal), vat: Number(doc.vat_amount), vatEnabled: doc.vat_enabled, total: Number(doc.total),
-    lines: doc.lines.map((line) => ({ description: line.description, hs: line.hs_code, quantity: Number(line.quantity), rate: Number(line.unit_price), total: Number(line.line_total) })),
-    business: { name: business.name, address: business.address, phone: business.phone, email: business.email, tin: business.tin, logo: business.logo_url, mtn: business.momo_mtn_code, airtel: business.momo_airtel_code },
-  };
+  const pdfData = { number: doc.number };
   const whatsappText = [
     `Please find proforma ${doc.number} from ${business.name}.`,
     `Date: ${issueDate}. Grand total: ${formatMoney(Number(doc.total))}.`,
