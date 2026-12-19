@@ -93,12 +93,12 @@ export async function createProformaPdf(data: ProformaPdfData) {
   for (const line of wrap(data.customer, 82, 11, true)) { text(line, left, y, 11, true); y += 5; }
   let vehicleY = start;
   text("Vehicle details", 110, vehicleY, 12, true);
-  vehicleY += 5;
+  vehicleY += 4.5;
   for (const [label, value] of [["Vehicle", data.vehicle], ["Registration", data.registration], ["Mileage", data.mileage]]) {
     if (!value) continue;
     const lines = wrap(value, 43, 11);
     text(label!, 110, vehicleY, 11, true, muted);
-    for (const line of lines) { text(line, 150, vehicleY, 11); vehicleY += 4.8; }
+    for (const line of lines) { text(line, 150, vehicleY, 11); vehicleY += 4.3; }
   }
   // A4 is 297 mm tall. Keep the first 30% for the document details.
   y = Math.max(89, Math.max(y, vehicleY) + 11);

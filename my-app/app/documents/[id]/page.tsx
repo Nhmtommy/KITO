@@ -110,10 +110,10 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
               <div className="min-w-0">
                 <table className="w-full table-fixed border-collapse border border-zinc-300 text-[15px]">
                   <tbody>
-                    <tr><th colSpan={2} className="border-b border-zinc-300 px-2 py-2 text-left text-base font-bold">Vehicle details</th></tr>
-                    {doc.vehicle && <tr className="border-b border-zinc-200"><th className="w-2/5 border-r border-zinc-200 px-2 py-2 text-left font-semibold text-zinc-600">Vehicle</th><td className="break-words px-2 py-2 font-medium">{doc.vehicle}</td></tr>}
-                    {doc.registration_number && <tr className="border-b border-zinc-200"><th className="w-2/5 border-r border-zinc-200 px-2 py-2 text-left font-semibold text-zinc-600">Registration</th><td className="break-words px-2 py-2 font-medium">{doc.registration_number}</td></tr>}
-                    {doc.mileage && <tr><th className="w-2/5 border-r border-zinc-200 px-2 py-2 text-left font-semibold text-zinc-600">Mileage</th><td className="break-words px-2 py-2 font-medium">{doc.mileage}</td></tr>}
+                    <tr><th colSpan={2} className="border-b border-zinc-300 px-2 py-1 text-left text-base font-bold">Vehicle details</th></tr>
+                    {doc.vehicle && <tr className="border-b border-zinc-200"><th className="w-2/5 border-r border-zinc-200 px-2 py-1 text-left font-semibold text-zinc-600">Vehicle</th><td className="break-words px-2 py-1 font-medium">{doc.vehicle}</td></tr>}
+                    {doc.registration_number && <tr className="border-b border-zinc-200"><th className="w-2/5 border-r border-zinc-200 px-2 py-1 text-left font-semibold text-zinc-600">Registration</th><td className="break-words px-2 py-1 font-medium">{doc.registration_number}</td></tr>}
+                    {doc.mileage && <tr><th className="w-2/5 border-r border-zinc-200 px-2 py-1 text-left font-semibold text-zinc-600">Mileage</th><td className="break-words px-2 py-1 font-medium">{doc.mileage}</td></tr>}
                   </tbody>
                 </table>
               </div>
