@@ -1,4 +1,3 @@
-import type { jsPDF } from "jspdf";
 import { amountInWordsUGX, formatMoney } from "./proforma";
 
 export type PdfProforma = {
