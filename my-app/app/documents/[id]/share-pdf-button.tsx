@@ -24,7 +24,12 @@ export default function SharePdfButton({ data, message }: { data: { number: stri
         zIndex: "-2147483647", pointerEvents: "none",
       });
       const article = original.cloneNode(true) as HTMLElement;
-      Object.assign(article.style, { width: "794px", boxShadow: "none", borderRadius: "0" });
+      Object.assign(article.style, {
+        width: "794px", minWidth: "794px", maxWidth: "794px",
+        boxSizing: "border-box", boxShadow: "none", borderRadius: "0",
+      });
+      article.style.setProperty("-webkit-text-size-adjust", "none");
+      article.style.setProperty("text-size-adjust", "none");
       holder.appendChild(article);
       document.body.appendChild(holder);
       await document.fonts.ready;
@@ -32,23 +37,15 @@ export default function SharePdfButton({ data, message }: { data: { number: stri
         Promise.race([image.decode().catch(() => undefined), new Promise<void>((resolve) => window.setTimeout(resolve, 5000))]),
       ));
 
-      const rect = article.getBoundingClientRect();
-      const bounds = (element: Element) => {
-        const box = element.getBoundingClientRect();
-        return { top: box.top - rect.top, bottom: box.bottom - rect.top };
-      };
-      const table = article.querySelector("[data-proforma-items]");
-      const head = table?.querySelector("thead");
-      const body = table?.querySelector("tbody");
-      const header = head ? bounds(head) : null;
-      const bodyBounds = body ? bounds(body) : null;
-      const breaks = [
-        ...Array.from(table?.querySelectorAll("tbody tr") ?? []).map((row) => bounds(row).bottom),
-        ...Array.from(article.querySelectorAll("[data-proforma-totals], [data-proforma-summary], [data-proforma-signature]")).map((block) => bounds(block).top),
-      ].sort((a, b) => a - b);
+      const layout: {
+        header: { top: number; bottom: number } | null;
+        bodyBounds: { top: number; bottom: number } | null;
+        breaks: number[];
+      } = { header: null, bodyBounds: null, breaks: [] };
       const canvas = await html2canvas(article, {
-        scale: 2, width: 794, backgroundColor: "#ffffff", useCORS: true, logging: false,
-        onclone: (cloned) => {
+        scale: 2, width: 794, windowWidth: 1024, windowHeight: 1400,
+        scrollX: 0, scrollY: 0, backgroundColor: "#ffffff", useCORS: true, logging: false,
+        onclone: (cloned, captured) => {
           const colors: Record<string, string> = {
             "--color-white": "#ffffff", "--color-zinc-900": "#18181b",
             "--color-zinc-800": "#27272a", "--color-zinc-700": "#3f3f46",
@@ -58,17 +55,35 @@ export default function SharePdfButton({ data, message }: { data: { number: stri
             "--color-orange-700": "#c2410c", "--color-orange-600": "#ea580c",
           };
           for (const [name, value] of Object.entries(colors)) cloned.documentElement.style.setProperty(name, value);
+          // Measure page breaks in the same desktop-sized document that is rendered.
+          captured.style.setProperty("-webkit-text-size-adjust", "none");
+          captured.style.setProperty("text-size-adjust", "none");
+          const rect = captured.getBoundingClientRect();
+          const bounds = (element: Element) => {
+            const box = element.getBoundingClientRect();
+            return { top: box.top - rect.top, bottom: box.bottom - rect.top };
+          };
+          const table = captured.querySelector("[data-proforma-items]");
+          const head = table?.querySelector("thead");
+          const body = table?.querySelector("tbody");
+          layout.header = head ? bounds(head) : null;
+          layout.bodyBounds = body ? bounds(body) : null;
+          layout.breaks = [
+            ...Array.from(table?.querySelectorAll("tbody tr") ?? []).map((row) => bounds(row).bottom),
+            ...Array.from(captured.querySelectorAll("[data-proforma-totals], [data-proforma-summary], [data-proforma-signature]")).map((block) => bounds(block).top),
+          ].sort((a, b) => a - b);
         },
       });
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
-      const scale = canvas.width / rect.width;
+      const { header, bodyBounds, breaks } = layout;
+      const scale = canvas.width / 794;
       const pageHeight = Math.ceil(canvas.width * 297 / 210);
       let top = 0;
       let page = 0;
       while (top < canvas.height) {
         const sourceTop = top / scale;
         const repeat = page > 0 && header && bodyBounds && sourceTop >= bodyBounds.top && sourceTop < bodyBounds.bottom;
-        const headerHeight = repeat ? Math.round((header.bottom - header.top) * scale) : 0;
+        const headerHeight = repeat && header ? Math.round((header.bottom - header.top) * scale) : 0;
         const limit = Math.min(canvas.height, top + pageHeight - headerHeight);
         const boundary = limit === canvas.height ? limit : breaks
           .map((value) => Math.round(value * scale))
