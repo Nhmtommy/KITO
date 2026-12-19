@@ -93,13 +93,13 @@ export async function createProformaPdf(data: ProformaPdfData) {
   y += 5;
   for (const line of wrap(data.customer, 82, 11, true)) { text(line, left, y, 11, true); y += 5; }
   let vehicleY = start;
-  text("Vehicle details", 110, vehicleY, 10, true);
+  text("Vehicle details", 110, vehicleY, 12, true);
   vehicleY += 5;
   for (const [label, value] of [["Vehicle", data.vehicle], ["Registration", data.registration], ["Mileage", data.mileage]]) {
     if (!value) continue;
-    const lines = wrap(value, 43, 9);
-    text(label!, 110, vehicleY, 9, true, muted);
-    for (const line of lines) { text(line, 150, vehicleY, 9); vehicleY += 4.3; }
+    const lines = wrap(value, 43, 11);
+    text(label!, 110, vehicleY, 11, true, muted);
+    for (const line of lines) { text(line, 150, vehicleY, 11); vehicleY += 4.8; }
   }
   y = Math.max(y, vehicleY) + 7;
   y += 4;
