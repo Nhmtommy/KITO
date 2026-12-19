@@ -79,18 +79,18 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
     >
       <A4Preview>
         <article data-proforma-document className="min-h-[1123px] w-[794px] overflow-hidden rounded-lg bg-white px-12 py-12 text-zinc-900 shadow-2xl print:min-h-0 print:w-auto print:overflow-visible print:rounded-none print:px-8 print:py-8 print:shadow-none">
-            <header className="flex justify-between gap-6 border-b-2 border-orange-600 pb-7">
-              <div className="flex min-w-0 items-center gap-4">
+            <header className="flex items-center gap-5 border-b-2 border-orange-600 pb-5">
+              <div className="flex w-20 shrink-0 items-center justify-center">
                 {business.logo_url && (
                   <div className="grid h-20 w-20 shrink-0 place-items-center">
                     <img src={business.logo_url} alt={`${business.name} logo`} crossOrigin="anonymous" className="max-h-20 max-w-20 object-contain" />
                   </div>
                 )}
-                <div>
-                  <p className="text-2xl font-bold tracking-tight">{business.name}</p>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-zinc-600">{business.address}</p>
-                  <p className="mt-1 text-sm text-zinc-600">{business.phone}{business.email ? ` · ${business.email}` : ""}</p>
-                </div>
+              </div>
+              <div className="min-w-0 flex-1 text-center">
+                <p className="break-words text-2xl font-bold tracking-tight">{business.name}</p>
+                <p className="mt-1 whitespace-pre-line break-words text-sm leading-5 text-zinc-700">{business.address}</p>
+                <p className="mt-1 break-words text-sm text-zinc-700">Tel: {business.phone}{business.email ? ` · ${business.email}` : ""}</p>
               </div>
             </header>
             <div className="mb-5 mt-3 grid grid-cols-3 items-start gap-2 border-b border-zinc-200 pb-3 text-xs">
@@ -98,7 +98,7 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
               <div className="min-w-0 text-center">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-orange-700">Proforma invoice</p>
               </div>
-              <p className="pt-1 text-right"><span className="font-bold uppercase tracking-wide text-orange-700">Date</span><span className="mx-1 text-zinc-300">·</span><span className="font-medium text-zinc-800">{issueDate}</span></p>
+              <div className="text-right"><p className="font-mono text-sm font-bold text-red-700">{doc.number}</p><p className="mt-1 text-[10px] text-zinc-600">{issueDate}</p></div>
             </div>
             <section className="mb-7 grid grid-cols-2 items-start gap-8">
               <div className="min-w-0 pt-2">
@@ -116,7 +116,6 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
                 </table>
               </div>
             </section>
-            <p className="mb-3 text-right text-[10px] text-zinc-500">Proforma no. <span className="font-mono font-semibold tabular-nums text-zinc-800">{doc.number}</span></p>
             <table data-proforma-items className="w-full border-collapse border border-zinc-400 text-sm">
               <thead><tr className="border-b border-zinc-400 text-left text-xs font-extrabold uppercase tracking-wide text-zinc-900"><th className="w-10 border-r border-zinc-300 px-2 py-3 text-center">No.</th><th className="border-r border-zinc-300 px-3 py-3">Item / service</th><th className="w-20 border-r border-zinc-300 px-2 py-3 text-right">Quantity</th><th className="w-32 border-r border-zinc-300 px-2 py-3 text-right">Rate</th><th className="w-36 px-3 py-3 text-right">Amount</th></tr></thead>
               <tbody>{doc.lines.sort((a, b) => a.order - b.order).map((line, index) => <tr key={line.id} className="break-inside-avoid border-b border-zinc-300"><td className={`border-r border-zinc-300 px-2 text-center font-mono text-xs text-zinc-500 ${compactRows ? "py-2" : "py-4"}`}>{String(index + 1).padStart(2, "0")}</td><td className={`border-r border-zinc-300 px-3 ${compactRows ? "py-2" : "py-4"}`}>{line.description}{line.hs_code && <span className="block text-xs text-zinc-500">HS {line.hs_code}</span>}</td><td className={`border-r border-zinc-300 px-2 text-right tabular-nums ${compactRows ? "py-2" : "py-4"}`}>{Number(line.quantity).toLocaleString("en-UG")}</td><td className={`border-r border-zinc-300 px-2 text-right tabular-nums ${compactRows ? "py-2" : "py-4"}`}>{formatMoney(Number(line.unit_price))}</td><td className={`px-3 text-right font-medium tabular-nums ${compactRows ? "py-2" : "py-4"}`}>{formatMoney(Number(line.line_total))}</td></tr>)}</tbody>

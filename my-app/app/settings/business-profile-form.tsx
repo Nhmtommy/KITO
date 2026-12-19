@@ -282,16 +282,18 @@ export default function BusinessProfileForm({ initial }: Props) {
 
           <div>
             <label htmlFor="address" className={labelClass}>
-              Address
+              Plot, location and postal address
             </label>
-            <input
+            <textarea
               id="address"
               required
+              rows={3}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Plot 12, Kampala Road, Kampala"
-              className={inputClass}
+              placeholder={"Plot 12, Kampala Road, Kampala\nP.O. Box 12345, Kampala"}
+              className={`${inputClass} !py-3`}
             />
+            <p className="mt-1 text-xs text-muted">Add the plot and location on the first line and the P.O. Box on the next. These appear in the proforma header.</p>
           </div>
 
           <div>
