@@ -315,7 +315,7 @@ export default function BusinessProfileForm({ initial }: Props) {
           Payment (Mobile Money)
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Printed on the PDF and in the WhatsApp message so clients pay faster.
+          Printed on the PDF so clients can pay faster.
         </p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
