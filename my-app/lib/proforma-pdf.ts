@@ -67,9 +67,9 @@ export async function createProformaPdf(data: ProformaPdfData) {
   }
   const headerRight = right - 34;
   const centerX = (nameX + headerRight) / 2;
-  text(data.number, right, y, 10, true, [185, 28, 28], "right");
-  for (const line of wrap(data.business.name, headerRight - nameX, 18, true)) {
-    text(line, centerX, y, 18, true, ink, "center");
+  text(data.number, right, y, 11, true, [185, 28, 28], "right");
+  for (const line of wrap(data.business.name, headerRight - nameX, 19, true)) {
+    text(line, centerX, y, 19, true, ink, "center");
     y += 7;
   }
   for (const value of [data.business.address, `Tel: ${[data.business.phone, data.business.email].filter(Boolean).join(" · ")}`].filter(Boolean)) {
@@ -83,7 +83,7 @@ export async function createProformaPdf(data: ProformaPdfData) {
   rule(y, orange);
   y += 7;
   if (data.business.tin) text(`TIN: ${data.business.tin}`, left, y, 8, true, muted);
-  text("PROFORMA INVOICE", 105, y, 9, true, orange, "center");
+  text("PROFORMA INVOICE", 105, y, 11, true, orange, "center");
   text(`Date · ${data.date}`, right, y, 8, false, muted, "right");
   y += 5;
   rule(y);
@@ -141,8 +141,9 @@ export async function createProformaPdf(data: ProformaPdfData) {
     ["Grand total", formatMoney(data.total)],
   ]) {
     y += 7;
-    text(label, left + 3, y, 10, true, muted);
-    text(value, right - 3, y, 10, true, label === "Grand total" ? orange : ink, "right");
+    const size = label === "Grand total" ? 12 : 10;
+    text(label, left + 3, y, size, true, muted);
+    text(value, right - 3, y, size, true, label === "Grand total" ? orange : ink, "right");
     rule(y + 2);
   }
   y += 9;

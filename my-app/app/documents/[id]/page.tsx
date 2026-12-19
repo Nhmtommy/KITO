@@ -88,16 +88,16 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
                 )}
               </div>
               <div className="min-w-0 flex-1 text-center">
-                <p className="break-words text-2xl font-bold tracking-tight">{business.name}</p>
+                <p className="break-words text-[26px] font-bold tracking-tight">{business.name}</p>
                 <p className="mt-1 whitespace-pre-line break-words text-sm leading-5 text-zinc-700">{business.address}</p>
                 <p className="mt-1 break-words text-sm text-zinc-700">Tel: {business.phone}{business.email ? ` · ${business.email}` : ""}</p>
               </div>
-              <p className="pt-2 text-right font-mono text-sm font-bold text-red-700">{doc.number}</p>
+              <p className="pt-2 text-right font-mono text-[15px] font-bold text-red-700">{doc.number}</p>
             </header>
             <div className="mb-5 mt-3 grid grid-cols-3 items-start gap-2 border-b border-zinc-200 pb-3 text-xs">
               <p className="pt-1 text-left">{business.tin && <><span className="font-bold text-zinc-700">TIN:</span> {business.tin}</>}</p>
               <div className="min-w-0 text-center">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-orange-700">Proforma invoice</p>
+                <p className="text-[15px] font-bold uppercase tracking-[0.12em] text-orange-700">Proforma invoice</p>
               </div>
               <p className="pt-1 text-right"><span className="font-bold uppercase tracking-wide text-orange-700">Date</span><span className="mx-1 text-zinc-300">·</span><span className="font-medium text-zinc-800">{issueDate}</span></p>
             </div>
