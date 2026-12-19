@@ -9,7 +9,7 @@ export default function SharePdfButton({ data, message }: { data: { number: stri
   async function sharePdf() {
     setSharing(true);
     setStatus("Preparing your proforma PDF…");
-    let holder: HTMLDivElement | null = null;
+    let frame: HTMLIFrameElement | null = null;
     try {
       const original = document.querySelector<HTMLElement>("[data-proforma-document]");
       if (!original) throw new Error("The preview is not ready.");
@@ -17,22 +17,47 @@ export default function SharePdfButton({ data, message }: { data: { number: stri
         import("html2canvas"), import("jspdf"),
       ]);
 
-      // Capture the same A4 article outside the responsive preview's transform.
-      holder = document.createElement("div");
-      Object.assign(holder.style, {
-        position: "fixed", left: "0", top: "0", width: "794px",
-        zIndex: "-2147483647", pointerEvents: "none",
+      // Give the export its own desktop viewport, including on mobile browsers.
+      frame = document.createElement("iframe");
+      frame.setAttribute("aria-hidden", "true");
+      frame.tabIndex = -1;
+      Object.assign(frame.style, {
+        position: "fixed", left: "0", top: "0", width: "1024px", minWidth: "1024px",
+        maxWidth: "none", height: "1400px", border: "0", zIndex: "-2147483647",
+        pointerEvents: "none",
       });
-      const article = original.cloneNode(true) as HTMLElement;
+      document.body.appendChild(frame);
+      const exportDocument = frame.contentDocument;
+      if (!exportDocument) throw new Error("Could not prepare the preview.");
+      exportDocument.open();
+      exportDocument.write('<!doctype html><html><head><meta name="viewport" content="width=1024"></head><body></body></html>');
+      exportDocument.close();
+      exportDocument.documentElement.className = document.documentElement.className;
+      exportDocument.body.className = document.body.className;
+      const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'));
+      await Promise.all(styles.map((style) => new Promise<void>((resolve) => {
+        const copy = style.cloneNode(true) as HTMLElement;
+        if (copy.tagName === "LINK") {
+          copy.addEventListener("load", () => resolve(), { once: true });
+          copy.addEventListener("error", () => resolve(), { once: true });
+          window.setTimeout(resolve, 5000);
+        } else {
+          resolve();
+        }
+        exportDocument.head.appendChild(copy);
+      })));
+      const reset = exportDocument.createElement("style");
+      reset.textContent = "html, body { margin: 0 !important; padding: 0 !important; -webkit-text-size-adjust: none !important; text-size-adjust: none !important; }";
+      exportDocument.head.appendChild(reset);
+      const article = exportDocument.importNode(original, true) as HTMLElement;
       Object.assign(article.style, {
         width: "794px", minWidth: "794px", maxWidth: "794px",
         boxSizing: "border-box", boxShadow: "none", borderRadius: "0",
       });
       article.style.setProperty("-webkit-text-size-adjust", "none");
       article.style.setProperty("text-size-adjust", "none");
-      holder.appendChild(article);
-      document.body.appendChild(holder);
-      await document.fonts.ready;
+      exportDocument.body.appendChild(article);
+      await exportDocument.fonts.ready;
       await Promise.all(Array.from(article.querySelectorAll("img")).map((image) =>
         Promise.race([image.decode().catch(() => undefined), new Promise<void>((resolve) => window.setTimeout(resolve, 5000))]),
       ));
@@ -121,7 +146,7 @@ export default function SharePdfButton({ data, message }: { data: { number: stri
     } catch (error) {
       setStatus(error instanceof Error && error.name === "AbortError" ? "" : "Could not prepare the PDF. Try Print / Save as PDF instead.");
     } finally {
-      holder?.remove();
+      frame?.remove();
       setSharing(false);
     }
   }
