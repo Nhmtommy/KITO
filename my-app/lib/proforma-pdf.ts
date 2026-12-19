@@ -11,7 +11,7 @@ export type ProformaPdfData = {
 export async function createProformaPdf(data: ProformaPdfData) {
   const { jsPDF } = await import("jspdf");
   const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
-  const left = 13, right = 197, bottom = 284;
+  const left = 13, right = 197, bottom = 289;
   const ink = [24, 24, 27] as const, muted = [82, 82, 91] as const;
   const orange = [194, 65, 12] as const, border = [212, 212, 216] as const;
   let y = 18;
@@ -42,7 +42,6 @@ export async function createProformaPdf(data: ProformaPdfData) {
     rule(y);
     y += 5;
   };
-  const ensure = (height: number) => { if (y + height > bottom) nextPage(); };
   const columns = [left, 24, 105, 127, 161, right];
   const tableHeader = () => {
     pdf.setFillColor(244, 244, 245);
@@ -101,9 +100,24 @@ export async function createProformaPdf(data: ProformaPdfData) {
     text(label!, 110, vehicleY, 11, true, muted);
     for (const line of lines) { text(line, 150, vehicleY, 11); vehicleY += 4.8; }
   }
-  y = Math.max(y, vehicleY) + 7;
-  y += 4;
-  ensure(20);
+  // A4 is 297 mm tall. Keep the first 30% for the document details.
+  y = Math.max(89, Math.max(y, vehicleY) + 11);
+  const words = wrap(amountInWordsUGX(data.total), right - left, 10, true);
+  const payments = [data.business.mtn && `MTN MoMo: ${data.business.mtn}`, data.business.airtel && `Airtel Money: ${data.business.airtel}`].filter((v): v is string => Boolean(v));
+  const paymentLines = payments.flatMap((payment) => wrap(payment, right - left, 10));
+  const signature = wrap(`For ${data.business.name}`, 52, 9, true);
+  const footerHeight = 15 + 5 + words.length * 4.5 + (paymentLines.length ? 5 + paymentLines.length * 4.5 : 0) + 13 + signature.length * 4.5;
+  // Reserve the bottom 20% for totals, words, payment details and signature.
+  const footerTop = Math.min(237, bottom - footerHeight);
+  const closeTable = () => {
+    if (y < footerTop) {
+      pdf.setDrawColor(...border);
+      for (const x of columns) pdf.line(x, y, x, footerTop);
+      y = footerTop;
+      rule(y);
+    }
+  };
+  if (y + 20 > footerTop) nextPage();
   tableHeader();
   data.lines.forEach((line, index) => {
     const description = wrap(line.description + (line.hs ? `\nHS ${line.hs}` : ""), 76, 10);
@@ -111,12 +125,12 @@ export async function createProformaPdf(data: ProformaPdfData) {
     const amount = wrap(formatMoney(line.total), 32, 9, true);
     const count = Math.max(description.length, rate.length, amount.length);
     const height = Math.max(9, count * 4.5 + 4);
-    if (y + height > bottom && height < 240) { nextPage(); tableHeader(); }
+    if (y + height > footerTop && height < footerTop - 36) { closeTable(); nextPage(); tableHeader(); }
     // Extremely long descriptions continue on the next page.
     let offset = 0;
     while (offset < count) {
-      if (bottom - y < 9) { nextPage(); tableHeader(); }
-      const take = Math.min(count - offset, Math.max(1, Math.floor((bottom - y - 4) / 4.5)));
+      if (footerTop - y < 9) { closeTable(); nextPage(); tableHeader(); }
+      const take = Math.min(count - offset, Math.max(1, Math.floor((footerTop - y - 4) / 4.5)));
       const h = take * 4.5 + 4;
       if (offset === 0) text(String(index + 1).padStart(2, "0"), 18.5, y + 5, 9, false, muted, "center");
       for (let i = 0; i < take; i++) {
@@ -131,43 +145,39 @@ export async function createProformaPdf(data: ProformaPdfData) {
       y += h;
       rule(y);
       offset += take;
-      if (offset < count) { nextPage(); tableHeader(); }
+      if (offset < count) { closeTable(); nextPage(); tableHeader(); }
     }
   });
-  ensure(28);
+  closeTable();
   for (const [label, value] of [
     ["Subtotal", formatMoney(data.subtotal)],
     [data.vatEnabled ? "VAT (18%)" : "VAT (exempt/export)", data.vatEnabled ? formatMoney(data.vat) : "Not applicable"],
     ["Grand total", formatMoney(data.total)],
   ]) {
-    y += 7;
+    y += 5;
     const size = label === "Grand total" ? 12 : 10;
     text(label, left + 3, y, size, true, muted);
     text(value, right - 3, y, size, true, label === "Grand total" ? orange : ink, "right");
-    rule(y + 2);
+    rule(y + 1);
   }
-  y += 9;
-  ensure(12);
-  text("AMOUNT IN WORDS", left, y, 8, true, muted);
   y += 5;
-  for (const line of wrap(amountInWordsUGX(data.total), right - left, 10, true)) {
-    ensure(5); text(line, left, y, 10, true); y += 5;
+  text("AMOUNT IN WORDS", left, y, 8, true, muted);
+  for (const line of words) {
+    y += 4.5; text(line, left, y, 10, true);
   }
-  const payments = [data.business.mtn && `MTN MoMo: ${data.business.mtn}`, data.business.airtel && `Airtel Money: ${data.business.airtel}`].filter((v): v is string => Boolean(v));
-  if (payments.length) {
-    y += 4; ensure(12); rule(y); y += 5;
-    text("Mobile Money payment details", left, y, 10, true); y += 5;
-    for (const payment of payments) for (const line of wrap(payment, right - left, 10)) {
-      ensure(5); text(line, left, y, 10, false, muted); y += 5;
+  if (paymentLines.length) {
+    y += 5;
+    for (const line of paymentLines) {
+      y += 4.5; text(line, left, y, 10, false, muted);
     }
   }
-  ensure(22);
-  y += 15;
+  y += 10;
   pdf.setDrawColor(...muted);
   pdf.line(145, y, right, y);
-  text("Authorized signature", 171, y + 5, 8, true, muted, "center");
-  for (const line of wrap(`For ${data.business.name}`, 52, 9, true)) {
-    y += 4.5; text(line, 171, y + 5, 9, true, ink, "center");
+  y += 4;
+  text("Authorized signature", 171, y, 8, true, muted, "center");
+  for (const line of signature) {
+    y += 4.5; text(line, 171, y, 9, true, ink, "center");
   }
   return pdf;
 }

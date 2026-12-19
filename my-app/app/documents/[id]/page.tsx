@@ -74,11 +74,12 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
       action={<div className="flex flex-wrap justify-end gap-2">
         {isManagerRole(access.role) && ["draft", "sent", "viewed"].includes(doc.status) && <ConfirmProformaButton id={doc.id} number={doc.number} />}
         {(isManagerRole(access.role) || (doc.created_by === currentUser.id && ["draft", "sent", "viewed"].includes(doc.status))) && <><Link href={`/documents/${doc.id}/edit`} className="button-secondary !min-h-11">Edit</Link><DeleteProformaButton id={doc.id} number={doc.number} /></>}
-        <DownloadPdfButton data={pdfData} /><PrintButton />
+        <DownloadPdfButton data={pdfData} /><PrintButton data={pdfData} />
       </div>}
     >
       <A4Preview>
         <article data-proforma-document className="min-h-[1123px] w-[794px] overflow-hidden rounded-lg bg-white px-12 py-12 text-zinc-900 shadow-2xl print:min-h-0 print:w-auto print:overflow-visible print:rounded-none print:px-8 print:py-8 print:shadow-none">
+            <div className="min-h-[289px] print:min-h-[289px]">
             <header className="grid grid-cols-[80px_minmax(0,1fr)_auto] items-start gap-4 border-b-2 border-orange-600 pb-5">
               <div className="flex w-20 shrink-0 items-center justify-center">
                 {business.logo_url && (
@@ -117,23 +118,28 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
                 </table>
               </div>
             </section>
-            <table data-proforma-items className="w-full border-collapse border border-zinc-400 text-sm">
+            </div>
+            <div className="min-h-[562px] border border-zinc-400">
+            <table data-proforma-items className="w-full border-collapse text-sm">
               <thead><tr className="border-b border-zinc-400 text-left text-xs font-extrabold uppercase tracking-wide text-zinc-900"><th className="w-10 border-r border-zinc-300 px-2 py-3 text-center">No.</th><th className="border-r border-zinc-300 px-3 py-3">Item / service</th><th className="w-20 border-r border-zinc-300 px-2 py-3 text-right">Quantity</th><th className="w-32 border-r border-zinc-300 px-2 py-3 text-right">Rate</th><th className="w-36 px-3 py-3 text-right">Amount</th></tr></thead>
               <tbody>{doc.lines.sort((a, b) => a.order - b.order).map((line, index) => <tr key={line.id} className="break-inside-avoid border-b border-zinc-300"><td className={`border-r border-zinc-300 px-2 text-center font-mono text-xs text-zinc-500 ${compactRows ? "py-2" : "py-4"}`}>{String(index + 1).padStart(2, "0")}</td><td className={`border-r border-zinc-300 px-3 ${compactRows ? "py-2" : "py-4"}`}>{line.description}{line.hs_code && <span className="block text-xs text-zinc-500">HS {line.hs_code}</span>}</td><td className={`border-r border-zinc-300 px-2 text-right tabular-nums ${compactRows ? "py-2" : "py-4"}`}>{Number(line.quantity).toLocaleString("en-UG")}</td><td className={`border-r border-zinc-300 px-2 text-right tabular-nums ${compactRows ? "py-2" : "py-4"}`}>{formatMoney(Number(line.unit_price))}</td><td className={`px-3 text-right font-medium tabular-nums ${compactRows ? "py-2" : "py-4"}`}>{formatMoney(Number(line.line_total))}</td></tr>)}</tbody>
-              <tfoot data-proforma-totals className="font-mono tabular-nums">
-                <tr className="border-b border-zinc-300"><th scope="row" colSpan={4} className="border-r border-zinc-300 px-3 py-3 text-left font-semibold text-zinc-600">Subtotal</th><td className="px-3 py-3 text-right font-semibold">{formatMoney(Number(doc.subtotal))}</td></tr>
-                <tr className="border-b border-zinc-300"><th scope="row" colSpan={4} className="border-r border-zinc-300 px-3 py-3 text-left font-semibold text-zinc-600">VAT ({doc.vat_enabled ? "18%" : "exempt/export"})</th><td className="px-3 py-3 text-right font-semibold">{doc.vat_enabled ? formatMoney(Number(doc.vat_amount)) : "Not applicable"}</td></tr>
-                <tr className="border-t-2 border-zinc-500 text-base"><th scope="row" colSpan={4} className="border-r border-zinc-300 px-3 py-4 text-left font-bold">Grand total</th><td className="px-3 py-4 text-right font-bold text-orange-800">{formatMoney(Number(doc.total))}</td></tr>
-              </tfoot>
             </table>
-            <section aria-label="Total amount in words" data-proforma-summary className="mt-4">
+            </div>
+            <section data-proforma-totals className="mt-2 font-mono text-sm tabular-nums">
+              <table className="w-full border-collapse"><tbody>
+                <tr className="border-b border-zinc-300"><th scope="row" className="px-3 py-1 text-left font-semibold text-zinc-600">Subtotal</th><td className="px-3 py-1 text-right font-semibold">{formatMoney(Number(doc.subtotal))}</td></tr>
+                <tr className="border-b border-zinc-300"><th scope="row" className="px-3 py-1 text-left font-semibold text-zinc-600">VAT ({doc.vat_enabled ? "18%" : "exempt/export"})</th><td className="px-3 py-1 text-right font-semibold">{doc.vat_enabled ? formatMoney(Number(doc.vat_amount)) : "Not applicable"}</td></tr>
+                <tr className="border-t-2 border-zinc-500 text-base"><th scope="row" className="px-3 py-2 text-left font-bold">Grand total</th><td className="px-3 py-2 text-right font-bold text-orange-800">{formatMoney(Number(doc.total))}</td></tr>
+              </tbody></table>
+            </section>
+            <section aria-label="Total amount in words" data-proforma-summary className="mt-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-600">Amount in words</p>
               <p className="mt-1 text-sm font-semibold leading-6 text-zinc-900">{amountInWordsUGX(Number(doc.total))}</p>
             </section>
-            {(business.momo_mtn_code || business.momo_airtel_code) && <section className="mt-8 border-t border-zinc-200 pt-5 text-sm"><p className="font-semibold">Mobile Money payment details</p><div className="mt-2 flex flex-wrap gap-x-8 gap-y-1 text-zinc-600">{business.momo_mtn_code && <p>MTN MoMo: {business.momo_mtn_code}</p>}{business.momo_airtel_code && <p>Airtel Money: {business.momo_airtel_code}</p>}</div></section>}
-            <section data-proforma-signature className="mt-12 flex justify-end break-inside-avoid">
+            {(business.momo_mtn_code || business.momo_airtel_code) && <section className="mt-2 text-sm"><p className="font-semibold">Mobile Money payment details</p><div className="flex flex-wrap gap-x-8 gap-y-1 text-zinc-600">{business.momo_mtn_code && <p>MTN MoMo: {business.momo_mtn_code}</p>}{business.momo_airtel_code && <p>Airtel Money: {business.momo_airtel_code}</p>}</div></section>}
+            <section data-proforma-signature className="mt-3 flex justify-end break-inside-avoid">
               <div className="w-64 text-center">
-                <div className="h-14 border-b border-zinc-500" />
+                <div className="h-8 border-b border-zinc-500" />
                 <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-600">Authorized signature</p>
                 <p className="mt-1 text-xs font-semibold text-zinc-800">For {business.name}</p>
               </div>
