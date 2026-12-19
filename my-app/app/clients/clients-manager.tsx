@@ -62,7 +62,7 @@ export default function ClientsManager({ initial, canManage = true, canAdd = tru
       <label className="grid gap-1.5 text-xs font-semibold text-secondary">Phone<input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={fieldClass} /></label>
       <label className="grid gap-1.5 text-xs font-semibold text-secondary">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass} /></label>
       <label className="grid gap-1.5 text-xs font-semibold text-secondary">Address<input value={address} onChange={(e) => setAddress(e.target.value)} className={fieldClass} /></label>
-      {error && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-red-200">{error}</p>}
+      {error && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">{error}</p>}
       <button type="submit" disabled={saving} className="button-primary w-full">{saving ? "Saving…" : "Save customer"}</button>
     </form>
       </section>

@@ -282,16 +282,18 @@ export default function BusinessProfileForm({ initial }: Props) {
 
           <div>
             <label htmlFor="address" className={labelClass}>
-              Address
+              Plot, location and postal address
             </label>
-            <input
+            <textarea
               id="address"
               required
+              rows={3}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Plot 12, Kampala Road, Kampala"
-              className={inputClass}
+              placeholder={"Plot 12, Kampala Road, Kampala\nP.O. Box 12345, Kampala"}
+              className={`${inputClass} !py-3`}
             />
+            <p className="mt-1 text-xs text-muted">Add the plot and location on the first line and the P.O. Box on the next. These appear in the proforma header.</p>
           </div>
 
           <div>
@@ -315,7 +317,7 @@ export default function BusinessProfileForm({ initial }: Props) {
           Payment (Mobile Money)
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Printed on the PDF and in the WhatsApp message so clients pay faster.
+          Printed on the PDF so clients can pay faster.
         </p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -348,13 +350,13 @@ export default function BusinessProfileForm({ initial }: Props) {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 px-3 py-2 text-sm text-red-200">
+        <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
 
       {savedMessage && (
-        <p role="status" className="rounded-lg border border-success/20 bg-success/10 px-3 py-2 text-sm text-emerald-200">
+        <p role="status" className="rounded-lg border border-success/20 bg-success/10 px-3 py-2 text-sm text-success">
           {savedMessage}
         </p>
       )}

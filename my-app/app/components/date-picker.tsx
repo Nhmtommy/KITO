@@ -86,7 +86,7 @@ export default function DatePicker({ value, onChange }: { value: string; onChang
                   if (event.key === "Escape") setOpen(false);
                 }}
                 onClick={() => { onChange(iso); setOpen(false); }}
-                className={`grid h-10 place-items-center rounded-lg font-mono text-xs tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-30 ${isSelected ? "bg-accent font-bold text-[#111827]" : isToday ? "border border-active text-accent" : "text-secondary hover:bg-hover hover:text-primary"}`}
+                className={`grid h-10 place-items-center rounded-lg font-mono text-xs tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-30 ${isSelected ? "bg-accent font-bold text-on-accent" : isToday ? "border border-active text-accent" : "text-secondary hover:bg-hover hover:text-primary"}`}
                 tabIndex={index === focusIndex ? 0 : -1}
               >{day}</button>;
             })}

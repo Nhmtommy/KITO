@@ -5,6 +5,7 @@ import CommandPalette from "./command-palette";
 import ThemeToggle from "./theme-toggle";
 import PwaInstallButton from "./pwa-install-button";
 import WorkspaceSwitcher from "./workspace-switcher";
+import MobileHeaderMenu from "./mobile-header-menu";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedUser, getWorkspaceAccess, getWorkspaceBusinesses, isManagerRole } from "@/lib/business";
 
@@ -55,10 +56,10 @@ export default async function AppShell({
     return true;
   });
   return (
-    <div className="min-h-screen bg-background text-primary print:bg-white print:text-zinc-900">
+    <div className="min-h-screen text-primary print:bg-white print:text-zinc-900">
       <a href="#main-content" className="skip-link print:hidden">Skip to content</a>
       <div className="mx-auto flex min-h-screen max-w-[1600px] print:block print:min-h-0 print:max-w-none">
-        <aside className="hidden w-[252px] shrink-0 flex-col border-r border-border-subtle bg-surface px-4 py-6 md:flex print:hidden">
+        <aside className="workspace-sidebar sticky top-0 hidden h-dvh w-[240px] shrink-0 flex-col overflow-y-auto border-r border-border-subtle bg-surface px-4 py-6 lg:flex print:hidden">
           <Link href="/dashboard" aria-label="Kito home" className="block rounded-xl p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <span className="block px-1.5 py-1">
               <Image src="/kito-logo.png" alt="Kito — Create. Automate. Grow." width={1224} height={469} priority className="h-auto w-full brightness-75 dark:hidden" />
@@ -86,7 +87,7 @@ export default async function AppShell({
 
           {canManageBusinessProfile && <Link href="/settings" aria-label="Manage business profile" className="mt-auto flex min-w-0 items-center gap-3 rounded-2xl border border-border-subtle bg-card/65 p-3 shadow-card transition hover:border-border-active hover:bg-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-zinc-200/70 bg-white p-1.5 dark:border-white/10">
-              {businessLogoUrl ? <img src={businessLogoUrl} alt="" className="h-full w-full object-contain" /> : <span aria-hidden="true" className="text-sm font-extrabold uppercase tracking-wide text-orange-700">{businessName?.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("") || "K"}</span>}
+              {businessLogoUrl ? <img src={businessLogoUrl} alt="" className="h-full w-full object-contain" /> : <span aria-hidden="true" className="text-sm font-extrabold uppercase tracking-wide text-accent">{businessName?.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("") || "K"}</span>}
             </span>
             <span className="min-w-0">
               <span className="block text-[9px] font-bold uppercase tracking-[0.16em] text-muted">Company</span>
@@ -97,33 +98,45 @@ export default async function AppShell({
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 border-b border-border-subtle bg-surface/90 px-4 py-3 backdrop-blur-xl sm:px-7 print:hidden">
-            <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-between md:gap-4">
-              <Link href="/dashboard" aria-label="Kito home" className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-primary md:hidden"><span className="grid h-9 w-9 shrink-0 place-items-center"><Image src="/kito-symbol.png" alt="" aria-hidden="true" width={409} height={378} priority className="h-8 w-8 brightness-75 object-contain" /></span><span>Kito</span></Link>
-              <div className="order-3 w-full min-w-0 md:order-none md:w-auto md:flex-1"><CommandPalette /></div>
-              <div className="order-2 ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5 md:order-none md:ml-0 md:flex-nowrap md:gap-2">
+          <header className="workspace-toolbar sticky top-0 z-20 border-b border-border-subtle bg-surface/95 px-4 py-2.5 backdrop-blur-xl sm:px-7 lg:py-3 print:hidden">
+            <div className="mx-auto flex max-w-7xl items-center gap-3">
+              <Link href="/dashboard" aria-label="Kito home" className="mr-auto flex min-w-0 items-center gap-2 font-bold tracking-tight text-primary lg:hidden">
+                <Image src="/kito-symbol.png" alt="" aria-hidden="true" width={409} height={378} priority className="h-9 w-9 object-contain" />
+                <span className="text-lg">Kito</span>
+              </Link>
+              <div className="lg:min-w-0 lg:flex-1"><CommandPalette /></div>
+              <div className="hidden shrink-0 items-center gap-2 lg:flex">
                 <WorkspaceSwitcher workspaces={workspaces} activeBusinessId={access?.business.id ?? null} offices={access?.offices ?? []} activeOfficeId={access?.office.id ?? null} />
-                <PwaInstallButton />
-                <ThemeToggle />
-                <form action="/api/auth/logout" method="post"><button className="button-secondary !min-h-9 !px-2.5 text-xs" type="submit">Sign out</button></form>
-                {action && <div className="shrink-0">{action}</div>}
+                <PwaInstallButton /><ThemeToggle />
+                <form action="/api/auth/logout" method="post"><button className="button-secondary !min-h-11 !px-3 text-xs" type="submit">Sign out</button></form>
               </div>
+              <MobileHeaderMenu>
+                <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted">Workspace</p>
+                <nav aria-label="Primary" className="space-y-1">
+                  {visibleNavigation.map((item) => <Link key={item.href} href={item.href} aria-current={active === item.href ? "page" : undefined}
+                    className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold ${active === item.href ? "bg-accent/10 text-accent" : "text-secondary hover:bg-hover"}`}>
+                    <NavIcon kind={item.icon} />{item.label}
+                  </Link>)}
+                </nav>
+                <div className="mt-3 space-y-3 border-t border-border-subtle pt-3">
+                  <WorkspaceSwitcher workspaces={workspaces} activeBusinessId={access?.business.id ?? null} offices={access?.offices ?? []} activeOfficeId={access?.office.id ?? null} />
+                  <div className="flex items-center gap-2">
+                    <PwaInstallButton /><ThemeToggle />
+                    <form action="/api/auth/logout" method="post"><button className="button-secondary !min-h-11" type="submit">Sign out</button></form>
+                  </div>
+                </div>
+              </MobileHeaderMenu>
             </div>
-            <nav aria-label="Primary" className="mt-3 flex gap-2 overflow-x-auto md:hidden">
-              {visibleNavigation.map((item) => {
-                const selected = active === item.href;
-                return <Link key={item.href} href={item.href} aria-current={selected ? "page" : undefined} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold ${selected ? "bg-accent/10 text-accent" : "text-secondary hover:bg-hover/60"}`}>{item.label}</Link>;
-              })}
-            </nav>
           </header>
 
-          <main id="main-content" className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-7 sm:py-9 print:max-w-none print:p-0">
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-9 print:hidden">
-              <div className="max-w-3xl">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
+          <main id="main-content" className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-7 sm:py-9 print:max-w-none print:p-0">
+            <div className="page-heading mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-9 print:hidden">
+              <div className="min-w-0 flex-1 basis-64">
+                <p className="page-eyebrow text-[10px] font-bold uppercase tracking-[0.16em] text-accent">{eyebrow}</p>
                 <h1 className="mt-2 text-2xl font-bold tracking-[-0.04em] text-primary sm:text-3xl">{title}</h1>
                 <p className="mt-2 text-sm leading-6 text-secondary">{description}</p>
               </div>
+              {action && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{action}</div>}
             </div>
             {children}
           </main>
