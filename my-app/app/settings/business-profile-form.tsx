@@ -348,13 +348,13 @@ export default function BusinessProfileForm({ initial }: Props) {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 px-3 py-2 text-sm text-red-200">
+        <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
 
       {savedMessage && (
-        <p role="status" className="rounded-lg border border-success/20 bg-success/10 px-3 py-2 text-sm text-emerald-200">
+        <p role="status" className="rounded-lg border border-success/20 bg-success/10 px-3 py-2 text-sm text-success">
           {savedMessage}
         </p>
       )}

@@ -56,10 +56,10 @@ export default async function AppShell({
     return true;
   });
   return (
-    <div className="min-h-screen bg-background text-primary print:bg-white print:text-zinc-900">
+    <div className="min-h-screen text-primary print:bg-white print:text-zinc-900">
       <a href="#main-content" className="skip-link print:hidden">Skip to content</a>
       <div className="mx-auto flex min-h-screen max-w-[1600px] print:block print:min-h-0 print:max-w-none">
-        <aside className="sticky top-0 hidden h-dvh w-[240px] shrink-0 flex-col overflow-y-auto border-r border-border-subtle bg-surface px-4 py-6 lg:flex print:hidden">
+        <aside className="workspace-sidebar sticky top-0 hidden h-dvh w-[240px] shrink-0 flex-col overflow-y-auto border-r border-border-subtle bg-surface px-4 py-6 lg:flex print:hidden">
           <Link href="/dashboard" aria-label="Kito home" className="block rounded-xl p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <span className="block px-1.5 py-1">
               <Image src="/kito-logo.png" alt="Kito — Create. Automate. Grow." width={1224} height={469} priority className="h-auto w-full brightness-75 dark:hidden" />
@@ -98,7 +98,7 @@ export default async function AppShell({
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 border-b border-border-subtle bg-surface/95 px-4 py-2.5 backdrop-blur-xl sm:px-7 lg:py-3 print:hidden">
+          <header className="workspace-toolbar sticky top-0 z-20 border-b border-border-subtle bg-surface/95 px-4 py-2.5 backdrop-blur-xl sm:px-7 lg:py-3 print:hidden">
             <div className="mx-auto flex max-w-7xl items-center gap-3">
               <Link href="/dashboard" aria-label="Kito home" className="mr-auto flex min-w-0 items-center gap-2 font-bold tracking-tight text-primary lg:hidden">
                 <Image src="/kito-symbol.png" alt="" aria-hidden="true" width={409} height={378} priority className="h-9 w-9 object-contain" />
@@ -130,9 +130,9 @@ export default async function AppShell({
           </header>
 
           <main id="main-content" className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-7 sm:py-9 print:max-w-none print:p-0">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-9 print:hidden">
+            <div className="page-heading mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-9 print:hidden">
               <div className="min-w-0 flex-1 basis-64">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
+                <p className="page-eyebrow text-[10px] font-bold uppercase tracking-[0.16em] text-accent">{eyebrow}</p>
                 <h1 className="mt-2 text-2xl font-bold tracking-[-0.04em] text-primary sm:text-3xl">{title}</h1>
                 <p className="mt-2 text-sm leading-6 text-secondary">{description}</p>
               </div>

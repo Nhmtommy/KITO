@@ -67,7 +67,7 @@ export default function ProformaStatusSection({
                   const client = Array.isArray(doc.client) ? doc.client[0] : doc.client;
                   return (
                     <tr key={doc.id} className="border-t border-border-subtle transition hover:bg-hover/25">
-                      <td className="px-6 py-4"><Link href={`/documents/${doc.id}`} className="font-mono text-xs font-semibold tabular-nums text-cyan hover:text-sky-300">{doc.number}</Link></td>
+                      <td className="px-6 py-4"><Link href={`/documents/${doc.id}`} className="font-mono text-xs font-semibold tabular-nums text-cyan hover:text-accent">{doc.number}</Link></td>
                       <td className="px-4 py-4 font-semibold text-primary">{client?.name ?? "—"}</td>
                       <td className="px-4 py-4 text-xs text-secondary">{doc.registration_number ?? "—"}</td>
                       <td className="px-4 py-4 text-xs text-secondary">{new Date(doc.created_at).toLocaleDateString("en-UG", { dateStyle: "medium", timeZone: "UTC" })}</td>
