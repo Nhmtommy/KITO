@@ -64,10 +64,10 @@ export default function CommandPalette() {
         type="button"
         onClick={() => { setQuery(""); setActiveIndex(0); setOpen(true); }}
         aria-label="Open command palette"
-        className="flex min-h-11 w-full max-w-sm min-w-0 items-center justify-between gap-3 rounded-btn border border-border-subtle bg-card/70 px-3 text-left text-sm text-secondary shadow-sm transition hover:border-active hover:bg-hover/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="flex h-11 w-11 shrink-0 items-center justify-center gap-3 rounded-btn border border-border-subtle bg-card/70 text-left text-sm text-secondary transition hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:w-full lg:max-w-sm lg:justify-between lg:px-3"
       >
-        <span className="flex min-w-0 items-center gap-2.5"><SearchIcon /><span className="truncate">Search commands…</span></span>
-        <kbd className="hidden shrink-0 rounded-md border border-border-subtle bg-surface px-2 py-1 font-mono text-[10px] text-muted sm:inline">⌘ K</kbd>
+        <span className="flex min-w-0 items-center gap-2.5"><SearchIcon /><span className="hidden truncate lg:inline">Search commands…</span></span>
+        <kbd className="hidden shrink-0 rounded-md border border-border-subtle bg-surface px-2 py-1 font-mono text-[10px] text-muted xl:inline">⌘ K</kbd>
       </button>
       <dialog
         ref={dialogRef}
