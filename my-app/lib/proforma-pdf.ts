@@ -110,12 +110,8 @@ export async function createProformaPdf(data: ProformaPdfData) {
   // Reserve the bottom 20% for totals, words, payment details and signature.
   const footerTop = Math.min(237, bottom - footerHeight);
   const closeTable = () => {
-    if (y < footerTop) {
-      pdf.setDrawColor(...border);
-      for (const x of columns) pdf.line(x, y, x, footerTop);
-      y = footerTop;
-      rule(y);
-    }
+    // Leave the unused space below the populated rows unmarked.
+    y = Math.max(y, footerTop);
   };
   if (y + 20 > footerTop) nextPage();
   tableHeader();
