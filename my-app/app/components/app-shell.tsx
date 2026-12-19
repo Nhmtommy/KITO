@@ -87,7 +87,7 @@ export default async function AppShell({
 
           {canManageBusinessProfile && <Link href="/settings" aria-label="Manage business profile" className="mt-auto flex min-w-0 items-center gap-3 rounded-2xl border border-border-subtle bg-card/65 p-3 shadow-card transition hover:border-border-active hover:bg-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-zinc-200/70 bg-white p-1.5 dark:border-white/10">
-              {businessLogoUrl ? <img src={businessLogoUrl} alt="" className="h-full w-full object-contain" /> : <span aria-hidden="true" className="text-sm font-extrabold uppercase tracking-wide text-orange-700">{businessName?.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("") || "K"}</span>}
+              {businessLogoUrl ? <img src={businessLogoUrl} alt="" className="h-full w-full object-contain" /> : <span aria-hidden="true" className="text-sm font-extrabold uppercase tracking-wide text-accent">{businessName?.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("") || "K"}</span>}
             </span>
             <span className="min-w-0">
               <span className="block text-[9px] font-bold uppercase tracking-[0.16em] text-muted">Company</span>
