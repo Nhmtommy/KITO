@@ -79,7 +79,7 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
     >
       <A4Preview>
         <article data-proforma-document className="min-h-[1123px] w-[794px] overflow-hidden rounded-lg bg-white px-12 py-12 text-zinc-900 shadow-2xl print:min-h-0 print:w-auto print:overflow-visible print:rounded-none print:px-8 print:py-8 print:shadow-none">
-            <header className="flex items-center gap-5 border-b-2 border-orange-600 pb-5">
+            <header className="grid grid-cols-[80px_minmax(0,1fr)_auto] items-start gap-4 border-b-2 border-orange-600 pb-5">
               <div className="flex w-20 shrink-0 items-center justify-center">
                 {business.logo_url && (
                   <div className="grid h-20 w-20 shrink-0 place-items-center">
@@ -92,13 +92,14 @@ export default async function ProformaPage({ params }: PageProps<"/documents/[id
                 <p className="mt-1 whitespace-pre-line break-words text-sm leading-5 text-zinc-700">{business.address}</p>
                 <p className="mt-1 break-words text-sm text-zinc-700">Tel: {business.phone}{business.email ? ` · ${business.email}` : ""}</p>
               </div>
+              <p className="pt-2 text-right font-mono text-sm font-bold text-red-700">{doc.number}</p>
             </header>
             <div className="mb-5 mt-3 grid grid-cols-3 items-start gap-2 border-b border-zinc-200 pb-3 text-xs">
               <p className="pt-1 text-left">{business.tin && <><span className="font-bold text-zinc-700">TIN:</span> {business.tin}</>}</p>
               <div className="min-w-0 text-center">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-orange-700">Proforma invoice</p>
               </div>
-              <div className="text-right"><p className="font-mono text-sm font-bold text-red-700">{doc.number}</p><p className="mt-1 text-[10px] text-zinc-600">{issueDate}</p></div>
+              <p className="pt-1 text-right"><span className="font-bold uppercase tracking-wide text-orange-700">Date</span><span className="mx-1 text-zinc-300">·</span><span className="font-medium text-zinc-800">{issueDate}</span></p>
             </div>
             <section className="mb-7 grid grid-cols-2 items-start gap-8">
               <div className="min-w-0 pt-2">

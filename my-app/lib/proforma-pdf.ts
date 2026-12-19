@@ -65,13 +65,15 @@ export async function createProformaPdf(data: ProformaPdfData) {
       pdf.addImage(logo, "PNG", left + (20 - w) / 2, y - 4 + (20 - h) / 2, w, h);
     } catch { /* The document remains usable if the logo cannot be decoded. */ }
   }
-  const centerX = (nameX + right) / 2;
-  for (const line of wrap(data.business.name, right - nameX, 18, true)) {
+  const headerRight = right - 34;
+  const centerX = (nameX + headerRight) / 2;
+  text(data.number, right, y, 10, true, [185, 28, 28], "right");
+  for (const line of wrap(data.business.name, headerRight - nameX, 18, true)) {
     text(line, centerX, y, 18, true, ink, "center");
     y += 7;
   }
   for (const value of [data.business.address, `Tel: ${[data.business.phone, data.business.email].filter(Boolean).join(" · ")}`].filter(Boolean)) {
-    for (const line of wrap(value, right - nameX, 10)) {
+    for (const line of wrap(value, headerRight - nameX, 10)) {
       text(line, centerX, y, 10, false, muted, "center");
       y += 4.6;
     }
@@ -82,10 +84,8 @@ export async function createProformaPdf(data: ProformaPdfData) {
   y += 7;
   if (data.business.tin) text(`TIN: ${data.business.tin}`, left, y, 8, true, muted);
   text("PROFORMA INVOICE", 105, y, 9, true, orange, "center");
-  text(data.number, right, y, 10, true, [185, 28, 28], "right");
-  y += 5;
   text(`Date · ${data.date}`, right, y, 8, false, muted, "right");
-  y += 4;
+  y += 5;
   rule(y);
   y += 7;
   const start = y;
