@@ -124,17 +124,17 @@ export async function createProformaPdf(data: ProformaPdfData) {
     const rate = wrap(formatMoney(line.rate), 31, 9);
     const amount = wrap(formatMoney(line.total), 32, 9, true);
     const count = Math.max(description.length, rate.length, amount.length);
-    const height = Math.max(9, count * 4.5 + 4);
+    const height = count * 4.5 + 2;
     if (y + height > footerTop && height < footerTop - 36) { closeTable(); nextPage(); tableHeader(); }
     // Extremely long descriptions continue on the next page.
     let offset = 0;
     while (offset < count) {
-      if (footerTop - y < 9) { closeTable(); nextPage(); tableHeader(); }
-      const take = Math.min(count - offset, Math.max(1, Math.floor((footerTop - y - 4) / 4.5)));
-      const h = take * 4.5 + 4;
-      if (offset === 0) text(String(index + 1).padStart(2, "0"), 18.5, y + 5, 9, false, muted, "center");
+      if (footerTop - y < 6.5) { closeTable(); nextPage(); tableHeader(); }
+      const take = Math.min(count - offset, Math.max(1, Math.floor((footerTop - y - 2) / 4.5)));
+      const h = take * 4.5 + 2;
+      if (offset === 0) text(String(index + 1).padStart(2, "0"), 18.5, y + 4.2, 9, false, muted, "center");
       for (let i = 0; i < take; i++) {
-        const baseline = y + 5 + i * 4.5;
+        const baseline = y + 4.2 + i * 4.5;
         if (description[offset + i]) text(description[offset + i], 27, baseline, 10);
         if (offset + i === 0) text(String(line.quantity), 124, baseline, 9, false, ink, "right");
         if (rate[offset + i]) text(rate[offset + i], 158, baseline, 9, false, ink, "right");
