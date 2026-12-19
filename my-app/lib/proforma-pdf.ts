@@ -55,9 +55,16 @@ export async function createProformaPdf(data: ProformaPdfData) {
     y += 9;
     rule(y);
   };
-  const logo = data.business.logo ? await readLogo(data.business.logo) : null;
+  const logo = data.business.logo?.startsWith("data:image/png;base64,") ? data.business.logo : null;
   const nameX = logo ? left + 24 : left;
-  if (logo) pdf.addImage(logo, "PNG", left, y - 4, 20, 20);
+  if (logo) {
+    try {
+      const size = pdf.getImageProperties(logo);
+      const scale = 20 / Math.max(size.width, size.height);
+      const w = size.width * scale, h = size.height * scale;
+      pdf.addImage(logo, "PNG", left + (20 - w) / 2, y - 4 + (20 - h) / 2, w, h);
+    } catch { /* The document remains usable if the logo cannot be decoded. */ }
+  }
   for (const line of wrap(data.business.name, right - nameX, 18, true)) {
     text(line, nameX, y, 18, true);
     y += 7;
@@ -160,25 +167,4 @@ export async function createProformaPdf(data: ProformaPdfData) {
     y += 4.5; text(line, 171, y + 5, 9, true, ink, "center");
   }
   return pdf;
-}
-
-async function readLogo(url: string): Promise<string | null> {
-  return new Promise((resolve) => {
-    const image = new Image();
-    const timer = window.setTimeout(() => resolve(null), 5000);
-    image.crossOrigin = "anonymous";
-    image.onload = () => {
-      window.clearTimeout(timer);
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = 300;
-        const scale = 300 / Math.max(image.naturalWidth, image.naturalHeight);
-        const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
-        canvas.getContext("2d")?.drawImage(image, (300 - w) / 2, (300 - h) / 2, w, h);
-        resolve(canvas.toDataURL("image/png"));
-      } catch { resolve(null); }
-    };
-    image.onerror = () => { window.clearTimeout(timer); resolve(null); };
-    image.src = url;
-  });
 }
