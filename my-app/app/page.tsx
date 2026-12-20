@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export default function Home() {
   return (
@@ -6,13 +7,9 @@ export default function Home() {
       {/* ── Nav ─────────────────────────────────────────────── */}
       <header className="sticky top-0 z-20 border-b border-zinc-200/70 bg-zinc-50/80 backdrop-blur dark:border-white/10 dark:bg-black/60">
         <nav className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-600 text-sm font-bold text-white">
-              K
-            </span>
-            <span className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-              Kito
-            </span>
+          <Link href="/" aria-label="Kito home" className="block shrink-0">
+            <Image src="/kito-logo.png" alt="" width={1224} height={469} priority className="h-10 w-auto dark:hidden" />
+            <Image src="/kito-logo-dark.png" alt="" width={1224} height={469} className="hidden h-10 w-auto dark:block" />
           </Link>
 
           <div className="hidden items-center gap-6 text-sm font-medium text-zinc-600 sm:flex dark:text-zinc-400">
