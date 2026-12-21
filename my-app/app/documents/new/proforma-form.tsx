@@ -93,7 +93,7 @@ export default function ProformaForm({ clients, items, documentId, initialData }
         </section>
 
         <section className="surface-card p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold">Items and services</h2><p className="mt-1 text-sm text-muted">Start typing for parts and service suggestions, select a saved product, or enter a custom item. New items are saved to your library with this proforma.</p></div><button type="button" onClick={() => setLines((current) => [...current, blankLine()])} className="button-secondary">+ Add line</button></div>
+          <div><h2 className="font-bold">Items and services</h2><p className="mt-1 text-sm text-muted">Start typing for parts and service suggestions, select a saved product, or enter a custom item. New items are saved to your library with this proforma.</p></div>
           <div className="mt-5 space-y-4">
             {lines.map((line, index) => <div key={index} className="rounded-xl border border-border-subtle bg-surface/60 p-4">
               <div className="mb-3 flex items-center justify-between"><span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-muted">Line {String(index + 1).padStart(2, "0")}</span>{lines.length > 1 && <button type="button" onClick={() => setLines((current) => current.filter((_, i) => i !== index))} className="min-h-11 px-2 text-xs font-semibold text-danger hover:underline">Remove</button>}</div>
@@ -106,6 +106,7 @@ export default function ProformaForm({ clients, items, documentId, initialData }
               <p className="mt-3 text-right text-xs font-semibold text-secondary">Line total: <span className="font-mono tabular-nums text-primary">{formatMoney(numericValue(line.quantity) * numericValue(line.unit_price))}</span></p>
             </div>)}
           </div>
+          <button type="button" onClick={() => setLines((current) => [...current, blankLine()])} className="button-secondary mt-4 w-full sm:w-auto">+ Add line</button>
           <label className="mt-5 grid gap-1.5 text-sm font-semibold text-secondary">Notes<textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={`${inputClass} py-3`} placeholder="Optional note for this customer" /></label>
         </section>
       </div>

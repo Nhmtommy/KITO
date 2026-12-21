@@ -7,9 +7,9 @@ export default function PwaRuntime() {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
     if (!resolvedTheme) return;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      "content", resolvedTheme === "dark" ? "#0b1b17" : "#f3f7f5",
-    );
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = resolvedTheme === "dark" ? "#0b1b17" : "#f3f7f5";
+    });
   }, [resolvedTheme]);
 
   useEffect(() => {
