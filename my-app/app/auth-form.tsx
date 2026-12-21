@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { siteUrl } from "@/lib/site-url";
+import PasswordField from "@/app/components/password-field";
 
 export default function AuthForm({ mode, next, initialError }: { mode: "login" | "signup"; next?: string; initialError?: string }) {
   const router = useRouter();
@@ -67,7 +68,7 @@ export default function AuthForm({ mode, next, initialError }: { mode: "login" |
         <p className="mt-2 text-sm leading-6 text-secondary">{mode === "login" ? "Sign in to access your company workspace." : "Create an account to set up a company or accept a team invitation."}</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <label className="grid gap-1.5 text-sm font-semibold text-secondary">Email<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} className="field-control" /></label>
-          <label className="grid gap-1.5 text-sm font-semibold text-secondary">Password<input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} className="field-control" /></label>
+          <PasswordField label="Password" value={password} onChange={setPassword} autoComplete={mode === "login" ? "current-password" : "new-password"} />
           {error && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">{error}</p>}
           {message && <p role="status" className="rounded-lg border border-success/20 bg-success/10 p-3 text-sm text-secondary">{message}</p>}
           <button type="submit" disabled={loading} className="button-primary w-full disabled:opacity-60">{loading ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
