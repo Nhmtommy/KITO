@@ -1,229 +1,388 @@
 # Kito
 
-Kito is a web app for preparing, managing, previewing, and sharing company proforma invoices. It is built with Next.js 16, React, TypeScript, Supabase Auth, PostgreSQL, and Supabase Storage. This guide explains the project for new developers and company administrators.
+Kito is a web workspace for creating and managing business proformas. It serves Ugandan workshop workflows in particular, with UGX formatting, vehicle information, optional VAT, customer records and printable A4 PDFs.
 
-## What the app does
+## Contents
 
-- Keeps company profiles, customers, and a reusable item and service catalog.
-- Creates numbered proformas with vehicle details, line items, VAT, totals, and amount in words.
-- Lets users preview a print-ready A4 document, download or print it as a PDF, and share it through WhatsApp.
-- Supports pending and confirmed proformas, search, editing, and deletion.
-- Stores company logos in Supabase Storage and includes them in document previews.
-- Supports installable PWA behavior and light and dark themes.
-- Uses Supabase Auth and PostgreSQL row-level security to separate companies and user roles.
+- [Getting started](#getting-started)
+- [Using the app](#using-the-app)
+- [Architecture](#architecture)
+- [Routes and request handlers](#routes-and-request-handlers)
+- [Documents and PDFs](#documents-and-pdfs)
+- [Data model and migrations](#data-model-and-migrations)
+- [Source map](#source-map)
+- [Interface and PWA](#interface-and-pwa)
+- [Development and deployment](#development-and-deployment)
+- [Verification and troubleshooting](#verification-and-troubleshooting)
+- [Separate prototype](#separate-prototype)
 
-## The authorization model
+## Getting started
 
-Think of each company as an apartment. A company is a tenant boundary. Offices are rooms within that company.
+The main application is the Next.js project in this directory. It uses React, TypeScript, Tailwind CSS, Supabase and PostgreSQL. PDF files are generated with jsPDF.
 
-| Role | What the role can do |
+1. Install Node.js 20.9 or newer and npm. The installed Next.js package declares this minimum.
+2. From this directory, run `npm ci` to install the locked dependencies.
+3. Obtain the environment configuration for your intended Supabase project from the project maintainer. Put local configuration in `.env.local`. This file is not tracked by Git.
+4. Use a Supabase project with the repository migrations applied in order. Coordinate database changes with the project maintainer.
+5. Run `npm run dev` and open the address printed by Next.js.
+
+The landing page is at `/`. The workspace overview is at `/dashboard`. The local development server is bound to 127.0.0.1 by the npm script.
+
+## Using the app
+
+### First visit
+
+- The landing page introduces Kito and links to sign-in.
+- Use the sign-up or sign-in screen to enter the workspace. Account recovery has its own screens.
+- Set up the business profile with the company name, address, contact information and optional logo and mobile-money details.
+- Open Customers and choose New customer. The name is required; contact details, address and TIN can also be recorded.
+
+### Create a proforma
+
+1. Choose New proforma from the workspace.
+2. Select a saved customer and enter vehicle, registration and mileage if relevant.
+3. Add item or service lines. Select a saved product, use the suggested workshop catalog, or type a custom description.
+4. Enter quantity and unit price. An HS code can be included. Add or remove lines as needed.
+5. Set the VAT option and optional notes. The form shows a running summary.
+6. Save the document and open its preview. Use Download PDF or the print control. The print control opens the generated PDF in a browser tab for printing.
+
+New item descriptions can be saved to the company catalog during document creation. Removing a customer linked to saved documents may be blocked until those documents are handled.
+
+### Find and manage documents
+
+- Overview shows document and customer counts, recent documents and the combined value of the latest six documents.
+- Proformas lists pending, confirmed and all documents. Search by date range, customer, vehicle registration or total range.
+- Open a document to view the A4 preview. Available actions depend on the document and the current workspace role.
+- Eligible pending documents can be edited or deleted. Managers can confirm eligible documents.
+- The example at `/documents/example` illustrates a longer, two-page document using fictional data. It is not saved to the workspace.
+
+### Team and business pages
+
+Business profile contains company information and logo controls. Team access provides office, invitation and membership controls for eligible users. The platform administration page provides a company overview and suspension controls for platform administrators. The workspace selector changes the active workspace or office where available.
+
+## Architecture
+
+- **App Router** maps folders under `app/` to pages and request handlers. Pages generally load data on the server, then pass initial values to interactive client components.
+- **Client components** manage form state, navigation, filters, dialogs, theme selection and browser interactions. Changes are submitted to handlers under `app/api/`.
+- **Supabase** supplies the hosted database, account service and logo storage. Application data is organized around businesses, offices, members, customers and documents.
+- **Shared modules** in `lib/` contain workspace helpers, document calculations, item handling and PDF generation.
+- **PDF generation** runs through a server action invoked by the download and print controls. The browser supplies a converted logo image when available and receives PDF bytes encoded as base64.
+- **Styling** uses Tailwind utilities and shared tokens in `app/globals.css`. The root layout supplies theme and PWA integration.
+
+A typical document flow starts in the form, submits JSON to a document handler, saves data through Supabase, and navigates to the document preview. Downloading or printing invokes the PDF generator using the document data.
+
+## Routes and request handlers
+
+### Pages
+
+| Path | Purpose |
 | --- | --- |
-| Owner | Manage company profile, billing details, offices, team roles, invitations, all company customers/items/proformas, and company membership. Only the owner can invite or promote managers. |
-| Manager | Manage company profile, customers, offices, workers, invitations, and all company proformas. Managers cannot promote or remove another manager. |
-| Worker | Read shared company customers and items, add new reusable catalog items while preparing proformas, and create, edit, delete, preview, or share their own pending proformas in their assigned office. Workers cannot see another worker’s proformas, team list, bank details, or company-wide totals. |
-| Platform administrator | A separately bootstrapped platform role. Can switch into any company in read-only mode, inspect company and payment records, membership metadata, audit records, and suspend or reactivate companies. It cannot view or recover plaintext passwords. |
+| `/` | Public landing page |
+| `/login`, `/signup` | Account entry screens |
+| `/forgot-password`, `/reset-password` | Account recovery screens |
+| `/dashboard` | Workspace overview and recent activity |
+| `/documents` | Search and browse proformas by status |
+| `/documents/new` | New proforma form |
+| `/documents/[id]` | Document preview and available actions |
+| `/documents/[id]/edit` | Edit an eligible document |
+| `/documents/example` | Fictional multi-page layout example |
+| `/clients` | Saved customers and customer creation |
+| `/settings` | Business profile and payment details |
+| `/team` | Team, office and invitation controls |
+| `/invitations/[token]` | Invitation acceptance screen |
+| `/claim-company` | Existing company claim screen |
+| `/platform-admin` | Platform company management |
 
-Company memberships live in `business_members`; a membership’s role is not derived from a browser value. A worker’s office assignments live in `business_member_offices`. A proforma records both `office_id` and `created_by`. PostgreSQL policies and security-definer RPCs enforce these relationships even if someone skips the app UI and calls Supabase directly.
+### Application handlers
 
-The company customer and item catalog is shared within one company. Workers can read both and can add reusable items as they type, but cannot create, edit, or remove customer records. Managers can manage customer records and edit or remove catalog items. Bank account and SWIFT details are stored in `business_payment_settings`, which is manager-only. A safe `business_public_payment` view exposes only configured mobile-money instructions to signed-in company members for customer documents.
+The following paths live under `app/api/`. The corresponding `route.ts` files implement the methods shown. Form components call these routes and display the returned result or error.
 
-## How sign-in works
+| Method and path | Purpose |
+| --- | --- |
+| POST `/api/business` | Save business profile information |
+| POST, DELETE `/api/business/logo` | Upload or remove a logo |
+| POST `/api/business/claim` | Submit an existing business claim |
+| POST `/api/clients` | Create a customer |
+| DELETE `/api/clients/[id]` | Remove a customer when permitted |
+| POST `/api/documents` | Create a proforma |
+| PATCH, DELETE `/api/documents/[id]` | Update or delete a proforma |
+| POST `/api/documents/[id]/confirm` | Confirm a proforma |
+| POST `/api/team/offices` | Add an office |
+| POST `/api/team/invitations` | Create an invitation |
+| POST `/api/team/invitations/accept` | Accept an invitation |
+| DELETE `/api/team/invitations/[id]` | Revoke a pending invitation |
+| PATCH, DELETE `/api/team/members/[userId]` | Change or remove membership |
+| POST `/api/workspace/select` | Select a workspace and office |
+| PATCH `/api/platform-admin/businesses/[id]/suspension` | Change company suspension state |
+| POST `/api/auth/logout` | End the current session |
 
-1. A user signs up or signs in at `/signup` or `/login` using Supabase Auth.
-2. `proxy.ts` refreshes the Supabase session cookies for Next.js requests.
-3. `lib/supabase/server.ts` creates the request-scoped Supabase SSR client. It uses the public anon/publishable key and the signed-in user’s cookies, so RLS applies.
-4. A new user saves a company profile. `create_business_for_current_user` creates the company, owner membership, default office, payment settings, and audit entry in one database transaction.
-5. Existing company records can be linked only through the claim process described below. An administrator first allowlists the verified owner email in `legacy_business_claims`.
-6. Owners and managers invite colleagues from **Team access**. An invitation stores only a SHA-256 token hash, is limited to a verified email, expires after seven days, and can be accepted once.
-7. `/forgot-password` sends a Supabase recovery email. Passwords are stored by Supabase as hashes; administrators cannot read them.
+The account callback lives at `/auth/callback`, outside `/api`. PDF generation uses `app/documents/[id]/pdf-action.ts` rather than a public PDF route.
 
-`lib/supabase/admin.ts` is server-only and uses `SUPABASE_SECRET_KEY` (or the legacy service-role variable) for Auth administration/invitation emails. Do not use it for company data queries. Normal page and API requests must use `lib/supabase/server.ts` so tenant RLS remains active.
+## Documents and PDFs
 
-## Main user journeys
+### Fields and calculations
 
-### Create and share a proforma
+The form passes a customer ID, vehicle, registration number, mileage, notes, VAT selection and ordered lines. Each line contains a description, quantity, unit price and optional catalog reference and HS code.
 
-1. Add a customer in **Customers** (a manager action).
-2. Choose **New proforma**, select the customer, vehicle, registration, mileage, and line items.
-3. The create API validates the request, saves unseen item descriptions to the company item catalog, and calls `create_proforma_for_office`.
-4. PostgreSQL calculates the subtotal and optional 18% VAT, allocates a company/year number such as `PI-2026-0001`, and writes the document, ordered lines, activity entry, and audit entry in one transaction.
-5. Open the preview to print/download or share the PDF. A company logo and customer-facing mobile-money details are loaded from Supabase.
-6. A company owner or manager can mark a pending proforma as confirmed. That status change is recorded in the activity and security audit logs.
+`lib/proforma.ts` provides the shared display helpers. `calculateTotals` multiplies quantities by prices, rounds the subtotal to two decimal places and applies 18% VAT when enabled. `formatMoney` displays rounded UGX amounts. `amountInWordsUGX` converts a nonnegative rounded amount to words. Database-generated document numbers and stored totals are used when viewing saved documents.
 
-The visible document date is its creation date. The schema keeps the historical `valid_until` column for compatibility; creation writes the issue date there. Do not add expiry behavior without changing the user-facing document rules and migration together.
+Pending display status groups draft, sent and viewed. Confirmed display status groups accepted and converted. Keep the display mapping and list filters consistent when adding statuses.
 
-### Add a team member
+### Preview and PDF
 
-1. Open **Team access**, choose email, role, and office, then create the invite.
-2. Supabase Auth sends an account invitation to a new email when configured. The UI also gives the manager the Kito invitation URL to copy and share, including for existing accounts.
-3. The recipient signs in with the exact invited email and accepts the invitation. The database verifies the email, token hash, expiry, and unused state before creating membership and office assignment.
-4. An owner can promote a worker to manager or remove a member. A manager can manage workers but cannot elevate or remove managers. Changes create audit records.
+- `app/documents/[id]/page.tsx` renders the HTML preview, including business header, customer and vehicle details, lines, totals, words and signature.
+- `app/documents/a4-preview.tsx` scales the A4 canvas to fit narrow screens and offers a zoom toggle.
+- `lib/proforma-pdf.ts` draws a separate A4 PDF with jsPDF. It wraps long text, repeats table headings on continuation pages and reserves the footer for totals, words, payment details and signature.
+- The PDF targets approximately 30% of the first page for document details, 50% for the item area and the bottom 20% of the final page for the footer. Long content can expand the relevant area.
+- Blank space below the populated item rows is unbordered. The table rows remain bordered.
+- `proforma-blob.ts` prepares the PDF for both download and print. The print control opens the PDF viewer, where the browser or device provides printing.
+- HTML preview and PDF use separate renderers. Check both when changing layout or typography. The PDF determines actual printed pagination.
 
-## Project structure
+## Data model and migrations
+
+The numbered SQL files under `supabase/migrations/` record the database changes in order. A new environment needs the complete sequence through `0015_workers_can_create_customers.sql`. Existing environments should receive the migrations they have not yet applied.
+
+### Main records
+
+| Record | Purpose |
+| --- | --- |
+| `businesses` | Company profile, contact information and logo reference |
+| `business_members` | Company memberships and roles |
+| `business_offices` | Offices belonging to a company |
+| `business_member_offices` | Office assignments for members |
+| `business_invites` | Team invitations and their state |
+| `clients` | Customer name, contact details and TIN |
+| `items` | Reusable product and service descriptions, prices, units and HS codes |
+| `documents` | Proforma header, customer, vehicle, office, status and monetary totals |
+| `document_lines` | Ordered item and service lines for a document |
+| `document_number_counters` | Document numbering counters |
+| `activity_log` | Document activity history |
+| `business_payment_settings` | Business payment information |
+| `business_public_payment` | View used for customer-facing mobile-money details |
+| `platform_admins` | Platform administrator records |
+| `legacy_business_claims` | Existing-business claim records |
+| `security_audit_log` | Recorded administrative and application events |
+
+A business has many customers, items, offices and documents. A document references a customer and contains ordered lines. A line may reference a reusable item. The document stores the creation date used in the preview.
+
+### Migration index
+
+| File prefix | Subject |
+| --- | --- |
+| 0001 | Initial schema |
+| 0002 | Row policies |
+| 0003 | Document numbering |
+| 0004 | Proforma creation |
+| 0005 | Company roles and invitations |
+| 0006 | Local workspace proformas |
+| 0007 | Business logos |
+| 0008 | Proforma management |
+| 0009 | Proforma confirmation |
+| 0010 | Office and account integration |
+| 0011 | Scoped application actions |
+| 0012 | Platform administration and suspension |
+| 0013 | Company data relationships |
+| 0014 | Account and tenant changes |
+| 0015 | Customer creation for workers |
+
+These descriptions are an index. The SQL files contain the exact schema changes and function signatures. Keep applied migrations in history and add a new numbered file for future changes.
+
+## Source map
 
 ```text
 app/
-  api/                       Request handlers for proformas, customers, profiles, auth, teams, and platform admin
-  auth/                      Supabase email callback
-  components/                Shared navigation, theme, command/search, PWA, and workspace controls
-  documents/                 Proforma list, forms, A4 preview, edit, PDF, and WhatsApp actions
-  clients/                   Company customer list and manager CRUD
-  settings/                  Company profile, logo, and mobile-money configuration
-  team/                      Office, invitation, role, and membership management
-  platform-admin/            Restricted platform company and account overview
-  login/, signup/            Supabase Auth screens
-  claim-company/             Secure claim flow for a pre-authorized legacy company
+  page.tsx                    Public landing page
+  layout.tsx                  Root layout, metadata, theme and PWA runtime
+  globals.css                 Shared design tokens and component styles
+  dashboard/                  Overview and recent documents
+  clients/                    Customer list and creation dialog
+  documents/
+    page.tsx                  Search and status sections
+    proforma-filters.tsx      Search controls
+    proforma-status-section.tsx
+    a4-preview.tsx            Scaled A4 canvas
+    example/                  Fictional two-page example
+    new/                      Form, catalog and item suggestions
+    [id]/                     Preview, edit, actions and PDF controls
+  settings/                   Business profile form and page
+  team/                       Offices, invitations and member controls
+  platform-admin/             Company overview and suspension control
+  login/, signup/              Account screens
+  forgot-password/, reset-password/
+  claim-company/, invitations/
+  auth/                       Account callback
+  api/                        Request handlers by feature
+  components/                 Shared navigation and interface controls
+  manifest.ts                 Web app manifest
 lib/
-  business.ts                Authenticated user, current company, office, and role helpers
-  proforma.ts                Document display and money helpers
-  proforma-items.ts          Resolves saved catalog items and stores new descriptions
-  supabase/server.ts         Cookie-based SSR Supabase client (normal server requests)
-  supabase/client.ts         Browser Supabase client (sign-in and account flows)
-  supabase/admin.ts          Server-only Supabase Auth administration client
-proxy.ts                     Refreshes Supabase SSR auth cookies on requests
-supabase/migrations/         Ordered schema, RLS, and database-function changes
-public/                      Logos, PWA icons, and static browser assets
+  proforma.ts                 Totals, currency, status and words
+  proforma-items.ts           Reusable item handling
+  proforma-pdf.ts             PDF drawing and pagination
+  business.ts                 Workspace-related helpers
+  site-url.ts                 Site URL helper
+  supabase/                   Supabase integration helpers
+supabase/migrations/          Ordered SQL changes
+public/                       Logos, icons, offline page and service worker
+Second/                       Separate older prototype
 ```
 
-### Important routes
+### Shared components
 
-| Route | Purpose |
+- `app-shell.tsx` supplies workspace navigation and the page frame.
+- `mobile-header-menu.tsx` and `workspace-switcher.tsx` provide compact navigation and workspace selection.
+- `command-palette.tsx` provides a searchable navigation interface.
+- `date-picker.tsx` and `option-picker.tsx` provide reusable input controls.
+- `theme-toggle.tsx`, `pwa-install-button.tsx` and `pwa-runtime.tsx` handle appearance and installation-related behavior.
+- `documents/new/item-catalog.ts` contains workshop suggestion categories and units. `item-prediction-input.tsx` presents suggestions while typing.
+
+### Configuration files
+
+- `package.json` lists scripts and dependencies. `package-lock.json` records the installed dependency versions.
+- `next.config.ts` enables the project’s Next.js options and Tailwind CSS processing.
+- `tsconfig.json` configures TypeScript and the `@/*` project-root alias.
+- `eslint.config.mjs` contains lint configuration.
+- `proxy.ts` participates in request handling for the Next.js application.
+- `.gitignore` excludes generated builds, dependencies and local environment files.
+
+## Interface and PWA
+
+The interface uses shared CSS tokens for light and dark themes. Tailwind classes handle responsive layouts. The workspace shell switches between a desktop sidebar and a compact mobile header. Document previews retain an A4 canvas and scale it to the available width.
+
+The manifest defines Kito’s name, standalone display mode, start URL and icons. In production, `pwa-runtime.tsx` registers `public/sw.js` when supported. The service worker caches selected static assets and provides the offline page for failed navigation. Workspace data is not an offline editing store.
+
+## Development and deployment
+
+| Command | Purpose |
 | --- | --- |
-| `/dashboard` | Overview of the signed-in user’s visible proformas and customers |
-| `/documents` | Pending/confirmed proforma search and lists |
-| `/documents/new` | Create a proforma |
-| `/documents/[id]` | Preview, print/download, share, confirm, edit, or delete as allowed |
-| `/clients` | Shared company customer list; edits are manager-only |
-| `/settings` | Create a company or update company details, mobile-money codes, and logo |
-| `/team` | Manager and owner team, office, and invitation controls |
-| `/platform-admin` | Platform administrator company and account overview |
-| `/claim-company` | Link a pre-authorized existing company to its verified owner |
-| `/login`, `/signup`, `/forgot-password`, `/reset-password` | Authentication and recovery |
+| `npm run dev` | Start local development |
+| `npm run build` | Build the production application |
+| `npm run start` | Serve a completed production build |
+| `npm run lint` | Run ESLint |
+| `npx tsc --noEmit` | Check TypeScript without emitting files |
 
-## API boundaries
+The deployed application uses Next.js hosting and a Supabase project. Configure the deployment environment through the hosting provider and use the intended database project. The repository does not establish that a remote deployment has applied every migration. The current deployment and database must be checked separately.
 
-App route handlers live under `app/api` and use the cookie-authenticated server client. Key endpoints include:
+For UI changes, check both narrow and wide screens and both themes. For document changes, compare the preview and the downloaded PDF with short and long descriptions, optional vehicle fields, VAT on and off, a logo and multiple pages. Check the print viewer on the target browser and device.
 
-- `POST /api/documents`: create a company/office-scoped proforma.
-- `PATCH|DELETE /api/documents/[id]`: update or remove a proforma after authorization checks.
-- `POST /api/documents/[id]/confirm`: manager-only confirmation.
-- `POST /api/business`: update the current company or create a new owner company through an RPC.
-- `POST|DELETE /api/business/logo`: manager-only logo upload/removal; Storage policies scope files to the company folder.
-- `POST /api/team/invitations`, `POST /api/team/invitations/accept`: issue and accept one-use invitations.
-- `PATCH|DELETE /api/team/members/[userId]`: role, office, and membership changes through audited database functions.
-- `POST /api/workspace/select`: validates company/office membership before setting secure active-workspace cookies.
-- `PATCH /api/platform-admin/businesses/[id]/suspension`: platform-admin-only company suspension.
+## Verification and troubleshooting
 
-The browser-supplied company or office ID is never sufficient proof of access. Routes derive the user from Supabase Auth, and database functions/policies independently verify company, office, and role.
-
-## Database model
-
-| Table/view | Responsibility |
+| Symptom | Where to look |
 | --- | --- |
-| `businesses` | Company identity, contact details, currency/VAT defaults, and logo URL. Payment secrets are separated. |
-| `business_members` | A user’s role in a company: owner, manager, or worker. |
-| `business_offices` | Offices under a company. |
-| `business_member_offices` | Which office(s) a company member can access. The current management UI assigns one office per member. |
-| `business_invites` | Hashed, expiring, one-use invitation tokens and invited email/role/office. |
-| `legacy_business_claims` | Server-managed email allowlist for claiming a company created before Auth. Not readable by clients. |
-| `platform_admins` | Server-managed list of platform administrators. Bootstrap manually with SQL. |
-| `clients` | Shared company customers. Managers write; company members read. |
-| `items` | Shared reusable parts/services catalog. Members read/add; managers update/delete. |
-| `documents` | Numbered proformas, status, company, office, creator, customer, and monetary totals. |
-| `document_lines` | Ordered proforma lines. Access inherits from the parent document. |
-| `document_number_counters` | Atomic numbering sequence per company and year. |
-| `activity_log` | Proforma history such as creation, edit, and confirmation. |
-| `business_payment_settings` | Private mobile-money and bank settings; manager-only table. |
-| `business_public_payment` | Member-scoped view exposing mobile-money codes for proforma documents. |
-| `security_audit_log` | Security-sensitive actions, role/invite changes, claims, suspension, and proforma mutations. |
+| Workspace data does not load | Check the application’s configured project, connection and server error output. |
+| New customer does not appear | Check the form result and refresh the customer list. |
+| Item suggestions are missing | Check the catalog input component and saved item data. |
+| Proforma totals differ | Compare quantities, prices and VAT selection with the shared calculation and stored totals. |
+| PDF layout differs from preview | Inspect both the HTML preview and `lib/proforma-pdf.ts`; they are separate renderers. |
+| PDF logo is missing | Check that the preview image loads and the browser can convert it to an image for PDF generation. |
+| Print control does nothing | Check whether the browser blocked the new PDF tab. |
+| Old interface appears after deployment | Check the deployed build and reload the browser; installed PWA assets may also be cached. |
 
-`doc_status` is a PostgreSQL enum with existing values such as `draft`, `sent`, `viewed`, and `accepted`; the UI uses the business terms **pending** and **confirmed**. Avoid renaming enum labels without a coordinated migration.
+There is no automated test script in the current package scripts. Type checking and linting cover code checks, while the production build and manual browser checks cover additional integration behavior.
 
-## Local setup
+## Separate prototype
 
-Requirements: Node.js supported by Next.js 16, npm, and a Supabase project.
+`Second/` contains an older standalone workshop prototype. Its `index.html` embeds the interface and styles, `server.js` provides an Express API, and `database.js` initializes a SQLite database with example records. It uses a different data model from the Next.js application. It is not started by the main npm scripts and its Express and better-sqlite3 dependencies are not listed in the main package manifest. Treat it as a separate reference implementation.
 
-1. Copy `.env.example` to `.env.local`.
-2. Set `NEXT_PUBLIC_SUPABASE_URL` and either `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-3. Set the server-only `SUPABASE_SECRET_KEY` for Supabase Auth invitation administration. Older projects can use `SUPABASE_SERVICE_ROLE_KEY` instead.
-4. Install dependencies with `npm install`.
-5. Apply the numbered migrations in order through `0014_auth_tenant_hardening.sql`.
-6. In Supabase Auth URL configuration, set the local site URL and add the local and production `/auth/callback` URLs to the redirect allowlist. Enable email confirmation in production and configure email templates/provider for signup, invitation, and recovery messages.
-7. Run `npm run dev` and open the local address printed by Next.js.
+## Workspace roles and everyday actions
 
-Never add a secret key to a `NEXT_PUBLIC_` variable, browser code, screenshots, or source control. `.env.local` is not a source file.
+Kito organizes work around a business and its offices. The workspace shown in the navigation determines which business the user is working in.
 
-## Database migration and existing data
-
-Apply migrations `0001` through `0009` if they are missing, then apply `0010` through `0014` in order. These migrations keep existing companies, customers, items, documents, lines, and history. Existing documents receive the company’s default **Main office**. Their creator is deliberately left unknown, so workers do not inherit access to old company-wide documents; owners/managers retain access. Migration `0014` revokes older duplicate pending invitations, enforces one unresolved invite per company/email, requires verified email for company creation and invitation acceptance, and makes member access changes atomic.
-
-After the migrations, an administrator must authorize the existing company owner before they can claim the old company. In the Supabase SQL editor, replace the placeholders with the existing company UUID and the owner’s verified Auth email:
-
-```sql
-insert into public.legacy_business_claims (business_id, allowed_email)
-values ('<existing-company-uuid>', lower('<verified-owner-email>'));
-```
-
-The owner creates/confirms their Kito account using that email and visits `/claim-company`. Claiming is atomic and one-time. Do not authorize a guessed email. If the company was already owned by a Supabase Auth user, migration `0005` already created the membership; that user can sign in without this claim process.
-
-For a fresh installation, no claim seed is needed. The first company created by a signed-in user is owned by that account.
-
-### Bootstrap the first platform administrator
-
-Create and verify the administrator account through normal signup. Then add its Auth user ID using a trusted SQL editor session:
-
-```sql
-insert into public.platform_admins (user_id)
-select id from auth.users where lower(email) = lower('<platform-admin-email>');
-```
-
-Only trusted project administrators should change `platform_admins` or `legacy_business_claims`. A platform administrator can inspect account emails and metadata, but Supabase never exposes a user’s plaintext password. Use the recovery flow to help a user regain access.
-
-## Useful development commands
-
-```bash
-npm run dev       # Start local Next.js development
-npm run build     # Build the production app
-npm run start     # Serve the production build
-npm run lint      # Run ESLint
-```
-
-## Security notes for contributors
-
-- Do not use `createAdminClient()` for customer, item, company, proforma, or payment queries. It bypasses RLS.
-- Do not trust a role, company ID, office ID, or creator ID supplied by the browser.
-- Keep privileged mutations in an RLS-protected operation or a `SECURITY DEFINER` SQL function with explicit user, role, tenant, and office checks.
-- New tables containing company data need RLS enabled and explicit policies. Child records should authorize through their parent proforma.
-- Keep `search_path` fixed on security-definer functions and revoke execute from `public`/`anon` unless a function is intentionally safe for them.
-- Never log passwords, access tokens, raw invitation tokens, or secret keys. Invitation rows store only token hashes.
-- Audit role, office, invitation, claim, company suspension, and proforma mutation actions.
-- Add SQL migrations instead of editing already-applied migrations. Do not run `supabase/RUN_ALL_ship2.sql` on data you need: it is a historical reset script and can drop data.
-
-## Post-migration security verification
-
-After applying migrations `0010` through `0014` in a non-production Supabase project, verify with separate Auth accounts for a platform admin, owner, manager, and two workers in different offices. Do not use the service-role key for these checks; it bypasses RLS.
-
-1. Sign up as an owner, create a company, add two offices, and create customers and proformas. Confirm the owner sees company-wide records and can manage members.
-2. Invite a manager and workers to different offices. Accept one invite using a different email and confirm the invitation is rejected. Reuse an accepted or revoked token and confirm it is rejected.
-3. Start from a shared Kito invite while signed out, switch from login to signup, confirm the new account, and verify the callback returns to that invitation. Create a replacement invite for the same company/email and confirm the old link fails while only the newest one appears as pending.
-4. As worker A, query the company’s documents and confirm only their own documents from their assigned office are returned. Try another worker’s document UUID in the preview, edit, delete, and confirmation endpoints; access should be denied. Worker A can still add an item description to the shared catalog.
-5. As a manager, confirm the company’s documents are visible, bank fields are readable, and a worker cannot read those fields. Confirm only an owner can promote or remove managers. Submit a member role-and-office change that fails validation and confirm neither field changed.
-6. Attempt direct `INSERT`, `UPDATE`, or `DELETE` against `documents`, `document_lines`, `activity_log`, and `business_payment_settings` with an authenticated user. Direct writes should be denied; the authorized RPC flows should still work.
-7. Upload a logo as a manager, attempt an upload under another company’s Storage folder, then remove the manager’s own logo. Only the correctly scoped upload/removal should succeed.
-8. As the platform admin, suspend a company and confirm its members lose access immediately; reactivate it and confirm access returns. Inspect the security audit for invite, role, office, claim, logo, proforma, and suspension events.
-9. Bootstrap a test legacy claim for a verified email. Confirm another email cannot claim it, the allowlisted account can claim once, and existing company documents remain available to managers after the claim.
-
-The repository build and ESLint checks validate the application code, but they cannot prove a remote Supabase project has applied these SQL migrations or that its Auth email templates and storage policies match. Run the checks above against the target project before opening registration or team invitations to real users.
-
-## Common troubleshooting
-
-| Symptom | Check |
+| Role | Typical work in the interface |
 | --- | --- |
-| Redirected to login | Confirm the user completed signup/email confirmation and that `proxy.ts` is running. |
-| Company appears empty | Check `business_members`, active company/office cookies, and that the company is not suspended. |
-| Existing business cannot be claimed | Verify the UUID and exact verified email in `legacy_business_claims`; ensure it is unclaimed and has no membership already. |
-| Invitation email does not arrive | Check Auth email provider/templates and `SUPABASE_SECRET_KEY`; copy/share the one-use Kito invitation URL from Team access. |
-| Worker cannot open another proforma | This is expected unless they created it in an assigned office. A company owner/manager can access all company proformas. |
-| Logo upload fails | Check migration `0007` and `0011`, `business-logos` bucket, image type/size, and manager role. |
-| Proforma numbering fails | Check that migrations `0003` and `0004` onward created the counter table and current RPC signature. |
+| Owner | Maintain the business profile, manage team membership and offices, and work with company documents. |
+| Manager | Manage customers, business details, workers and offices, and review or confirm proformas. |
+| Worker | Add customers and prepare proformas in the assigned office. Available document actions depend on the document and assignment. |
+| Platform admin | View the platform company overview and manage company suspension state. |
 
+The navigation and available controls vary by role. A missing action may be expected for the current workspace. Team membership and company ownership are separate from customer records.
+
+## File-by-file guide
+
+### Workspace screens
+
+| File | What to change here |
+| --- | --- |
+| `app/page.tsx` | Landing page sections, calls to action and links |
+| `app/dashboard/page.tsx` | Overview metrics, recent documents and first-time setup states |
+| `app/clients/page.tsx` | Loads the customer list and passes it to the manager |
+| `app/clients/clients-manager.tsx` | New-customer dialog, list and removal confirmation |
+| `app/settings/page.tsx` | Business profile page and initial values |
+| `app/settings/business-profile-form.tsx` | Profile fields, logo selection, upload and removal |
+| `app/team/page.tsx` | Team workspace page |
+| `app/team/office-form.tsx` | Office creation form |
+| `app/team/invite-form.tsx` | Invitation form |
+| `app/team/pending-invites.tsx` | Pending invitation list and cancellation |
+| `app/team/member-controls.tsx` | Member role and office controls |
+| `app/platform-admin/page.tsx` | Platform company overview |
+| `app/platform-admin/suspension-control.tsx` | Company suspension control |
+| `app/claim-company/page.tsx`, `claim-company-form.tsx` | Existing-business claim screen and form |
+| `app/invitations/[token]/page.tsx`, `accept-invitation.tsx` | Invitation landing and acceptance screen |
+| `app/auth-form.tsx` | Shared account form UI |
+| `app/login/`, `signup/`, `forgot-password/`, `reset-password/` | Account page layouts |
+
+### Document screens
+
+| File | Responsibility |
+| --- | --- |
+| `app/documents/page.tsx` | Load documents, apply list filters and display status sections |
+| `app/documents/proforma-filters.tsx` | Search form and query-string values |
+| `app/documents/proforma-status-section.tsx` | Document cards for each status group |
+| `app/documents/new/page.tsx` | Load customer and item choices for a new document |
+| `app/documents/new/proforma-form.tsx` | Customer, vehicle, line-item and VAT inputs, summary and submission |
+| `app/documents/new/item-catalog.ts` | Built-in workshop item names, categories and units |
+| `app/documents/new/item-prediction-input.tsx` | Type-ahead item suggestions |
+| `app/documents/[id]/edit/page.tsx` | Load an existing document into the shared form |
+| `app/documents/[id]/page.tsx` | Saved document data and HTML preview |
+| `app/documents/[id]/confirm-proforma-button.tsx` | Confirmation action and feedback |
+| `app/documents/[id]/delete-proforma-button.tsx` | Delete confirmation and feedback |
+| `app/documents/[id]/download-pdf-button.tsx` | Download the generated PDF |
+| `app/documents/[id]/print-button.tsx` | Open the generated PDF for printing |
+| `app/documents/[id]/pdf-action.ts` | Server action that returns the PDF |
+| `app/documents/[id]/proforma-blob.ts` | Browser-side PDF preparation and logo conversion |
+| `app/documents/a4-preview.tsx` | Fit-to-screen scaling and zoom |
+| `app/documents/example/page.tsx` | Standalone fictional two-page illustration |
+
+### Shared UI and libraries
+
+| File | Responsibility |
+| --- | --- |
+| `app/components/app-shell.tsx` | Workspace frame, navigation and page heading |
+| `app/components/mobile-header-menu.tsx` | Compact navigation for smaller screens |
+| `app/components/workspace-switcher.tsx` | Workspace and office selection UI |
+| `app/components/workspace-actions.tsx` | Shortcuts to new documents and customers |
+| `app/components/command-palette.tsx` | Searchable navigation shortcuts |
+| `app/components/date-picker.tsx` | Calendar input |
+| `app/components/option-picker.tsx` | Searchable option selection |
+| `app/components/theme-toggle.tsx` | Theme selection |
+| `app/components/pwa-install-button.tsx` | Installation prompt UI |
+| `app/components/pwa-runtime.tsx` | Theme color and service-worker registration |
+| `app/error.tsx`, `app/loading.tsx` | Shared error and loading screens |
+| `lib/proforma.ts` | Money formatting, status labels, totals and amount in words |
+| `lib/proforma-items.ts` | Match line descriptions to saved items and handle newly created catalog entries |
+| `lib/proforma-pdf.ts` | PDF layout, text wrapping, rows, pagination and footer |
+| `lib/business.ts` | Workspace data and role types used across pages |
+| `lib/site-url.ts` | Site URL utility |
+| `lib/supabase/` | Supabase client integration modules |
+| `public/` | Static logos, icons, service worker and offline page |
+
+## Document data and layout notes
+
+The creation form starts with one blank line. Selecting a saved product fills its description, HS code and price. Typing a custom description allows a new line to be recorded. The form requires a description, positive quantity and nonnegative price for each submitted line. The quantity input accepts decimals.
+
+The form submits the customer ID, VAT choice, notes, vehicle fields and line array. The server stores the document and its ordered lines. The preview uses saved totals and the creation date. Display labels group draft, sent and viewed as Pending, and accepted and converted as Confirmed.
+
+The PDF renderer uses millimetres on A4. It reserves room for the header, then draws rows until the footer boundary. Long descriptions wrap and can continue across pages. Continuation pages repeat the table heading. The footer contains subtotal, VAT, grand total, amount in words, optional payment information and signature. Unused space beneath the rows remains blank.
+
+For a layout change, update the HTML preview and PDF renderer together. The preview uses CSS sizing and may flow differently for long content. The downloaded PDF is the reference for printed pages. Test short documents, long descriptions, many lines, missing optional fields and a long business name.
+
+## Business form and customer details
+
+The business form records the name, address, phone, email and TIN, plus logo and mobile-money fields. Its logo selector accepts PNG, JPEG and WebP images. The customer dialog records a required name and optional TIN, phone, email and address. A customer linked to a document may need that document reassigned or removed before deletion.
+
+The customer list supports opening the creation dialog with `/clients?new=1`. The new-proforma page prompts for a customer when none exists. The overview also offers a first-customer shortcut.
+
+## Assets and presentation
+
+The public folder contains the Kito logos and installation icons. The root layout loads Geist and Geist Mono and sets page metadata. Shared color and surface tokens are defined in `app/globals.css`. PDF text sizes and coordinates are defined separately in `lib/proforma-pdf.ts`.
+
+The `Second/` prototype has its own invoice statuses and settings record. Changes to the main app do not automatically update that prototype. Likewise, the sibling `my-app-mvp` directory outside this project is not part of the main app’s source map.
