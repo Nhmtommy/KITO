@@ -1,7 +1,5 @@
-const CACHE_NAME = "kito-pwa-v1";
-const OFFLINE_URL = "/offline.html";
+const CACHE_NAME = "kito-pwa-v2";
 const CORE_ASSETS = [
-  OFFLINE_URL,
   "/manifest.webmanifest",
   "/icons/kito-180.png",
   "/icons/kito-192.png",
@@ -27,10 +25,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(async () => (await caches.match(OFFLINE_URL))));
-    return;
-  }
+  if (request.mode === "navigate") return;
 
   const isStaticAsset =
     url.pathname.startsWith("/_next/static/") ||
