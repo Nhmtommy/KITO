@@ -1,0 +1,454 @@
+{
+  "meta": {
+    "repository": {
+      "url": "https://github.com/Nhmtommy/KITO",
+      "revision": "7821791a7b1d15519224121cdaba04fdd6a35354"
+    },
+    "locale": "en",
+    "output": "workflow.html",
+    "quality_profile": "showcase",
+    "title": "Sign-in and workspace setup"
+  },
+  "lanes": [
+    {
+      "id": "people",
+      "label": "User"
+    },
+    {
+      "id": "app",
+      "label": "Kito"
+    },
+    {
+      "id": "supabase",
+      "label": "Supabase"
+    },
+    {
+      "id": "EX",
+      "label": "Blocked or failed",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "open",
+    "authenticate",
+    "identity",
+    "access",
+    "dashboard"
+  ],
+  "nodes": [
+    {
+      "id": "open",
+      "lane": "people",
+      "col": 0,
+      "type": "frontend",
+      "icon": "globe",
+      "label": "Open Kito",
+      "sublabel": "Sign in or create account",
+      "sources": [
+        {
+          "path": "my-app/app/page.tsx",
+          "line": 190,
+          "end_line": 195
+        }
+      ]
+    },
+    {
+      "id": "authenticate",
+      "lane": "app",
+      "col": 0,
+      "type": "frontend",
+      "icon": "key",
+      "label": "Submit credentials",
+      "sublabel": "Email and password",
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 30,
+          "end_line": 46
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "lane": "supabase",
+      "col": 1,
+      "type": "external",
+      "icon": "cloud",
+      "label": "Supabase Auth",
+      "sublabel": "Verify or create account",
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 36,
+          "end_line": 54
+        }
+      ]
+    },
+    {
+      "id": "confirm_email",
+      "lane": "people",
+      "col": 1,
+      "type": "external",
+      "icon": "mail",
+      "label": "Confirm signup email",
+      "sublabel": "Then sign in",
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 43,
+          "end_line": 54
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "lane": "app",
+      "col": 2,
+      "type": "backend",
+      "icon": "lock",
+      "label": "Resolve company access",
+      "sublabel": "Membership, role and offices",
+      "sources": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 35,
+          "end_line": 69
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 72,
+          "end_line": 100
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "lane": "people",
+      "col": 3,
+      "type": "frontend",
+      "icon": "filter",
+      "label": "Choose workspace",
+      "sublabel": "Company and office",
+      "sources": [
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 5,
+          "end_line": 21
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "lane": "app",
+      "col": 4,
+      "type": "frontend",
+      "icon": "chart",
+      "label": "Workspace dashboard",
+      "sublabel": "Company view or setup prompt",
+      "sources": [
+        {
+          "path": "my-app/app/dashboard/page.tsx",
+          "line": 71,
+          "end_line": 96
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "lane": "people",
+      "col": 4,
+      "type": "frontend",
+      "icon": "briefcase",
+      "label": "Enter business profile",
+      "sublabel": "Name, address and payment details",
+      "sources": [
+        {
+          "path": "my-app/app/settings/business-profile-form.tsx",
+          "line": 92,
+          "end_line": 126
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "lane": "app",
+      "col": 5,
+      "type": "backend",
+      "icon": "server",
+      "label": "Save workspace",
+      "sublabel": "Set selected company cookie",
+      "sources": [
+        {
+          "path": "my-app/app/api/business/route.ts",
+          "line": 18,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "auth_fail",
+      "lane": "EX",
+      "col": 1,
+      "type": "security",
+      "icon": "failure",
+      "label": "Sign-in error",
+      "sublabel": "Show provider error",
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 56,
+          "end_line": 59
+        }
+      ]
+    },
+    {
+      "id": "workspace_fail",
+      "lane": "EX",
+      "col": 2,
+      "type": "security",
+      "icon": "failure",
+      "label": "Access unavailable",
+      "sublabel": "No membership or office access",
+      "sources": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 91,
+          "end_line": 94
+        },
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 14,
+          "end_line": 20
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "open",
+      "to": "authenticate",
+      "label": "Sign in or sign up",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/page.tsx",
+          "line": 190,
+          "end_line": 195
+        }
+      ],
+      "id": "edge-6ab4a3ce5a8589981f79"
+    },
+    {
+      "from": "authenticate",
+      "to": "identity",
+      "label": "Send credentials",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 36,
+          "end_line": 46
+        }
+      ],
+      "id": "edge-fed1c60d3dbd1945843d"
+    },
+    {
+      "from": "identity",
+      "to": "access",
+      "label": "Signed-in user",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 38,
+          "end_line": 54
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 29,
+          "end_line": 32
+        }
+      ],
+      "id": "edge-046ae71a6ab91a966f51"
+    },
+    {
+      "from": "identity",
+      "to": "confirm_email",
+      "label": "Signup email confirmed",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 43,
+          "end_line": 54
+        }
+      ],
+      "id": "edge-02f2bd79d846f8299c9d"
+    },
+    {
+      "from": "confirm_email",
+      "to": "authenticate",
+      "label": "Return to sign in",
+      "role": "return",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 53,
+          "end_line": 54
+        }
+      ],
+      "id": "edge-e0f3df57f8a53e37139b"
+    },
+    {
+      "from": "access",
+      "to": "choose",
+      "label": "Select authorized workspace",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 55,
+          "end_line": 58
+        },
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 12,
+          "end_line": 21
+        }
+      ],
+      "id": "edge-55cf4aa4b91bc0b8e400"
+    },
+    {
+      "from": "choose",
+      "to": "dashboard",
+      "label": "Office verified",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 13,
+          "end_line": 21
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 92,
+          "end_line": 100
+        }
+      ],
+      "id": "edge-7a3ae9e543d135d8334f"
+    },
+    {
+      "from": "access",
+      "to": "dashboard",
+      "label": "Use active workspace",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 72,
+          "end_line": 100
+        },
+        {
+          "path": "my-app/app/dashboard/page.tsx",
+          "line": 34,
+          "end_line": 55
+        }
+      ],
+      "id": "edge-49b7edfdbc2b7194cd76"
+    },
+    {
+      "from": "dashboard",
+      "to": "profile",
+      "label": "No company profile",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/dashboard/page.tsx",
+          "line": 85,
+          "end_line": 96
+        },
+        {
+          "path": "my-app/app/settings/page.tsx",
+          "line": 29,
+          "end_line": 52
+        }
+      ],
+      "id": "edge-28861f52013249c1bce3"
+    },
+    {
+      "from": "profile",
+      "to": "save",
+      "label": "Save business settings",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/settings/business-profile-form.tsx",
+          "line": 92,
+          "end_line": 126
+        },
+        {
+          "path": "my-app/app/api/business/route.ts",
+          "line": 13,
+          "end_line": 41
+        }
+      ],
+      "id": "edge-043c173854a6f0d0d357"
+    },
+    {
+      "from": "save",
+      "to": "access",
+      "label": "Refresh workspace access",
+      "role": "return",
+      "citations": [
+        {
+          "path": "my-app/app/api/business/route.ts",
+          "line": 31,
+          "end_line": 41
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 72,
+          "end_line": 100
+        }
+      ],
+      "id": "edge-e3e1e0bb16d70a73d203"
+    },
+    {
+      "from": "authenticate",
+      "to": "auth_fail",
+      "label": "Invalid credentials",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 56,
+          "end_line": 59
+        }
+      ],
+      "id": "edge-68337e4a98cbd4583bc5"
+    },
+    {
+      "from": "access",
+      "to": "workspace_fail",
+      "label": "No authorized office",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 91,
+          "end_line": 94
+        },
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 14,
+          "end_line": 20
+        }
+      ],
+      "id": "edge-4c28f6722606e7820027"
+    }
+  ],
+  "schema_version": 2,
+  "diagram_type": "workflow"
+}

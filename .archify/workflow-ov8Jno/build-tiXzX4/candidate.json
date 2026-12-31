@@ -1,0 +1,387 @@
+{
+  "meta": {
+    "repository": {
+      "url": "https://github.com/Nhmtommy/KITO",
+      "revision": "7821791a7b1d15519224121cdaba04fdd6a35354"
+    },
+    "locale": "en",
+    "output": "workflow.html",
+    "quality_profile": "showcase",
+    "title": "Second standalone Express and SQLite flow"
+  },
+  "lanes": [
+    {
+      "id": "people",
+      "label": "Browser user"
+    },
+    {
+      "id": "app",
+      "label": "Standalone Express app"
+    },
+    {
+      "id": "data",
+      "label": "SQLite"
+    },
+    {
+      "id": "EX",
+      "label": "Rejected or failed",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "browser",
+    "express",
+    "route",
+    "transaction",
+    "sqlite",
+    "shape",
+    "reply"
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "lane": "people",
+      "col": 0,
+      "type": "frontend",
+      "icon": "globe",
+      "label": "Open invoice app",
+      "sublabel": "Static files and REST client",
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 13,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "express",
+      "lane": "app",
+      "col": 0,
+      "type": "backend",
+      "icon": "terminal",
+      "label": "Start Express server",
+      "sublabel": "Separate localhost process",
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 4,
+          "end_line": 15
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 303,
+          "end_line": 304
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 305,
+          "end_line": 305
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "lane": "app",
+      "col": 1,
+      "type": "backend",
+      "icon": "gateway",
+      "label": "Handle invoice route",
+      "sublabel": "Create or fetch invoice",
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 129,
+          "end_line": 137
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 100,
+          "end_line": 104
+        }
+      ]
+    },
+    {
+      "id": "transaction",
+      "lane": "app",
+      "col": 2,
+      "type": "backend",
+      "icon": "sync",
+      "label": "Normalize and transact",
+      "sublabel": "Number, invoice and line items",
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 107,
+          "end_line": 126
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 48,
+          "end_line": 59
+        }
+      ]
+    },
+    {
+      "id": "sqlite",
+      "lane": "data",
+      "col": 3,
+      "type": "database",
+      "icon": "database",
+      "label": "Local SQLite file",
+      "sublabel": "Settings, invoices and items",
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 8,
+          "end_line": 11
+        },
+        {
+          "path": "my-app/Second/database.js",
+          "line": 31,
+          "end_line": 57
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "lane": "app",
+      "col": 4,
+      "type": "backend",
+      "icon": "server",
+      "label": "Assemble invoice response",
+      "sublabel": "Join rows and line items",
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 40,
+          "end_line": 45
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 22,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "reply",
+      "lane": "people",
+      "col": 5,
+      "type": "frontend",
+      "icon": "doc",
+      "label": "Receive invoice JSON",
+      "sublabel": "Created or requested record",
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 129,
+          "end_line": 137
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 100,
+          "end_line": 104
+        }
+      ]
+    },
+    {
+      "id": "invalid_status",
+      "lane": "EX",
+      "col": 2,
+      "type": "security",
+      "icon": "failure",
+      "label": "Invalid status",
+      "sublabel": "Return 400 response",
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 183,
+          "end_line": 190
+        }
+      ]
+    },
+    {
+      "id": "failed_write",
+      "lane": "EX",
+      "col": 3,
+      "type": "security",
+      "icon": "failure",
+      "label": "Database operation failed",
+      "sublabel": "Return server error",
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 129,
+          "end_line": 137
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 161,
+          "end_line": 169
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "express",
+      "label": "HTTP request",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 13,
+          "end_line": 15
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 303,
+          "end_line": 304
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 305,
+          "end_line": 305
+        }
+      ],
+      "id": "edge-bb962d0e44cb6891be21"
+    },
+    {
+      "from": "express",
+      "to": "route",
+      "label": "Match route",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 129,
+          "end_line": 137
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 100,
+          "end_line": 104
+        }
+      ],
+      "id": "edge-7b351dcd1bb37f3d392f"
+    },
+    {
+      "from": "route",
+      "to": "transaction",
+      "label": "Create request",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 129,
+          "end_line": 132
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 107,
+          "end_line": 126
+        }
+      ],
+      "id": "edge-7a91f3bb5605b33ecdb0"
+    },
+    {
+      "from": "transaction",
+      "to": "sqlite",
+      "label": "Write invoice and items",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 114,
+          "end_line": 125
+        },
+        {
+          "path": "my-app/Second/database.js",
+          "line": 45,
+          "end_line": 52
+        }
+      ],
+      "id": "edge-2eed3c60131bf6d094ad"
+    },
+    {
+      "from": "sqlite",
+      "to": "shape",
+      "label": "Read invoice and items",
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 40,
+          "end_line": 45
+        }
+      ],
+      "id": "edge-fe8097d76b4c40091e0d"
+    },
+    {
+      "from": "shape",
+      "to": "reply",
+      "label": "Return JSON",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 22,
+          "end_line": 38
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 100,
+          "end_line": 104
+        }
+      ],
+      "id": "edge-6a5647ddc630eaa63f02"
+    },
+    {
+      "from": "route",
+      "to": "invalid_status",
+      "label": "Status outside allowed set",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 183,
+          "end_line": 188
+        }
+      ],
+      "id": "edge-5087634ad796de6f7d5d"
+    },
+    {
+      "from": "transaction",
+      "to": "failed_write",
+      "label": "SQLite exception",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 129,
+          "end_line": 137
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 161,
+          "end_line": 169
+        }
+      ],
+      "id": "edge-177f185ddd4f40b848c5"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Separate local app",
+      "items": [
+        "This Express app serves its own static files and listens on PORT, defaulting to 3000. It has no authentication or user accounts. The inspected code shows no link to the Next.js/Supabase app."
+      ]
+    }
+  ],
+  "schema_version": 2,
+  "diagram_type": "workflow"
+}

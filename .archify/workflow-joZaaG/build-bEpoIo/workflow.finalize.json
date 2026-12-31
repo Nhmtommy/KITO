@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "startedAt": "2026-12-31T01:46:34.658Z",
+  "specification": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\candidate.json",
+    "sha256": "5c63ce6cd2452143ae32f8a04509fd6ba18e9d016c464146cf21abc0701bc9ed",
+    "bytes": 19518
+  },
+  "artifact": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\workflow.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\candidate.json",
+        "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\workflow.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "c3922a67-be03-4a69-a8ab-f25df6deebae",
+        "stage": "render",
+        "type": "workflow",
+        "input": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\candidate.json",
+        "output": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\workflow.html",
+        "error": "Workflow layout validation failed:\n- Workflow nodes \"select\" and \"dashboard\" are less than 8px apart in lane \"app\".\n- Workflow nodes \"setup\" and \"work\" are less than 8px apart in lane \"app\".\n- Workflow nodes \"input_error\" and \"admin_error\" are less than 8px apart in lane \"EX\".",
+        "diagnostics": [
+          {
+            "code": "workflow/node-overlap",
+            "severity": "error",
+            "message": "Workflow nodes \"select\" and \"dashboard\" are less than 8px apart in lane \"app\".",
+            "subject": {
+              "diagramType": "workflow",
+              "node": "dashboard",
+              "path": "/nodes/5"
+            },
+            "evidence": {
+              "lane": "app",
+              "minimumClearancePx": 8,
+              "nodes": [
+                {
+                  "id": "select",
+                  "rect": {
+                    "x": 626,
+                    "y": 212,
+                    "width": 232,
+                    "height": 72
+                  }
+                },
+                {
+                  "id": "dashboard",
+                  "rect": {
+                    "x": 626,
+                    "y": 212,
+                    "width": 232,
+                    "height": 72
+                  }
+                }
+              ]
+            },
+            "supportedFixes": []
+          },
+          {
+            "code": "workflow/node-overlap",
+            "severity": "error",
+            "message": "Workflow nodes \"setup\" and \"work\" are less than 8px apart in lane \"app\".",
+            "subject": {
+              "diagramType": "workflow",
+              "node": "work",
+              "path": "/nodes/7"
+            },
+            "evidence": {
+              "lane": "app",
+              "minimumClearancePx": 8,
+              "nodes": [
+                {
+                  "id": "setup",
+                  "rect": {
+                    "x": 970,
+                    "y": 212,
+                    "width": 232,
+                    "height": 72
+                  }
+                },
+                {
+                  "id": "work",
+                  "rect": {
+                    "x": 970,
+                    "y": 212,
+                    "width": 232,
+                    "height": 72
+                  }
+                }
+              ]
+            },
+            "supportedFixes": []
+          },
+          {
+            "code": "workflow/node-overlap",
+            "severity": "error",
+            "message": "Workflow nodes \"input_error\" and \"admin_error\" are less than 8px apart in lane \"EX\".",
+            "subject": {
+              "diagramType": "workflow",
+              "node": "admin_error",
+              "path": "/nodes/16"
+            },
+            "evidence": {
+              "lane": "EX",
+              "minimumClearancePx": 8,
+              "nodes": [
+                {
+                  "id": "input_error",
+                  "rect": {
+                    "x": 970,
+                    "y": 761,
+                    "width": 232,
+                    "height": 72
+                  }
+                },
+                {
+                  "id": "admin_error",
+                  "rect": {
+                    "x": 970,
+                    "y": 761,
+                    "width": 232,
+                    "height": 72
+                  }
+                }
+              ]
+            },
+            "supportedFixes": []
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "workflow/node-overlap",
+      "severity": "error",
+      "message": "Workflow nodes \"select\" and \"dashboard\" are less than 8px apart in lane \"app\".",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "dashboard",
+        "path": "/nodes/5"
+      },
+      "evidence": {
+        "lane": "app",
+        "minimumClearancePx": 8,
+        "nodes": [
+          {
+            "id": "select",
+            "rect": {
+              "x": 626,
+              "y": 212,
+              "width": 232,
+              "height": 72
+            }
+          },
+          {
+            "id": "dashboard",
+            "rect": {
+              "x": 626,
+              "y": 212,
+              "width": 232,
+              "height": 72
+            }
+          }
+        ]
+      },
+      "supportedFixes": []
+    },
+    {
+      "code": "workflow/node-overlap",
+      "severity": "error",
+      "message": "Workflow nodes \"setup\" and \"work\" are less than 8px apart in lane \"app\".",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "work",
+        "path": "/nodes/7"
+      },
+      "evidence": {
+        "lane": "app",
+        "minimumClearancePx": 8,
+        "nodes": [
+          {
+            "id": "setup",
+            "rect": {
+              "x": 970,
+              "y": 212,
+              "width": 232,
+              "height": 72
+            }
+          },
+          {
+            "id": "work",
+            "rect": {
+              "x": 970,
+              "y": 212,
+              "width": 232,
+              "height": 72
+            }
+          }
+        ]
+      },
+      "supportedFixes": []
+    },
+    {
+      "code": "workflow/node-overlap",
+      "severity": "error",
+      "message": "Workflow nodes \"input_error\" and \"admin_error\" are less than 8px apart in lane \"EX\".",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "admin_error",
+        "path": "/nodes/16"
+      },
+      "evidence": {
+        "lane": "EX",
+        "minimumClearancePx": 8,
+        "nodes": [
+          {
+            "id": "input_error",
+            "rect": {
+              "x": 970,
+              "y": 761,
+              "width": 232,
+              "height": 72
+            }
+          },
+          {
+            "id": "admin_error",
+            "rect": {
+              "x": 970,
+              "y": 761,
+              "width": 232,
+              "height": 72
+            }
+          }
+        ]
+      },
+      "supportedFixes": []
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\workflow.finalize.json",
+    "summaryReceipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\workflow.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-31T01:46:51.796Z",
+  "durationMs": 17137,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-31T01:46:37.234Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

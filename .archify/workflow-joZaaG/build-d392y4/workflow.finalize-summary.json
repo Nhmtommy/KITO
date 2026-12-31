@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-d392y4\\candidate.json",
+    "sha256": "3ccd5cafd49cc2ffbfc6be12383279d915fa0ddbf26718a7063ee1bedb9b3a93",
+    "bytes": 9984
+  },
+  "artifact": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-d392y4\\workflow.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "workflow/node-sublabel-overflow",
+      "severity": "error",
+      "message": "Sublabel \"Company and authorized office\" needs ~142px at the 8px legible minimum, but node \"choose\" provides 114px — shorten the sublabel or increase node.width.",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "choose",
+        "path": "/nodes/5/sublabel"
+      },
+      "evidence": {
+        "widthPx": 176,
+        "requiredWidthPx": 204
+      }
+    },
+    {
+      "code": "workflow/node-label-overflow",
+      "severity": "error",
+      "message": "Label \"Create or update workspace\" (~237px) is wider than component \"save\" (232px) — shorten the label or increase node.width.",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "save",
+        "path": "/nodes/8/label"
+      },
+      "evidence": {
+        "widthPx": 232,
+        "requiredWidthPx": 237
+      }
+    },
+    {
+      "code": "composition/ambiguous-corridor",
+      "severity": "error",
+      "message": "[composition/ambiguous-corridor] showcase workflow edges[1] id \"edge-fed1c60d3dbd1945843d\" \"authenticate\" -> \"identity\" shares a 17.5px corridor with edges[11] id \"edge-68337e4a98cbd4583bc5\" \"authenticate\" -> \"auth_fail\" at [254, 295] -> [254, 312.5] (segments 1 and 1; minimum 8px) — separate unrelated handoffs into different columns or reorder independent steps within their lanes.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 1,
+        "id": "edge-fed1c60d3dbd1945843d",
+        "from": "authenticate",
+        "to": "identity"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 11,
+          "id": "edge-68337e4a98cbd4583bc5",
+          "from": "authenticate",
+          "to": "auth_fail"
+        },
+        "overlapLengthPx": 17.5,
+        "minimumPx": 8,
+        "from": [
+          254,
+          295
+        ],
+        "to": [
+          254,
+          312.5
+        ],
+        "segmentIndex": 1,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "separate unrelated handoffs into different columns or reorder independent steps within their lanes"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 3,
+    "shown": 3,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-d392y4\\workflow.finalize.json",
+    "summaryReceipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-d392y4\\workflow.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-31T01:46:37.234Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4062,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-d392y4\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

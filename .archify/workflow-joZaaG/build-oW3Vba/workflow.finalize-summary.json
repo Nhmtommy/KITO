@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-oW3Vba\\candidate.json",
+    "sha256": "c22a038812b8d9ef8a14e56d7bc55842a6e5998caf82ca78634ecdacae719b66",
+    "bytes": 19526
+  },
+  "artifact": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-oW3Vba\\workflow.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[0] id \"edge-3968f8e79b2ef0198bc5\" \"entry\" -> \"auth\" crosses edges[8] id \"edge-5d19b6b26cf55b98da23\" \"dashboard\" -> \"setup\" at [235, 699] (segments 2 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 0,
+        "id": "edge-3968f8e79b2ef0198bc5",
+        "from": "entry",
+        "to": "auth"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 8,
+          "id": "edge-5d19b6b26cf55b98da23",
+          "from": "dashboard",
+          "to": "setup"
+        },
+        "point": [
+          235,
+          699
+        ],
+        "segmentIndex": 2,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[1] id \"edge-df44284d6605097aa63e\" \"auth\" -> \"identity\" crosses edges[5] id \"edge-c31669acbf18818f8cc7\" \"access\" -> \"select\" at [1158, 812] (segments 1 and 0) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 1,
+        "id": "edge-df44284d6605097aa63e",
+        "from": "auth",
+        "to": "identity"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 5,
+          "id": "edge-c31669acbf18818f8cc7",
+          "from": "access",
+          "to": "select"
+        },
+        "point": [
+          1158,
+          812
+        ],
+        "segmentIndex": 1,
+        "otherSegmentIndex": 0
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[2] id \"edge-312e41295cae35e4d38c\" \"identity\" -> \"access\" crosses edges[6] id \"edge-9c379e23966cd54890c3\" \"select\" -> \"dashboard\" at [1148, 1063.5] (segments 1 and 2) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 2,
+        "id": "edge-312e41295cae35e4d38c",
+        "from": "identity",
+        "to": "access"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 6,
+          "id": "edge-9c379e23966cd54890c3",
+          "from": "select",
+          "to": "dashboard"
+        },
+        "point": [
+          1148,
+          1063.5
+        ],
+        "segmentIndex": 1,
+        "otherSegmentIndex": 2
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[3] id \"edge-76298ee21d45f8ece310\" \"identity\" -> \"email_confirm\" crosses edges[11] id \"edge-9008270df2af660ce95a\" \"work\" -> \"records\" at [1138, 1738.5] (segments 0 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 3,
+        "id": "edge-76298ee21d45f8ece310",
+        "from": "identity",
+        "to": "email_confirm"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 11,
+          "id": "edge-9008270df2af660ce95a",
+          "from": "work",
+          "to": "records"
+        },
+        "point": [
+          1138,
+          1738.5
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[4] id \"edge-b9cf5959ed3e58c4a876\" \"email_confirm\" -> \"auth\" crosses edges[8] id \"edge-5d19b6b26cf55b98da23\" \"dashboard\" -> \"setup\" at [235, 673] (segments 2 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 4,
+        "id": "edge-b9cf5959ed3e58c4a876",
+        "from": "email_confirm",
+        "to": "auth"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 8,
+          "id": "edge-5d19b6b26cf55b98da23",
+          "from": "dashboard",
+          "to": "setup"
+        },
+        "point": [
+          235,
+          673
+        ],
+        "segmentIndex": 2,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[5] id \"edge-c31669acbf18818f8cc7\" \"access\" -> \"select\" crosses edges[17] id \"edge-cdfd6ac60047abd35dc2\" \"auth\" -> \"auth_error\" at [1168, 812] (segments 0 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 5,
+        "id": "edge-c31669acbf18818f8cc7",
+        "from": "access",
+        "to": "select"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 17,
+          "id": "edge-cdfd6ac60047abd35dc2",
+          "from": "auth",
+          "to": "auth_error"
+        },
+        "point": [
+          1168,
+          812
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[6] id \"edge-9c379e23966cd54890c3\" \"select\" -> \"dashboard\" crosses edges[17] id \"edge-cdfd6ac60047abd35dc2\" \"auth\" -> \"auth_error\" at [1168, 1063.5] (segments 2 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 6,
+        "id": "edge-9c379e23966cd54890c3",
+        "from": "select",
+        "to": "dashboard"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 17,
+          "id": "edge-cdfd6ac60047abd35dc2",
+          "from": "auth",
+          "to": "auth_error"
+        },
+        "point": [
+          1168,
+          1063.5
+        ],
+        "segmentIndex": 2,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[8] id \"edge-5d19b6b26cf55b98da23\" \"dashboard\" -> \"setup\" crosses edges[18] id \"edge-f4c2a1d7455171a6aac4\" \"access\" -> \"access_error\" at [235, 865] (segments 1 and 0) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 8,
+        "id": "edge-5d19b6b26cf55b98da23",
+        "from": "dashboard",
+        "to": "setup"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 18,
+          "id": "edge-f4c2a1d7455171a6aac4",
+          "from": "access",
+          "to": "access_error"
+        },
+        "point": [
+          235,
+          865
+        ],
+        "segmentIndex": 1,
+        "otherSegmentIndex": 0
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 26,
+    "shown": 8,
+    "truncated": true,
+    "omittedByCode": {
+      "composition/proper-crossing": 18
+    }
+  },
+  "evidence": {
+    "receipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-oW3Vba\\workflow.finalize.json",
+    "summaryReceipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-oW3Vba\\workflow.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-31T01:46:37.234Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 40030,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-oW3Vba\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

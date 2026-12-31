@@ -1,0 +1,366 @@
+{
+  "session": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\session-2b1037311dcd531b6314813ebd71301ad6397a131109ac5ef0ac72af89fdef43.json",
+  "coverage": [
+    {
+      "id": "Q1",
+      "text": "Diagram the application's complete user and data flow. Cover public entry and authentication"
+    },
+    {
+      "id": "Q2",
+      "text": "workspace selection and access guards"
+    },
+    {
+      "id": "Q3",
+      "text": "core dashboard/client/proforma document operations"
+    },
+    {
+      "id": "Q4",
+      "text": "team administration"
+    },
+    {
+      "id": "Q5",
+      "text": "platform-admin suspension"
+    },
+    {
+      "id": "Q6",
+      "text": "Supabase persistence"
+    },
+    {
+      "id": "Q7",
+      "text": "and significant failure paths. Base all steps on source evidence and identify optional or legacy modules separately."
+    }
+  ],
+  "patch": {
+    "meta": {
+      "title": "Team invitations and access flow"
+    },
+    "lanes": [
+      {
+        "id": "people",
+        "label": "Owner or manager"
+      },
+      {
+        "id": "app",
+        "label": "Kito"
+      },
+      {
+        "id": "data",
+        "label": "Supabase"
+      },
+      {
+        "id": "EX",
+        "label": "Rejected or failed",
+        "variant": "exception"
+      }
+    ],
+    "mainPath": [
+      "team",
+      "guard",
+      "invite",
+      "route",
+      "store"
+    ],
+    "nodes": [
+      {
+        "id": "team",
+        "lane": "app",
+        "col": 0,
+        "type": "frontend",
+        "icon": "person",
+        "label": "Open team settings",
+        "sublabel": "Owners and managers",
+        "sources": [
+          "E4:10-21"
+        ]
+      },
+      {
+        "id": "guard",
+        "lane": "app",
+        "col": 1,
+        "type": "backend",
+        "icon": "lock",
+        "label": "Check role and office",
+        "sublabel": "Owner or manager scope",
+        "sources": [
+          "E4:10-19",
+          "E6:8-22"
+        ]
+      },
+      {
+        "id": "invite",
+        "lane": "people",
+        "col": 2,
+        "type": "frontend",
+        "icon": "mail",
+        "label": "Create invitation",
+        "sublabel": "Email, role and office",
+        "sources": [
+          "E29:6-24"
+        ]
+      },
+      {
+        "id": "route",
+        "lane": "app",
+        "col": 3,
+        "type": "backend",
+        "icon": "gateway",
+        "label": "Validate invitation",
+        "sublabel": "Owner-only manager invites",
+        "sources": [
+          "E6:17-35"
+        ]
+      },
+      {
+        "id": "store",
+        "lane": "data",
+        "col": 4,
+        "type": "database",
+        "icon": "database",
+        "label": "Create invitation record",
+        "sublabel": "Hashed token and expiry",
+        "sources": [
+          "E6:23-39"
+        ]
+      },
+      {
+        "id": "email",
+        "lane": "data",
+        "col": 5,
+        "type": "external",
+        "icon": "mail",
+        "label": "Supabase Auth invite",
+        "sublabel": "Optional account invitation email",
+        "sources": [
+          "E6:41-53"
+        ]
+      },
+      {
+        "id": "members",
+        "lane": "people",
+        "col": 4,
+        "type": "frontend",
+        "icon": "edit",
+        "label": "Change member role or office",
+        "sublabel": "Remove member when needed",
+        "sources": [
+          "E24:10-33"
+        ]
+      },
+      {
+        "id": "member_api",
+        "lane": "app",
+        "col": 5,
+        "type": "backend",
+        "icon": "server",
+        "label": "Apply member change",
+        "sublabel": "Role and office RPCs",
+        "sources": [
+          "E17:7-32"
+        ]
+      },
+      {
+        "id": "denied",
+        "lane": "EX",
+        "col": 2,
+        "type": "security",
+        "icon": "failure",
+        "label": "Invite rejected",
+        "sublabel": "Role, email or office guard",
+        "sources": [
+          "E6:10-22"
+        ]
+      },
+      {
+        "id": "write_failed",
+        "lane": "EX",
+        "col": 4,
+        "type": "security",
+        "icon": "failure",
+        "label": "Invitation write failed",
+        "sublabel": "Return database error",
+        "sources": [
+          "E6:32-40"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "team",
+        "to": "guard",
+        "label": "Load team tools",
+        "variant": "emphasis",
+        "citations": [
+          "E4:10-21"
+        ]
+      },
+      {
+        "from": "guard",
+        "to": "invite",
+        "label": "Manager access",
+        "variant": "emphasis",
+        "citations": [
+          "E4:12-16"
+        ]
+      },
+      {
+        "from": "invite",
+        "to": "route",
+        "label": "Submit invitation",
+        "variant": "emphasis",
+        "citations": [
+          "E29:14-20"
+        ]
+      },
+      {
+        "from": "route",
+        "to": "store",
+        "label": "Create token record",
+        "variant": "emphasis",
+        "citations": [
+          "E6:23-31"
+        ]
+      },
+      {
+        "from": "store",
+        "to": "email",
+        "label": "Invite new auth account",
+        "role": "branch",
+        "citations": [
+          "E6:37-53"
+        ]
+      },
+      {
+        "from": "team",
+        "to": "members",
+        "label": "Open member controls",
+        "role": "branch",
+        "citations": [
+          "E4:23-28"
+        ]
+      },
+      {
+        "from": "members",
+        "to": "member_api",
+        "label": "Change role, office or membership",
+        "variant": "emphasis",
+        "citations": [
+          "E24:10-33"
+        ]
+      },
+      {
+        "from": "member_api",
+        "to": "store",
+        "label": "Update or remove member",
+        "role": "branch",
+        "citations": [
+          "E17:25-43"
+        ]
+      },
+      {
+        "from": "route",
+        "to": "denied",
+        "label": "Invalid role, email or office",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E6:17-22"
+        ]
+      },
+      {
+        "from": "store",
+        "to": "write_failed",
+        "label": "RPC error or missing expiry",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E6:32-40"
+        ]
+      }
+    ],
+    "coverage": {
+      "Q1": {
+        "excluded": "Authentication is covered in flow-auth-workspace.html"
+      },
+      "Q2": {
+        "excluded": "Workspace setup is covered in flow-auth-workspace.html"
+      },
+      "Q3": {
+        "excluded": "Proforma work is covered in flow-proforma.html"
+      },
+      "Q4": [
+        "team",
+        "guard",
+        "invite",
+        "route",
+        "store",
+        "email",
+        "members",
+        "member_api",
+        "denied",
+        "write_failed"
+      ],
+      "Q5": {
+        "excluded": "Platform administration is not in this team flow"
+      },
+      "Q6": {
+        "excluded": "Team persistence only"
+      },
+      "Q7": [
+        "denied",
+        "write_failed"
+      ]
+    }
+  },
+  "briefCoverage": [
+    {
+      "id": "Q1",
+      "status": "excluded",
+      "reason": "Authentication is covered in flow-auth-workspace.html"
+    },
+    {
+      "id": "Q2",
+      "status": "excluded",
+      "reason": "Workspace setup is covered in flow-auth-workspace.html"
+    },
+    {
+      "id": "Q3",
+      "status": "excluded",
+      "reason": "Proforma work is covered in flow-proforma.html"
+    },
+    {
+      "id": "Q4",
+      "status": "answered",
+      "items": [
+        "team",
+        "guard",
+        "invite",
+        "route",
+        "store",
+        "email",
+        "members",
+        "member_api",
+        "denied",
+        "write_failed"
+      ]
+    },
+    {
+      "id": "Q5",
+      "status": "excluded",
+      "reason": "Platform administration is not in this team flow"
+    },
+    {
+      "id": "Q6",
+      "status": "excluded",
+      "reason": "Team persistence only"
+    },
+    {
+      "id": "Q7",
+      "status": "answered",
+      "items": [
+        "denied",
+        "write_failed"
+      ]
+    }
+  ],
+  "omitted": []
+}

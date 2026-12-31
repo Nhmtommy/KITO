@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\architecture-bnGiD1\\build-HJDmao\\candidate.json",
+    "sha256": "e55ebd34ef758e73445162dba6f40c425bb9ecb50fbcb2cc76bf95b9ba43f8f2",
+    "bytes": 13185
+  },
+  "artifact": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\architecture-bnGiD1\\build-HJDmao\\architecture.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "architecture/component-sublabel-overflow",
+      "severity": "error",
+      "message": "Sublabel \"Business, customer, proforma and team actions\" needs ~165px at the 6px legible minimum, but component \"api\" provides 156px — shorten the sublabel or widen size.",
+      "subject": {
+        "diagramType": "architecture",
+        "nodeId": "api"
+      },
+      "evidence": {
+        "text": "Business, customer, proforma and team actions",
+        "minimumFontPx": 6,
+        "requiredWidthPx": 165,
+        "availableWidthPx": 156
+      },
+      "supportedFixes": [
+        "shorten component \"api\" sublabel \"Business, customer, proforma and team actions\" while preserving its meaning",
+        "or widen component \"api\" so the sublabel keeps at least 165px of text width at the 6px legible minimum"
+      ]
+    },
+    {
+      "code": "layout/boundary-encloses-non-member",
+      "severity": "error",
+      "message": "Component \"pdf\" is not wrapped by boundary \"Supabase services\" but sits inside its frame — move it outside the frame, place the wrapped members in one compact axis-aligned cluster (no empty bay for a non-member), or add it to wraps only when it truly belongs there.",
+      "subject": {
+        "diagramType": "architecture",
+        "boundary": {
+          "kind": "region",
+          "label": "Supabase services",
+          "wraps": [
+            "auth",
+            "db"
+          ]
+        },
+        "component": "pdf",
+        "path": "/boundaries/1"
+      },
+      "evidence": {
+        "bounds": {
+          "x": 728,
+          "y": 38,
+          "width": 632,
+          "height": 352
+        },
+        "component": {
+          "id": "pdf",
+          "type": "frontend",
+          "label": "Proforma PDF and print",
+          "x": 1114,
+          "y": 64,
+          "width": 228,
+          "height": 80,
+          "row": 0,
+          "col": 3
+        }
+      },
+      "supportedFixes": [
+        "move \"pdf\" outside the boundary frame",
+        "reposition the wrapped members into one compact axis-aligned cluster (no empty bay) that leaves non-members outside"
+      ]
+    },
+    {
+      "code": "architecture/connection-label-overlap",
+      "severity": "error",
+      "message": "Label \"Load pages and submit actions\" overlaps component \"browser\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [248, 297, 181, 22]\n  component \"browser\" rect: [40, 292, 228, 80]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 0,
+        "id": "edge-7ff0da474333cb44a4b4",
+        "from": "browser",
+        "to": "next",
+        "path": "/connections/0"
+      },
+      "evidence": {
+        "labelRect": {
+          "x": 247.5,
+          "y": 297,
+          "width": 181,
+          "height": 22
+        },
+        "obstacle": {
+          "id": "browser",
+          "type": "frontend",
+          "label": "Kito browser experience",
+          "x": 40,
+          "y": 292,
+          "width": 228,
+          "height": 80,
+          "row": 1,
+          "col": 0
+        }
+      }
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"Load pages and submit actions\" on connections[0] id \"edge-7ff0da474333cb44a4b4\" \"browser\" -> \"next\" label \"Load pages and submit actions\" is 0px from connections[5] id \"edge-021a25569236150fc837\" \"browser\" -> \"api\" label \"Call protected route handlers\" segment 0 [268, 310] -> [330, 310] (label rect [248, 297, 181, 22]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 0,
+        "id": "edge-7ff0da474333cb44a4b4",
+        "from": "browser",
+        "to": "next"
+      },
+      "evidence": {
+        "label": "Load pages and submit actions",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 5,
+          "id": "edge-021a25569236150fc837",
+          "from": "browser",
+          "to": "api"
+        },
+        "segmentIndex": 0,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "from": "browser",
+            "to": "next",
+            "label": "Load pages and submit actions",
+            "variant": "emphasis",
+            "citations": [
+              {
+                "path": "my-app/app/components/app-shell.tsx",
+                "line": 32,
+                "end_line": 54
+              }
+            ],
+            "id": "edge-7ff0da474333cb44a4b4"
+          },
+          "relationIndex": 0,
+          "label": "Load pages and submit actions",
+          "x": 247.5,
+          "y": 297,
+          "width": 181,
+          "height": 22,
+          "lx": 338,
+          "ly": 311,
+          "parts": null
+        },
+        "from": [
+          268,
+          310
+        ],
+        "to": [
+          330,
+          310
+        ]
+      },
+      "supportedFixes": [
+        "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    },
+    {
+      "code": "layout/boundary-encloses-non-member",
+      "severity": "error",
+      "message": "Component \"api\" is not wrapped by boundary \"Supabase services\" but sits inside its frame — move it outside the frame, place the wrapped members in one compact axis-aligned cluster (no empty bay for a non-member), or add it to wraps only when it truly belongs there.",
+      "subject": {
+        "diagramType": "architecture",
+        "boundary": {
+          "kind": "region",
+          "label": "Supabase services",
+          "wraps": [
+            "auth",
+            "db"
+          ]
+        },
+        "component": "api",
+        "path": "/boundaries/1"
+      },
+      "evidence": {
+        "bounds": {
+          "x": 728,
+          "y": 38,
+          "width": 632,
+          "height": 352
+        },
+        "component": {
+          "id": "api",
+          "type": "backend",
+          "label": "Kito API routes",
+          "x": 746,
+          "y": 292,
+          "width": 228,
+          "height": 80,
+          "row": 1,
+          "col": 2
+        }
+      },
+      "supportedFixes": [
+        "move \"api\" outside the boundary frame",
+        "reposition the wrapped members into one compact axis-aligned cluster (no empty bay) that leaves non-members outside"
+      ]
+    },
+    {
+      "code": "architecture/connection-label-overlap",
+      "severity": "error",
+      "message": "Label \"Read and write tenant records\" overlaps component \"api\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [954, 297, 181, 22]\n  component \"api\" rect: [746, 292, 228, 80]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 7,
+        "id": "edge-5327bc60cb2ee1ef4ec0",
+        "from": "api",
+        "to": "db",
+        "path": "/connections/7"
+      },
+      "evidence": {
+        "labelRect": {
+          "x": 953.5,
+          "y": 297,
+          "width": 181,
+          "height": 22
+        },
+        "obstacle": {
+          "id": "api",
+          "type": "backend",
+          "label": "Kito API routes",
+          "x": 746,
+          "y": 292,
+          "width": 228,
+          "height": 80,
+          "row": 1,
+          "col": 2
+        }
+      }
+    },
+    {
+      "code": "architecture/connection-label-overlap",
+      "severity": "error",
+      "message": "Label \"Render workspace and proforma views\" overlaps component \"browser\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [231, 319, 214, 22]\n  component \"browser\" rect: [40, 292, 228, 80]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 9,
+        "id": "edge-cd3e95e064a085d02389",
+        "from": "next",
+        "to": "browser",
+        "path": "/connections/9"
+      },
+      "evidence": {
+        "labelRect": {
+          "x": 231,
+          "y": 319,
+          "width": 214,
+          "height": 22
+        },
+        "obstacle": {
+          "id": "browser",
+          "type": "frontend",
+          "label": "Kito browser experience",
+          "x": 40,
+          "y": 292,
+          "width": 228,
+          "height": 80,
+          "row": 1,
+          "col": 0
+        }
+      }
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"Resolve current tenant and office\" on connections[3] id \"edge-1eaa93f51f63353dbdca\" \"next\" -> \"workspace\" label \"Resolve current tenant and office\" is 2px from connections[6] id \"edge-fc32e0c7ea04cac56ca0\" \"api\" -> \"workspace\" label \"Verify signed-in user and role\" segment 1 [860, 438] -> [522, 438] (label rect [410, 414, 203, 22]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 3,
+        "id": "edge-1eaa93f51f63353dbdca",
+        "from": "next",
+        "to": "workspace"
+      },
+      "evidence": {
+        "label": "Resolve current tenant and office",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 6,
+          "id": "edge-fc32e0c7ea04cac56ca0",
+          "from": "api",
+          "to": "workspace"
+        },
+        "segmentIndex": 1,
+        "clearancePx": 2,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "from": "next",
+            "to": "workspace",
+            "label": "Resolve current tenant and office",
+            "variant": "emphasis",
+            "citations": [
+              {
+                "path": "my-app/lib/business.ts",
+                "line": 72,
+                "end_line": 100
+              }
+            ],
+            "id": "edge-1eaa93f51f63353dbdca"
+          },
+          "relationIndex": 3,
+          "label": "Resolve current tenant and office",
+          "x": 409.5,
+          "y": 414,
+          "width": 203,
+          "height": 22,
+          "lx": 511,
+          "ly": 428,
+          "parts": null
+        },
+        "from": [
+          860,
+          438
+        ],
+        "to": [
+          522,
+          438
+        ]
+      },
+      "supportedFixes": [
+        "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 13,
+    "shown": 8,
+    "truncated": true,
+    "omittedByCode": {
+      "architecture/connection-label-overlap": 3,
+      "composition/label-route-clearance": 2
+    }
+  },
+  "evidence": {
+    "receipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\architecture-bnGiD1\\build-HJDmao\\architecture.finalize.json",
+    "summaryReceipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\architecture-bnGiD1\\build-HJDmao\\architecture.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-31T01:46:37.234Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7557,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\architecture-bnGiD1\\build-HJDmao\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

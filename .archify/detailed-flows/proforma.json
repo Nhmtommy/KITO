@@ -1,0 +1,28 @@
+{
+  "meta":{"title":"Customer and proforma flow"},
+  "lanes":[{"id":"people","label":"User"},{"id":"app","label":"Kito"},{"id":"data","label":"Supabase"},{"id":"EX","label":"Rejected or failed","variant":"exception"}],
+  "mainPath":["new_page","form","handler","records","preview","download"],
+  "nodes":[
+    {"id":"new_page","lane":"app","col":0,"type":"backend","icon":"search","label":"Load workspace options","sublabel":"Customers and item library","sources":["E19:10-22"]},
+    {"id":"form","lane":"people","col":1,"type":"frontend","icon":"edit","label":"Prepare proforma","sublabel":"Customer, items, VAT and vehicle","sources":["E5:25-45","E5:56-67"]},
+    {"id":"handler","lane":"app","col":2,"type":"backend","icon":"gateway","label":"Validate and save","sublabel":"Create or update API route","sources":["E15:17-47","E16:18-50"]},
+    {"id":"records","lane":"data","col":3,"type":"database","icon":"database","label":"Save tenant records","sublabel":"Items, document and lines","sources":["E15:51-79","E16:60-83"]},
+    {"id":"preview","lane":"people","col":4,"type":"frontend","icon":"doc","label":"Open proforma preview","sublabel":"Business, customer and line data","sources":["E12:25-55"]},
+    {"id":"download","lane":"people","col":5,"type":"frontend","icon":"download","label":"Download PDF or print","sublabel":"Generated in browser","sources":["E12:74-80","E36:11-27"]},
+    {"id":"confirm","lane":"app","col":5,"type":"backend","icon":"sync","label":"Confirm acceptance","sublabel":"Manager action records date","sources":["E35:12-24"]},
+    {"id":"bad_input","lane":"EX","col":2,"type":"security","icon":"failure","label":"Input rejected","sublabel":"Missing customer or invalid lines","sources":["E15:17-47","E16:18-50"]},
+    {"id":"save_failed","lane":"EX","col":3,"type":"security","icon":"failure","label":"Save failed","sublabel":"Remove newly added library items","sources":["E15:51-78","E16:60-81"]}
+  ],
+  "edges":[
+    {"from":"new_page","to":"form","label":"Provide options","variant":"emphasis","citations":["E19:18-22","E5:25-45"]},
+    {"from":"form","to":"handler","label":"Submit proforma","variant":"emphasis","citations":["E5:56-67"]},
+    {"from":"handler","to":"records","label":"Create or update","variant":"emphasis","citations":["E15:51-79","E16:60-83"]},
+    {"from":"records","to":"preview","label":"Load saved data","variant":"emphasis","citations":["E12:38-55"]},
+    {"from":"preview","to":"download","label":"Export or print","variant":"emphasis","citations":["E12:74-80","E36:11-27"]},
+    {"from":"preview","to":"confirm","label":"Manager confirms","role":"branch","citations":["E12:74-76","E35:12-24"]},
+    {"from":"confirm","to":"records","label":"Record confirmation","role":"branch","citations":["E35:16-20"]},
+    {"from":"handler","to":"bad_input","label":"Invalid request or line","role":"error","variant":"security","citations":["E15:17-47","E16:18-50"]},
+    {"from":"records","to":"save_failed","label":"RPC fails; roll back new items","role":"error","variant":"security","citations":["E15:51-78","E16:60-81"]}
+  ],
+  "coverage":{"Q1":{"excluded":"Authentication and workspace selection are in flow-auth-workspace.html"},"Q2":{"excluded":"Authentication and workspace selection are in flow-auth-workspace.html"},"Q3":["new_page","form","handler","records","preview","download","confirm","bad_input","save_failed"],"Q4":{"excluded":"Team administration is outside this proforma flow"},"Q5":{"excluded":"Platform administration is outside this proforma flow"},"Q6":{"excluded":"Only proforma persistence is shown here"},"Q7":["bad_input","save_failed"]}
+}

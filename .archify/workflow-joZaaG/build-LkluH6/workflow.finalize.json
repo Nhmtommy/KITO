@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "startedAt": "2026-12-31T02:06:49.022Z",
+  "specification": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\candidate.json",
+    "sha256": "5f4e181167b75bf43e5a3fc57e3f77823639979842acd0a306d8012ea64830d7",
+    "bytes": 7738
+  },
+  "artifact": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\workflow.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\candidate.json",
+        "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\workflow.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "22fc17b0-e280-4bc1-99b2-2ab8d350aeec",
+        "stage": "render",
+        "type": "workflow",
+        "input": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\candidate.json",
+        "output": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\workflow.html",
+        "error": "Workflow layout validation failed:\n- Label \"Change member role or office\" (~250px) is wider than component \"members\" (232px) — shorten the label or increase node.width.\n- [composition/proper-crossing] showcase workflow edges[2] id \"edge-6f31f8e6a0eee47be283\" \"invite\" -> \"route\" crosses edges[5] id \"edge-b20c77dbf08fac2f6b81\" \"team\" -> \"members\" at [657, 168] (segments 0 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+        "diagnostics": [
+          {
+            "code": "workflow/node-label-overflow",
+            "severity": "error",
+            "message": "Label \"Change member role or office\" (~250px) is wider than component \"members\" (232px) — shorten the label or increase node.width.",
+            "subject": {
+              "diagramType": "workflow",
+              "node": "members",
+              "path": "/nodes/6/label"
+            },
+            "evidence": {
+              "widthPx": 232,
+              "requiredWidthPx": 250
+            },
+            "supportedFixes": []
+          },
+          {
+            "code": "composition/proper-crossing",
+            "severity": "error",
+            "message": "[composition/proper-crossing] showcase workflow edges[2] id \"edge-6f31f8e6a0eee47be283\" \"invite\" -> \"route\" crosses edges[5] id \"edge-b20c77dbf08fac2f6b81\" \"team\" -> \"members\" at [657, 168] (segments 0 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+            "subject": {
+              "diagramType": "workflow",
+              "collection": "edges",
+              "index": 2,
+              "id": "edge-6f31f8e6a0eee47be283",
+              "from": "invite",
+              "to": "route"
+            },
+            "evidence": {
+              "otherRelationship": {
+                "diagramType": "workflow",
+                "collection": "edges",
+                "index": 5,
+                "id": "edge-b20c77dbf08fac2f6b81",
+                "from": "team",
+                "to": "members"
+              },
+              "point": [
+                657,
+                168
+              ],
+              "segmentIndex": 0,
+              "otherSegmentIndex": 1
+            },
+            "supportedFixes": [
+              "order independent branches consistently across lanes so their edges do not cross"
+            ]
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "workflow/node-label-overflow",
+      "severity": "error",
+      "message": "Label \"Change member role or office\" (~250px) is wider than component \"members\" (232px) — shorten the label or increase node.width.",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "members",
+        "path": "/nodes/6/label"
+      },
+      "evidence": {
+        "widthPx": 232,
+        "requiredWidthPx": 250
+      },
+      "supportedFixes": []
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[2] id \"edge-6f31f8e6a0eee47be283\" \"invite\" -> \"route\" crosses edges[5] id \"edge-b20c77dbf08fac2f6b81\" \"team\" -> \"members\" at [657, 168] (segments 0 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 2,
+        "id": "edge-6f31f8e6a0eee47be283",
+        "from": "invite",
+        "to": "route"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 5,
+          "id": "edge-b20c77dbf08fac2f6b81",
+          "from": "team",
+          "to": "members"
+        },
+        "point": [
+          657,
+          168
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\workflow.finalize.json",
+    "summaryReceipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\workflow.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-31T02:06:52.146Z",
+  "durationMs": 3123,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-31T01:46:37.234Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

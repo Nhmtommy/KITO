@@ -1,0 +1,308 @@
+{
+  "session": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-ov8Jno\\session-4b87a53876d127271a607f231a7153db4cd0112b9b182d97ddaf8f205d63987a.json",
+  "coverage": [
+    {
+      "id": "Q1",
+      "text": "Map the standalone Second Express invoice app from browser request through validation"
+    },
+    {
+      "id": "Q2",
+      "text": "SQLite persistence and returned invoice data"
+    },
+    {
+      "id": "Q3",
+      "text": "including its separate entry point."
+    }
+  ],
+  "patch": {
+    "meta": {
+      "title": "Second standalone Express and SQLite flow"
+    },
+    "lanes": [
+      {
+        "id": "people",
+        "label": "Browser user"
+      },
+      {
+        "id": "app",
+        "label": "Standalone Express app"
+      },
+      {
+        "id": "data",
+        "label": "SQLite"
+      },
+      {
+        "id": "EX",
+        "label": "Rejected or failed",
+        "variant": "exception"
+      }
+    ],
+    "mainPath": [
+      "browser",
+      "express",
+      "route",
+      "transaction",
+      "sqlite",
+      "shape",
+      "reply"
+    ],
+    "nodes": [
+      {
+        "id": "browser",
+        "lane": "people",
+        "col": 0,
+        "type": "frontend",
+        "icon": "globe",
+        "label": "Open invoice app",
+        "sublabel": "Static files and REST client",
+        "sources": [
+          "E5:13-15"
+        ]
+      },
+      {
+        "id": "express",
+        "lane": "app",
+        "col": 0,
+        "type": "backend",
+        "icon": "terminal",
+        "label": "Start Express server",
+        "sublabel": "Separate localhost process",
+        "sources": [
+          "E5:4-15",
+          "E37:303-304",
+          "E26:305"
+        ]
+      },
+      {
+        "id": "route",
+        "lane": "app",
+        "col": 1,
+        "type": "backend",
+        "icon": "gateway",
+        "label": "Handle invoice route",
+        "sublabel": "Create or fetch invoice",
+        "sources": [
+          "E9:129-137",
+          "E11:100-104"
+        ]
+      },
+      {
+        "id": "transaction",
+        "lane": "app",
+        "col": 2,
+        "type": "backend",
+        "icon": "sync",
+        "label": "Normalize and transact",
+        "sublabel": "Number, invoice and line items",
+        "sources": [
+          "E19:107-126",
+          "E28:48-59"
+        ]
+      },
+      {
+        "id": "sqlite",
+        "lane": "data",
+        "col": 3,
+        "type": "database",
+        "icon": "database",
+        "label": "Local SQLite file",
+        "sublabel": "Settings, invoices and items",
+        "sources": [
+          "E5:8-11",
+          "E13:31-57"
+        ]
+      },
+      {
+        "id": "shape",
+        "lane": "app",
+        "col": 4,
+        "type": "backend",
+        "icon": "server",
+        "label": "Assemble invoice response",
+        "sublabel": "Join rows and line items",
+        "sources": [
+          "E12:40-45",
+          "E1:22-38"
+        ]
+      },
+      {
+        "id": "reply",
+        "lane": "people",
+        "col": 5,
+        "type": "frontend",
+        "icon": "doc",
+        "label": "Receive invoice JSON",
+        "sublabel": "Created or requested record",
+        "sources": [
+          "E9:129-137",
+          "E11:100-104"
+        ]
+      },
+      {
+        "id": "invalid_status",
+        "lane": "EX",
+        "col": 2,
+        "type": "security",
+        "icon": "failure",
+        "label": "Invalid status",
+        "sublabel": "Return 400 response",
+        "sources": [
+          "E8:183-190"
+        ]
+      },
+      {
+        "id": "failed_write",
+        "lane": "EX",
+        "col": 3,
+        "type": "security",
+        "icon": "failure",
+        "label": "Database operation failed",
+        "sublabel": "Return server error",
+        "sources": [
+          "E9:129-137",
+          "E10:161-169"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "browser",
+        "to": "express",
+        "label": "HTTP request",
+        "variant": "emphasis",
+        "citations": [
+          "E5:13-15",
+          "E37:303-304",
+          "E26:305"
+        ]
+      },
+      {
+        "from": "express",
+        "to": "route",
+        "label": "Match route",
+        "variant": "emphasis",
+        "citations": [
+          "E9:129-137",
+          "E11:100-104"
+        ]
+      },
+      {
+        "from": "route",
+        "to": "transaction",
+        "label": "Create request",
+        "variant": "emphasis",
+        "citations": [
+          "E9:129-132",
+          "E19:107-126"
+        ]
+      },
+      {
+        "from": "transaction",
+        "to": "sqlite",
+        "label": "Write invoice and items",
+        "variant": "emphasis",
+        "citations": [
+          "E19:114-125",
+          "E13:45-52"
+        ]
+      },
+      {
+        "from": "sqlite",
+        "to": "shape",
+        "label": "Read invoice and items",
+        "citations": [
+          "E12:40-45"
+        ]
+      },
+      {
+        "from": "shape",
+        "to": "reply",
+        "label": "Return JSON",
+        "variant": "emphasis",
+        "citations": [
+          "E1:22-38",
+          "E11:100-104"
+        ]
+      },
+      {
+        "from": "route",
+        "to": "invalid_status",
+        "label": "Status outside allowed set",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E8:183-188"
+        ]
+      },
+      {
+        "from": "transaction",
+        "to": "failed_write",
+        "label": "SQLite exception",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E9:129-137",
+          "E10:161-169"
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "dot": "amber",
+        "title": "Separate local app",
+        "items": [
+          "This Express app serves its own static files and listens on PORT, defaulting to 3000. It has no authentication or user accounts. The inspected code shows no link to the Next.js/Supabase app."
+        ]
+      }
+    ],
+    "coverage": {
+      "Q1": [
+        "browser",
+        "express",
+        "route",
+        "transaction"
+      ],
+      "Q2": [
+        "sqlite",
+        "shape",
+        "reply"
+      ],
+      "Q3": [
+        "express",
+        "invalid_status",
+        "failed_write"
+      ]
+    }
+  },
+  "briefCoverage": [
+    {
+      "id": "Q1",
+      "status": "answered",
+      "items": [
+        "browser",
+        "express",
+        "route",
+        "transaction"
+      ]
+    },
+    {
+      "id": "Q2",
+      "status": "answered",
+      "items": [
+        "sqlite",
+        "shape",
+        "reply"
+      ]
+    },
+    {
+      "id": "Q3",
+      "status": "answered",
+      "items": [
+        "express",
+        "invalid_status",
+        "failed_write"
+      ]
+    }
+  ],
+  "omitted": []
+}
