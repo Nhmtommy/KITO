@@ -1,0 +1,497 @@
+{
+  "meta": {
+    "repository": {
+      "url": "https://github.com/Nhmtommy/KITO",
+      "revision": "7821791a7b1d15519224121cdaba04fdd6a35354"
+    },
+    "locale": "en",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "title": "Kito project architecture and flows"
+  },
+  "components": [
+    {
+      "id": "legacy",
+      "type": "backend",
+      "icon": "terminal",
+      "label": "Second: standalone Express app",
+      "sublabel": "Optional local invoice app",
+      "row": 0,
+      "col": 0,
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 1,
+          "end_line": 15
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 303,
+          "end_line": 305
+        }
+      ]
+    },
+    {
+      "id": "sqlite",
+      "type": "database",
+      "icon": "database",
+      "label": "Local SQLite",
+      "sublabel": "Invoices, lines and settings",
+      "row": 0,
+      "col": 1,
+      "sources": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 8,
+          "end_line": 11
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 40,
+          "end_line": 45
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "cloud",
+      "icon": "key",
+      "label": "Supabase Auth",
+      "sublabel": "Email/password and callbacks",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 36,
+          "end_line": 54
+        },
+        {
+          "path": "my-app/app/auth/callback/route.ts",
+          "line": 13,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "pdf",
+      "type": "frontend",
+      "icon": "download",
+      "label": "Proforma PDF and print",
+      "sublabel": "Built in the user's browser",
+      "row": 0,
+      "col": 3,
+      "sources": [
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 58,
+          "end_line": 80
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "type": "frontend",
+      "icon": "globe",
+      "label": "Kito browser experience",
+      "sublabel": "Landing, auth and workspace pages",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 63,
+          "end_line": 79
+        },
+        {
+          "path": "my-app/app/components/app-shell.tsx",
+          "line": 32,
+          "end_line": 54
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "type": "backend",
+      "icon": "server",
+      "label": "Next.js server",
+      "sublabel": "App Router pages and session cookies",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        {
+          "path": "my-app/lib/supabase/server.ts",
+          "line": 20,
+          "end_line": 37
+        },
+        {
+          "path": "my-app/lib/supabase/server.ts",
+          "line": 14,
+          "end_line": 18
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "icon": "gateway",
+      "label": "Kito API routes",
+      "sublabel": "Tenant and team routes",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 8,
+          "end_line": 32
+        },
+        {
+          "path": "my-app/app/api/team/invitations/route.ts",
+          "line": 8,
+          "end_line": 31
+        },
+        {
+          "path": "my-app/app/api/business/route.ts",
+          "line": 5,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "icon": "database",
+      "label": "Supabase tenant data",
+      "sublabel": "Postgres tables, RPCs and logo storage",
+      "row": 1,
+      "col": 3,
+      "sources": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 35,
+          "end_line": 69
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 52,
+          "end_line": 83
+        },
+        {
+          "path": "my-app/app/api/business/logo/route.ts",
+          "line": 21,
+          "end_line": 43
+        }
+      ]
+    },
+    {
+      "id": "pwa",
+      "type": "backend",
+      "icon": "sync",
+      "label": "PWA service worker",
+      "sublabel": "Production-only optional registration",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        {
+          "path": "my-app/app/components/pwa-runtime.tsx",
+          "line": 15,
+          "end_line": 20
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "type": "backend",
+      "icon": "lock",
+      "label": "Workspace access resolver",
+      "sublabel": "Membership, role and office scope",
+      "row": 2,
+      "col": 1,
+      "sources": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 35,
+          "end_line": 69
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 72,
+          "end_line": 100
+        },
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 13,
+          "end_line": 21
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "type": "backend",
+      "icon": "security",
+      "label": "Platform administration",
+      "sublabel": "Protected admin view and suspension checks",
+      "row": 2,
+      "col": 2,
+      "sources": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 9,
+          "end_line": 22
+        },
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 14,
+          "end_line": 27
+        }
+      ]
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "citations": [
+        {
+          "path": "my-app/app/components/app-shell.tsx",
+          "line": 32,
+          "end_line": 54
+        }
+      ],
+      "variant": "emphasis",
+      "from": "browser",
+      "label": "Pages",
+      "to": "next",
+      "id": "edge-6ec83fa3f8d42ec0e3c8"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 36,
+          "end_line": 54
+        }
+      ],
+      "variant": "emphasis",
+      "from": "browser",
+      "label": "Sign in",
+      "to": "auth",
+      "id": "edge-20eaf3a6854c5615d9ea"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/app/auth/callback/route.ts",
+          "line": 19,
+          "end_line": 27
+        }
+      ],
+      "from": "auth",
+      "label": "Callback",
+      "to": "next",
+      "id": "edge-ec8bfa987a34a9a74ef7"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 72,
+          "end_line": 100
+        }
+      ],
+      "variant": "emphasis",
+      "from": "next",
+      "label": "Resolve access",
+      "to": "workspace",
+      "id": "edge-75e6c82fc4e8e6c66ac3"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 45,
+          "end_line": 69
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 78,
+          "end_line": 94
+        }
+      ],
+      "variant": "emphasis",
+      "from": "workspace",
+      "label": "Membership read",
+      "to": "db",
+      "id": "edge-4e4cca1c1c23fe0325d7"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/app/api/team/invitations/route.ts",
+          "line": 8,
+          "end_line": 22
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 8,
+          "end_line": 24
+        }
+      ],
+      "variant": "emphasis",
+      "from": "browser",
+      "label": "API",
+      "to": "api",
+      "id": "edge-6cf0bf9ce3a06c80daea"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/app/api/team/invitations/route.ts",
+          "line": 8,
+          "end_line": 22
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 8,
+          "end_line": 32
+        }
+      ],
+      "to": "db",
+      "variant": "emphasis",
+      "from": "api",
+      "label": "Tenant I/O",
+      "detail": "Handlers verify authentication, workspace role and request fields before tenant writes. Proforma creation rolls back newly inserted library items if its RPC fails.",
+      "id": "edge-5b0349acc763d6e72e96"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 72,
+          "end_line": 100
+        },
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 38,
+          "end_line": 55
+        }
+      ],
+      "from": "db",
+      "label": "Page data",
+      "to": "next",
+      "id": "edge-c576e326fe905916db2c"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 58,
+          "end_line": 80
+        }
+      ],
+      "from": "browser",
+      "label": "PDF data",
+      "to": "pdf",
+      "id": "edge-47946202b93724655de2"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 9,
+          "end_line": 14
+        }
+      ],
+      "from": "browser",
+      "label": "Admin route",
+      "to": "admin",
+      "id": "edge-2e6ff7fc363a9afb07a0"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 14,
+          "end_line": 22
+        },
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 14,
+          "end_line": 27
+        }
+      ],
+      "variant": "security",
+      "from": "admin",
+      "label": "Admin queries",
+      "to": "db",
+      "id": "edge-e861e134cdec7aabb2ff"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/app/components/pwa-runtime.tsx",
+          "line": 15,
+          "end_line": 20
+        }
+      ],
+      "variant": "dashed",
+      "from": "next",
+      "label": "Register",
+      "to": "pwa",
+      "id": "edge-5d1a092a66adb5c07657"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 13,
+          "end_line": 15
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 303,
+          "end_line": 305
+        }
+      ],
+      "variant": "dashed",
+      "from": "browser",
+      "label": "Legacy app",
+      "to": "legacy",
+      "id": "edge-68d56f1ba6cf3937df48"
+    },
+    {
+      "citations": [
+        {
+          "path": "my-app/Second/server.js",
+          "line": 40,
+          "end_line": 45
+        },
+        {
+          "path": "my-app/Second/server.js",
+          "line": 8,
+          "end_line": 11
+        }
+      ],
+      "variant": "emphasis",
+      "from": "legacy",
+      "label": "SQLite I/O",
+      "to": "sqlite",
+      "id": "edge-1a011ea7abace47af86f"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Access and failure boundaries",
+      "items": [
+        "Kito resolves company membership and office scope before tenant operations. Its customer and proforma handlers check authentication, role and input before writes. Proforma creation removes newly saved item-library rows if the document RPC fails.",
+        "The Second folder is a separate local Express/SQLite app with its own invoice routes. The inspected source shows no runtime connection from it to the Next.js/Supabase application.",
+        "Logo upload writes to Supabase Storage and then updates the business row. If that row update fails, the new object is removed."
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "grid"
+  }
+}

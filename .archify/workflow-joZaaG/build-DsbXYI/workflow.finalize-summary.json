@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-DsbXYI\\candidate.json",
+    "sha256": "71283ce1c3eb88740738378d9e06c4ac1d43458074ec85d30b808665f9562f39",
+    "bytes": 6172
+  },
+  "artifact": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-DsbXYI\\workflow.html",
+    "sha256": "e4048a9143dd932ef844bb70622f98be7220000e86bb82b3ebf85e9bb2bfd1a8",
+    "bytes": 878319
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-DsbXYI\\workflow.finalize.json",
+    "summaryReceipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-DsbXYI\\workflow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-DsbXYI\\workflow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "7821791a7b1d15519224121cdaba04fdd6a35354",
+    "count": 17
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-31T01:46:37.234Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 13381,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2b694826-515b-4e5c-a60a-aaf8fbce0710",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-Tq20yp\\candidate.json",
+  "output": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-Tq20yp\\workflow.html",
+  "specification": {
+    "sha256": "ff85176bd1dff56be8bc904d0231e741fb6654e7fcad788ce65428891e56caee",
+    "bytes": 9961
+  },
+  "artifact": {
+    "sha256": "d960fa48a1b1520eec156fea74366abc1cca0d99daa88a3ae6c5d27b5e5b33f0",
+    "bytes": 891972
+  }
+}

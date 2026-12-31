@@ -1,0 +1,651 @@
+{
+  "session": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\session-2b1037311dcd531b6314813ebd71301ad6397a131109ac5ef0ac72af89fdef43.json",
+  "coverage": [
+    {
+      "id": "Q1",
+      "text": "Diagram the application's complete user and data flow. Cover public entry and authentication"
+    },
+    {
+      "id": "Q2",
+      "text": "workspace selection and access guards"
+    },
+    {
+      "id": "Q3",
+      "text": "core dashboard/client/proforma document operations"
+    },
+    {
+      "id": "Q4",
+      "text": "team administration"
+    },
+    {
+      "id": "Q5",
+      "text": "platform-admin suspension"
+    },
+    {
+      "id": "Q6",
+      "text": "Supabase persistence"
+    },
+    {
+      "id": "Q7",
+      "text": "and significant failure paths. Base all steps on source evidence and identify optional or legacy modules separately."
+    }
+  ],
+  "patch": {
+    "meta": {
+      "title": "Kito application flow"
+    },
+    "lanes": [
+      {
+        "id": "people",
+        "label": "People"
+      },
+      {
+        "id": "app",
+        "label": "Kito application"
+      },
+      {
+        "id": "supabase",
+        "label": "Supabase"
+      },
+      {
+        "id": "admin",
+        "label": "Platform administration"
+      },
+      {
+        "id": "EX",
+        "label": "Rejected or failed",
+        "variant": "exception"
+      }
+    ],
+    "mainPath": [
+      "entry",
+      "auth",
+      "identity",
+      "access",
+      "dashboard",
+      "work",
+      "records",
+      "preview"
+    ],
+    "nodes": [
+      {
+        "id": "entry",
+        "lane": "people",
+        "col": 0,
+        "type": "frontend",
+        "icon": "globe",
+        "label": "Open Kito",
+        "sublabel": "Landing, login or signup",
+        "sources": [
+          "E26:4-18",
+          "E26:190-195"
+        ]
+      },
+      {
+        "id": "auth",
+        "lane": "app",
+        "col": 0,
+        "type": "frontend",
+        "icon": "key",
+        "label": "Authenticate",
+        "sublabel": "Email and password",
+        "sources": [
+          "E13:30-55"
+        ]
+      },
+      {
+        "id": "identity",
+        "lane": "supabase",
+        "col": 1,
+        "type": "external",
+        "icon": "cloud",
+        "label": "Supabase Auth",
+        "sublabel": "Sign in or create account",
+        "sources": [
+          "E13:36-54"
+        ]
+      },
+      {
+        "id": "access",
+        "lane": "app",
+        "col": 1,
+        "type": "backend",
+        "icon": "lock",
+        "label": "Resolve workspace access",
+        "sublabel": "Membership, role and office",
+        "sources": [
+          "E18:35-69",
+          "E18:72-100"
+        ]
+      },
+      {
+        "id": "select",
+        "lane": "app",
+        "col": 2,
+        "type": "backend",
+        "icon": "filter",
+        "label": "Select company and office",
+        "sublabel": "Verify membership before cookies",
+        "sources": [
+          "E33:5-21",
+          "E18:75-94"
+        ]
+      },
+      {
+        "id": "dashboard",
+        "lane": "app",
+        "col": 2,
+        "type": "frontend",
+        "icon": "chart",
+        "label": "Workspace dashboard",
+        "sublabel": "Summary or first-time setup",
+        "sources": [
+          "E2:34-55",
+          "E2:81-96"
+        ]
+      },
+      {
+        "id": "setup",
+        "lane": "app",
+        "col": 3,
+        "type": "backend",
+        "icon": "briefcase",
+        "label": "Create or update business",
+        "sublabel": "Profile, payment details and logo",
+        "sources": [
+          "E27:29-52",
+          "E34:18-41",
+          "E22:66-111"
+        ]
+      },
+      {
+        "id": "work",
+        "lane": "app",
+        "col": 3,
+        "type": "backend",
+        "icon": "edit",
+        "label": "Customer and proforma work",
+        "sublabel": "Create, edit, filter and confirm",
+        "sources": [
+          "E31:5-32",
+          "E15:17-79",
+          "E16:25-83"
+        ]
+      },
+      {
+        "id": "records",
+        "lane": "supabase",
+        "col": 4,
+        "type": "database",
+        "icon": "database",
+        "label": "Tenant records",
+        "sublabel": "RPCs, tables and logo storage",
+        "sources": [
+          "E15:58-79",
+          "E16:67-83",
+          "E22:82-108"
+        ]
+      },
+      {
+        "id": "preview",
+        "lane": "app",
+        "col": 5,
+        "type": "frontend",
+        "icon": "doc",
+        "label": "View, download or print",
+        "sublabel": "Proforma preview and PDF",
+        "sources": [
+          "E12:38-63",
+          "E12:74-80",
+          "E36:11-27"
+        ]
+      },
+      {
+        "id": "team",
+        "lane": "app",
+        "col": 4,
+        "type": "backend",
+        "icon": "person",
+        "label": "Manage team",
+        "sublabel": "Invites, roles and office access",
+        "sources": [
+          "E4:10-20",
+          "E6:8-39",
+          "E17:7-32"
+        ]
+      },
+      {
+        "id": "platform",
+        "lane": "admin",
+        "col": 3,
+        "type": "backend",
+        "icon": "lock",
+        "label": "Platform administration",
+        "sublabel": "Inspect accounts and suspend companies",
+        "sources": [
+          "E1:9-22",
+          "E3:14-27"
+        ]
+      },
+      {
+        "id": "auth_error",
+        "lane": "EX",
+        "col": 0,
+        "type": "security",
+        "icon": "failure",
+        "label": "Authentication failed",
+        "sublabel": "Show error; stay signed out",
+        "sources": [
+          "E13:56-59"
+        ]
+      },
+      {
+        "id": "access_error",
+        "lane": "EX",
+        "col": 1,
+        "type": "security",
+        "icon": "failure",
+        "label": "Access denied",
+        "sublabel": "No membership or office access",
+        "sources": [
+          "E33:12-20",
+          "E18:45-52",
+          "E18:82-94"
+        ]
+      },
+      {
+        "id": "input_error",
+        "lane": "EX",
+        "col": 3,
+        "type": "security",
+        "icon": "failure",
+        "label": "Request rejected",
+        "sublabel": "Auth, role or input guard",
+        "sources": [
+          "E15:8-24",
+          "E31:8-21",
+          "E6:10-22"
+        ]
+      },
+      {
+        "id": "save_error",
+        "lane": "EX",
+        "col": 4,
+        "type": "security",
+        "icon": "failure",
+        "label": "Save failed",
+        "sublabel": "Return error; clean up new items",
+        "sources": [
+          "E15:51-78",
+          "E16:60-81"
+        ]
+      },
+      {
+        "id": "admin_error",
+        "lane": "EX",
+        "col": 3,
+        "type": "security",
+        "icon": "failure",
+        "label": "Suspension blocked",
+        "sublabel": "Protected or own company",
+        "sources": [
+          "E3:19-23"
+        ]
+      },
+      {
+        "id": "email_confirm",
+        "lane": "people",
+        "col": 1,
+        "type": "external",
+        "icon": "mail",
+        "label": "Confirm signup email",
+        "sublabel": "Then sign in",
+        "sources": [
+          "E13:43-54"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "entry",
+        "to": "auth",
+        "label": "Sign in or sign up",
+        "variant": "emphasis",
+        "citations": [
+          "E26:190-195"
+        ]
+      },
+      {
+        "from": "auth",
+        "to": "identity",
+        "label": "Submit credentials",
+        "variant": "emphasis",
+        "citations": [
+          "E13:30-46"
+        ]
+      },
+      {
+        "from": "identity",
+        "to": "access",
+        "label": "Authenticated session",
+        "variant": "emphasis",
+        "citations": [
+          "E13:38-54",
+          "E18:29-32"
+        ]
+      },
+      {
+        "from": "identity",
+        "to": "email_confirm",
+        "label": "Signup needs confirmation",
+        "role": "branch",
+        "citations": [
+          "E13:43-54"
+        ]
+      },
+      {
+        "from": "email_confirm",
+        "to": "auth",
+        "label": "Return to sign in",
+        "role": "return",
+        "citations": [
+          "E13:53-54"
+        ]
+      },
+      {
+        "from": "access",
+        "to": "select",
+        "label": "Choose authorized workspace",
+        "role": "branch",
+        "citations": [
+          "E18:55-58",
+          "E33:13-21"
+        ]
+      },
+      {
+        "from": "select",
+        "to": "dashboard",
+        "label": "Company and office verified",
+        "variant": "emphasis",
+        "citations": [
+          "E33:13-21",
+          "E18:92-100"
+        ]
+      },
+      {
+        "from": "access",
+        "to": "dashboard",
+        "label": "Use current authorized workspace",
+        "variant": "emphasis",
+        "citations": [
+          "E18:72-100",
+          "E2:34-55"
+        ]
+      },
+      {
+        "from": "dashboard",
+        "to": "setup",
+        "label": "No business yet or manage profile",
+        "role": "branch",
+        "citations": [
+          "E2:85-96",
+          "E27:29-52"
+        ]
+      },
+      {
+        "from": "setup",
+        "to": "access",
+        "label": "Save profile and establish workspace",
+        "role": "return",
+        "citations": [
+          "E34:18-41",
+          "E18:72-100"
+        ]
+      },
+      {
+        "from": "dashboard",
+        "to": "work",
+        "label": "Open customers or proformas",
+        "role": "branch",
+        "citations": [
+          "E2:108-119",
+          "E11:76-124"
+        ]
+      },
+      {
+        "from": "work",
+        "to": "records",
+        "label": "Validate and persist tenant data",
+        "variant": "emphasis",
+        "citations": [
+          "E31:17-32",
+          "E15:23-79",
+          "E16:52-83"
+        ]
+      },
+      {
+        "from": "records",
+        "to": "preview",
+        "label": "Load saved proforma",
+        "variant": "emphasis",
+        "citations": [
+          "E12:38-55"
+        ]
+      },
+      {
+        "from": "work",
+        "to": "team",
+        "label": "Manager opens team tools",
+        "role": "branch",
+        "citations": [
+          "E4:10-20"
+        ]
+      },
+      {
+        "from": "team",
+        "to": "records",
+        "label": "Invite or update membership",
+        "role": "branch",
+        "citations": [
+          "E6:23-39",
+          "E17:25-32"
+        ]
+      },
+      {
+        "from": "dashboard",
+        "to": "platform",
+        "label": "Platform administrator role",
+        "role": "branch",
+        "citations": [
+          "E18:38-44",
+          "E1:9-14"
+        ]
+      },
+      {
+        "from": "platform",
+        "to": "records",
+        "label": "Read admin data or request suspension",
+        "role": "branch",
+        "citations": [
+          "E1:14-21",
+          "E3:14-27"
+        ]
+      },
+      {
+        "from": "auth",
+        "to": "auth_error",
+        "label": "Auth provider error",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E13:56-59"
+        ]
+      },
+      {
+        "from": "access",
+        "to": "access_error",
+        "label": "No authorized company or office",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E33:14-20",
+          "E18:91-94"
+        ]
+      },
+      {
+        "from": "work",
+        "to": "input_error",
+        "label": "Unauthenticated, forbidden or invalid",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E15:8-24",
+          "E31:8-21",
+          "E6:10-22"
+        ]
+      },
+      {
+        "from": "records",
+        "to": "save_error",
+        "label": "Write error; roll back new items",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E15:51-78",
+          "E16:60-81"
+        ]
+      },
+      {
+        "from": "platform",
+        "to": "admin_error",
+        "label": "Admin member or own company",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E3:19-23"
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "dot": "amber",
+        "title": "Tenant and role boundaries",
+        "items": [
+          "Workspace access resolves the selected company and an authorized office. Workers are scoped by assigned office and creator. Owners and managers see company records.",
+          "Platform admins can inspect platform data, while company proforma and customer APIs reject platform_admin writes. Companies containing a platform admin, or one the actor belongs to, cannot be suspended."
+        ]
+      }
+    ],
+    "coverage": {
+      "Q1": [
+        "entry",
+        "auth",
+        "identity",
+        "email_confirm"
+      ],
+      "Q2": [
+        "access",
+        "select",
+        "dashboard",
+        "access_error"
+      ],
+      "Q3": [
+        "work",
+        "records",
+        "preview",
+        "input_error",
+        "save_error"
+      ],
+      "Q4": [
+        "team",
+        "records"
+      ],
+      "Q5": [
+        "platform",
+        "admin_error"
+      ],
+      "Q6": [
+        "identity",
+        "records",
+        "setup"
+      ],
+      "Q7": [
+        "auth_error",
+        "access_error",
+        "input_error",
+        "save_error",
+        "admin_error"
+      ]
+    }
+  },
+  "briefCoverage": [
+    {
+      "id": "Q1",
+      "status": "answered",
+      "items": [
+        "entry",
+        "auth",
+        "identity",
+        "email_confirm"
+      ]
+    },
+    {
+      "id": "Q2",
+      "status": "answered",
+      "items": [
+        "access",
+        "select",
+        "dashboard",
+        "access_error"
+      ]
+    },
+    {
+      "id": "Q3",
+      "status": "answered",
+      "items": [
+        "work",
+        "records",
+        "preview",
+        "input_error",
+        "save_error"
+      ]
+    },
+    {
+      "id": "Q4",
+      "status": "answered",
+      "items": [
+        "team",
+        "records"
+      ]
+    },
+    {
+      "id": "Q5",
+      "status": "answered",
+      "items": [
+        "platform",
+        "admin_error"
+      ]
+    },
+    {
+      "id": "Q6",
+      "status": "answered",
+      "items": [
+        "identity",
+        "records",
+        "setup"
+      ]
+    },
+    {
+      "id": "Q7",
+      "status": "answered",
+      "items": [
+        "auth_error",
+        "access_error",
+        "input_error",
+        "save_error",
+        "admin_error"
+      ]
+    }
+  ],
+  "omitted": []
+}

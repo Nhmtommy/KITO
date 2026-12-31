@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2cd53a37-287d-4ee6-940c-482cdbbee97d",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\architecture-bnGiD1\\build-iBLUPB\\candidate.json",
+  "output": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\architecture-bnGiD1\\build-iBLUPB\\architecture.html",
+  "specification": {
+    "sha256": "8fa1a91902b3593c73f5414a4e8d78a7d2a24b4af9a378d9dcc6d2327fa5c213",
+    "bytes": 11711
+  },
+  "artifact": {
+    "sha256": "3aadee80e742b0febce68578c64417231977042a9e6222c5a76742406287ff3f",
+    "bytes": 903562
+  }
+}

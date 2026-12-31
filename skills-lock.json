@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "archify": {
+      "source": "tt-a1i/archify",
+      "sourceType": "github",
+      "skillPath": "archify/SKILL.md",
+      "computedHash": "4e5c2f8072296b0b8d58e28f3209d0e6719f0fd5af603a20fca8296c3b0b8076"
+    },
+    "archify-pr": {
+      "source": "tt-a1i/archify",
+      "sourceType": "github",
+      "skillPath": "archify-pr/SKILL.md",
+      "computedHash": "95009300f4a88f6a30a07e60bef6f04e11e8c51e931a71bdac08b1c63e1de0ed"
+    }
+  }
+}

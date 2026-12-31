@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\candidate.json",
+    "sha256": "5f4e181167b75bf43e5a3fc57e3f77823639979842acd0a306d8012ea64830d7",
+    "bytes": 7738
+  },
+  "artifact": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\workflow.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "workflow/node-label-overflow",
+      "severity": "error",
+      "message": "Label \"Change member role or office\" (~250px) is wider than component \"members\" (232px) — shorten the label or increase node.width.",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "members",
+        "path": "/nodes/6/label"
+      },
+      "evidence": {
+        "widthPx": 232,
+        "requiredWidthPx": 250
+      }
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[2] id \"edge-6f31f8e6a0eee47be283\" \"invite\" -> \"route\" crosses edges[5] id \"edge-b20c77dbf08fac2f6b81\" \"team\" -> \"members\" at [657, 168] (segments 0 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 2,
+        "id": "edge-6f31f8e6a0eee47be283",
+        "from": "invite",
+        "to": "route"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 5,
+          "id": "edge-b20c77dbf08fac2f6b81",
+          "from": "team",
+          "to": "members"
+        },
+        "point": [
+          657,
+          168
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "order independent branches consistently across lanes so their edges do not cross"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 2,
+    "shown": 2,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\workflow.finalize.json",
+    "summaryReceipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\workflow.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-31T01:46:37.234Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3123,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-LkluH6\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

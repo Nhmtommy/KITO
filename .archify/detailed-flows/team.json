@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "title": "Team invitations and access flow"
+  },
+  "lanes": [
+    {
+      "id": "people",
+      "label": "Owner or manager"
+    },
+    {
+      "id": "app",
+      "label": "Kito"
+    },
+    {
+      "id": "data",
+      "label": "Supabase"
+    },
+    {
+      "id": "EX",
+      "label": "Rejected or failed",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "team",
+    "guard",
+    "invite",
+    "route",
+    "store"
+  ],
+  "nodes": [
+    {
+      "id": "team",
+      "lane": "app",
+      "col": 0,
+      "type": "frontend",
+      "icon": "person",
+      "label": "Team access settings",
+      "sublabel": "Invites, roles and offices",
+      "sources": [
+        "E4:10-28",
+        "E17:7-43"
+      ]
+    },
+    {
+      "id": "guard",
+      "lane": "app",
+      "col": 1,
+      "type": "backend",
+      "icon": "lock",
+      "label": "Check role and office",
+      "sublabel": "Owner or manager scope",
+      "sources": [
+        "E4:10-19",
+        "E6:8-22"
+      ]
+    },
+    {
+      "id": "invite",
+      "lane": "people",
+      "col": 2,
+      "type": "frontend",
+      "icon": "mail",
+      "label": "Create invitation",
+      "sublabel": "Email, role and office",
+      "sources": [
+        "E29:6-24"
+      ]
+    },
+    {
+      "id": "route",
+      "lane": "app",
+      "col": 3,
+      "type": "backend",
+      "icon": "gateway",
+      "label": "Validate invitation",
+      "sublabel": "Owner-only manager invites",
+      "sources": [
+        "E6:17-35"
+      ]
+    },
+    {
+      "id": "store",
+      "lane": "data",
+      "col": 4,
+      "type": "database",
+      "icon": "database",
+      "label": "Create invitation record",
+      "sublabel": "Hashed token and expiry",
+      "sources": [
+        "E6:23-39"
+      ]
+    },
+    {
+      "id": "email",
+      "lane": "data",
+      "col": 5,
+      "type": "external",
+      "icon": "mail",
+      "label": "Supabase Auth invite",
+      "sublabel": "Optional account invitation email",
+      "sources": [
+        "E6:41-53"
+      ]
+    },
+    {
+      "id": "denied",
+      "lane": "EX",
+      "col": 2,
+      "type": "security",
+      "icon": "failure",
+      "label": "Invite rejected",
+      "sublabel": "Role, email or office guard",
+      "sources": [
+        "E6:10-22"
+      ]
+    },
+    {
+      "id": "write_failed",
+      "lane": "EX",
+      "col": 4,
+      "type": "security",
+      "icon": "failure",
+      "label": "Invitation write failed",
+      "sublabel": "Return database error",
+      "sources": [
+        "E6:32-40"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "team",
+      "to": "guard",
+      "label": "Load team tools",
+      "variant": "emphasis",
+      "citations": [
+        "E4:10-21"
+      ]
+    },
+    {
+      "from": "guard",
+      "to": "invite",
+      "label": "Manager access",
+      "variant": "emphasis",
+      "citations": [
+        "E4:12-16"
+      ]
+    },
+    {
+      "from": "invite",
+      "to": "route",
+      "label": "Submit invitation",
+      "variant": "emphasis",
+      "citations": [
+        "E29:14-20"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "store",
+      "label": "Create token record",
+      "variant": "emphasis",
+      "citations": [
+        "E6:23-31"
+      ]
+    },
+    {
+      "from": "store",
+      "to": "email",
+      "label": "Invite new auth account",
+      "role": "branch",
+      "citations": [
+        "E6:37-53"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "denied",
+      "label": "Invalid role, email or office",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        "E6:17-22"
+      ]
+    },
+    {
+      "from": "store",
+      "to": "write_failed",
+      "label": "RPC error or missing expiry",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        "E6:32-40"
+      ]
+    }
+  ],
+  "coverage": {
+    "Q1": {
+      "excluded": "Authentication is covered in flow-auth-workspace.html"
+    },
+    "Q2": {
+      "excluded": "Workspace setup is covered in flow-auth-workspace.html"
+    },
+    "Q3": {
+      "excluded": "Proforma work is covered in flow-proforma.html"
+    },
+    "Q4": [
+      "team",
+      "guard",
+      "invite",
+      "route",
+      "store",
+      "email",
+      "denied",
+      "write_failed"
+    ],
+    "Q5": {
+      "excluded": "Platform administration is not in this team flow"
+    },
+    "Q6": {
+      "excluded": "Team persistence only"
+    },
+    "Q7": [
+      "denied",
+      "write_failed"
+    ]
+  }
+}

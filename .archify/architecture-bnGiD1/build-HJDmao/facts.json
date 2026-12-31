@@ -1,0 +1,478 @@
+{
+  "session": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\architecture-bnGiD1\\session-739138775e372f9c32262b2577bc588704c3eb1620e9e9155ccc80406f1deddc.json",
+  "coverage": [
+    {
+      "id": "Q1",
+      "text": "Map the complete Kito application architecture and runtime flow from public entry and authentication through workspace/office authorization"
+    },
+    {
+      "id": "Q2",
+      "text": "business setup"
+    },
+    {
+      "id": "Q3",
+      "text": "customer and proforma operations"
+    },
+    {
+      "id": "Q4",
+      "text": "team management"
+    },
+    {
+      "id": "Q5",
+      "text": "platform administration"
+    },
+    {
+      "id": "Q6",
+      "text": "and Supabase data/storage. Show runtime components and meaningful request or persistence links"
+    },
+    {
+      "id": "Q7",
+      "text": "plus important denial and persistence-failure outcomes."
+    }
+  ],
+  "patch": {
+    "meta": {
+      "title": "Kito project architecture and flows"
+    },
+    "components": [
+      {
+        "id": "legacy",
+        "type": "backend",
+        "icon": "terminal",
+        "label": "Second: standalone Express app",
+        "sublabel": "Optional local invoice app",
+        "row": 0,
+        "col": 0,
+        "sources": [
+          "E24:1-15",
+          "E43:303-305"
+        ]
+      },
+      {
+        "id": "sqlite",
+        "type": "database",
+        "icon": "database",
+        "label": "Local SQLite",
+        "sublabel": "Invoices, lines and settings",
+        "row": 0,
+        "col": 1,
+        "sources": [
+          "E24:8-11",
+          "E27:40-45"
+        ]
+      },
+      {
+        "id": "auth",
+        "type": "cloud",
+        "icon": "key",
+        "label": "Supabase Auth",
+        "sublabel": "Email/password and callbacks",
+        "row": 0,
+        "col": 2,
+        "sources": [
+          "E14:36-54",
+          "E17:13-27"
+        ]
+      },
+      {
+        "id": "pdf",
+        "type": "frontend",
+        "icon": "download",
+        "label": "Proforma PDF and print",
+        "sublabel": "Built in the user's browser",
+        "row": 0,
+        "col": 3,
+        "sources": [
+          "E49:58-80"
+        ]
+      },
+      {
+        "id": "browser",
+        "type": "frontend",
+        "icon": "globe",
+        "label": "Kito browser experience",
+        "sublabel": "Landing, auth and workspace pages",
+        "row": 1,
+        "col": 0,
+        "sources": [
+          "E14:63-79",
+          "E45:32-54"
+        ]
+      },
+      {
+        "id": "next",
+        "type": "backend",
+        "icon": "server",
+        "label": "Next.js server",
+        "sublabel": "App Router pages and session cookies",
+        "row": 1,
+        "col": 1,
+        "sources": [
+          "E4:20-37",
+          "E6:14-18"
+        ]
+      },
+      {
+        "id": "api",
+        "type": "backend",
+        "icon": "gateway",
+        "label": "Kito API routes",
+        "sublabel": "Business, customer, proforma and team actions",
+        "row": 1,
+        "col": 2,
+        "sources": [
+          "E22:8-32",
+          "E1:8-31",
+          "E50:5-41"
+        ]
+      },
+      {
+        "id": "db",
+        "type": "database",
+        "icon": "database",
+        "label": "Supabase tenant data",
+        "sublabel": "Postgres tables, RPCs and logo storage",
+        "row": 1,
+        "col": 3,
+        "sources": [
+          "E9:35-69",
+          "E22:52-83",
+          "E44:21-43"
+        ]
+      },
+      {
+        "id": "pwa",
+        "type": "backend",
+        "icon": "sync",
+        "label": "PWA service worker",
+        "sublabel": "Production-only optional registration",
+        "row": 2,
+        "col": 0,
+        "sources": [
+          "E38:15-20"
+        ]
+      },
+      {
+        "id": "workspace",
+        "type": "backend",
+        "icon": "lock",
+        "label": "Workspace access resolver",
+        "sublabel": "Membership, role and office scope",
+        "row": 2,
+        "col": 1,
+        "sources": [
+          "E9:35-69",
+          "E5:72-100",
+          "E3:13-21"
+        ]
+      },
+      {
+        "id": "admin",
+        "type": "backend",
+        "icon": "security",
+        "label": "Platform administration",
+        "sublabel": "Protected admin view and suspension checks",
+        "row": 2,
+        "col": 2,
+        "sources": [
+          "E47:9-22",
+          "E48:14-27"
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "kind": "region",
+        "label": "Kito Next.js application",
+        "wraps": [
+          "next",
+          "api",
+          "workspace",
+          "admin"
+        ]
+      },
+      {
+        "kind": "region",
+        "label": "Supabase services",
+        "wraps": [
+          "auth",
+          "db"
+        ]
+      },
+      {
+        "kind": "region",
+        "label": "Standalone legacy application",
+        "wraps": [
+          "legacy",
+          "sqlite"
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "from": "browser",
+        "to": "next",
+        "label": "Load pages and submit actions",
+        "variant": "emphasis",
+        "citations": [
+          "E45:32-54"
+        ]
+      },
+      {
+        "from": "browser",
+        "to": "auth",
+        "label": "Sign in or sign up",
+        "variant": "emphasis",
+        "citations": [
+          "E14:36-54"
+        ]
+      },
+      {
+        "from": "auth",
+        "to": "next",
+        "label": "Exchange callback code for session",
+        "citations": [
+          "E17:19-27"
+        ]
+      },
+      {
+        "from": "next",
+        "to": "workspace",
+        "label": "Resolve current tenant and office",
+        "variant": "emphasis",
+        "citations": [
+          "E5:72-100"
+        ]
+      },
+      {
+        "from": "workspace",
+        "to": "db",
+        "label": "Read membership, business and office access",
+        "variant": "emphasis",
+        "citations": [
+          "E9:45-69",
+          "E5:78-94"
+        ]
+      },
+      {
+        "from": "browser",
+        "to": "api",
+        "label": "Call protected route handlers",
+        "variant": "emphasis",
+        "citations": [
+          "E1:8-22",
+          "E22:8-24"
+        ]
+      },
+      {
+        "from": "api",
+        "to": "workspace",
+        "label": "Verify signed-in user and role",
+        "variant": "security",
+        "citations": [
+          "E1:8-22",
+          "E22:8-16"
+        ]
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "label": "Read and write tenant records",
+        "variant": "emphasis",
+        "citations": [
+          "E22:52-83",
+          "E1:23-31"
+        ]
+      },
+      {
+        "from": "db",
+        "to": "next",
+        "label": "Return page data",
+        "citations": [
+          "E5:72-101",
+          "E22:52-83"
+        ]
+      },
+      {
+        "from": "next",
+        "to": "browser",
+        "label": "Render workspace and proforma views",
+        "citations": [
+          "E45:32-54",
+          "E47:23-28"
+        ]
+      },
+      {
+        "from": "next",
+        "to": "pdf",
+        "label": "Pass proforma data for local export",
+        "citations": [
+          "E49:58-80"
+        ]
+      },
+      {
+        "from": "next",
+        "to": "admin",
+        "label": "Serve platform-admin route",
+        "citations": [
+          "E47:9-14"
+        ]
+      },
+      {
+        "from": "admin",
+        "to": "db",
+        "label": "Read platform records and request suspension",
+        "variant": "security",
+        "citations": [
+          "E47:14-22",
+          "E48:14-27"
+        ]
+      },
+      {
+        "from": "next",
+        "to": "pwa",
+        "label": "Register in production",
+        "variant": "dashed",
+        "citations": [
+          "E38:15-20"
+        ]
+      },
+      {
+        "from": "browser",
+        "to": "legacy",
+        "label": "Optional standalone REST and static app",
+        "variant": "dashed",
+        "citations": [
+          "E24:13-15",
+          "E43:303-305"
+        ]
+      },
+      {
+        "from": "legacy",
+        "to": "sqlite",
+        "label": "Read and write local invoices",
+        "variant": "emphasis",
+        "citations": [
+          "E27:40-45",
+          "E24:8-11"
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "dot": "amber",
+        "title": "Access and failure boundaries",
+        "items": [
+          "Kito resolves company membership and office scope before tenant operations. Its customer and proforma handlers check authentication, role and input before writes. Proforma creation removes newly saved item-library rows if the document RPC fails.",
+          "The Second folder is a separate local Express/SQLite app with its own invoice routes. The inspected source shows no runtime connection from it to the Next.js/Supabase application.",
+          "Logo upload writes to Supabase Storage and then updates the business row. If that row update fails, the new object is removed."
+        ]
+      }
+    ],
+    "coverage": {
+      "Q1": [
+        "browser",
+        "auth",
+        "next",
+        "workspace"
+      ],
+      "Q2": [
+        "workspace",
+        "api",
+        "db"
+      ],
+      "Q3": [
+        "api",
+        "db",
+        "pdf"
+      ],
+      "Q4": [
+        "api",
+        "workspace",
+        "db"
+      ],
+      "Q5": [
+        "admin",
+        "db"
+      ],
+      "Q6": [
+        "auth",
+        "db"
+      ],
+      "Q7": [
+        "workspace",
+        "api",
+        "admin",
+        "legacy",
+        "sqlite"
+      ]
+    }
+  },
+  "briefCoverage": [
+    {
+      "id": "Q1",
+      "status": "answered",
+      "items": [
+        "browser",
+        "auth",
+        "next",
+        "workspace"
+      ]
+    },
+    {
+      "id": "Q2",
+      "status": "answered",
+      "items": [
+        "workspace",
+        "api",
+        "db"
+      ]
+    },
+    {
+      "id": "Q3",
+      "status": "answered",
+      "items": [
+        "api",
+        "db",
+        "pdf"
+      ]
+    },
+    {
+      "id": "Q4",
+      "status": "answered",
+      "items": [
+        "api",
+        "workspace",
+        "db"
+      ]
+    },
+    {
+      "id": "Q5",
+      "status": "answered",
+      "items": [
+        "admin",
+        "db"
+      ]
+    },
+    {
+      "id": "Q6",
+      "status": "answered",
+      "items": [
+        "auth",
+        "db"
+      ]
+    },
+    {
+      "id": "Q7",
+      "status": "answered",
+      "items": [
+        "workspace",
+        "api",
+        "admin",
+        "legacy",
+        "sqlite"
+      ]
+    }
+  ],
+  "omitted": []
+}

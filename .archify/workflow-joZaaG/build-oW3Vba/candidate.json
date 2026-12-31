@@ -1,0 +1,842 @@
+{
+  "meta": {
+    "repository": {
+      "url": "https://github.com/Nhmtommy/KITO",
+      "revision": "7821791a7b1d15519224121cdaba04fdd6a35354"
+    },
+    "locale": "en",
+    "output": "workflow.html",
+    "quality_profile": "showcase",
+    "title": "Kito application flow"
+  },
+  "lanes": [
+    {
+      "id": "people",
+      "label": "People"
+    },
+    {
+      "id": "app",
+      "label": "Kito application"
+    },
+    {
+      "id": "supabase",
+      "label": "Supabase"
+    },
+    {
+      "id": "admin",
+      "label": "Platform administration"
+    },
+    {
+      "id": "EX",
+      "label": "Rejected or failed",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "entry",
+    "auth",
+    "identity",
+    "access",
+    "dashboard",
+    "work",
+    "records",
+    "preview"
+  ],
+  "nodes": [
+    {
+      "id": "entry",
+      "lane": "people",
+      "col": 0,
+      "type": "frontend",
+      "icon": "globe",
+      "label": "Open Kito",
+      "sublabel": "Landing, login or signup",
+      "sources": [
+        {
+          "path": "my-app/app/page.tsx",
+          "line": 4,
+          "end_line": 18
+        },
+        {
+          "path": "my-app/app/page.tsx",
+          "line": 190,
+          "end_line": 195
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "lane": "app",
+      "col": 0,
+      "type": "frontend",
+      "icon": "key",
+      "label": "Authenticate",
+      "sublabel": "Email and password",
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 30,
+          "end_line": 55
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "lane": "supabase",
+      "col": 1,
+      "type": "external",
+      "icon": "cloud",
+      "label": "Supabase Auth",
+      "sublabel": "Sign in or create account",
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 36,
+          "end_line": 54
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "lane": "app",
+      "col": 1,
+      "type": "backend",
+      "icon": "lock",
+      "label": "Resolve workspace access",
+      "sublabel": "Membership, role and office",
+      "sources": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 35,
+          "end_line": 69
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 72,
+          "end_line": 100
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "lane": "people",
+      "col": 2,
+      "type": "frontend",
+      "icon": "filter",
+      "label": "Select company and office",
+      "sublabel": "Verify membership before cookies",
+      "sources": [
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 5,
+          "end_line": 21
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 75,
+          "end_line": 94
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "lane": "app",
+      "col": 2,
+      "type": "frontend",
+      "icon": "chart",
+      "label": "Workspace dashboard",
+      "sublabel": "Summary or first-time setup",
+      "sources": [
+        {
+          "path": "my-app/app/dashboard/page.tsx",
+          "line": 34,
+          "end_line": 55
+        },
+        {
+          "path": "my-app/app/dashboard/page.tsx",
+          "line": 81,
+          "end_line": 96
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "lane": "people",
+      "col": 3,
+      "type": "frontend",
+      "icon": "briefcase",
+      "label": "Create or update business",
+      "sublabel": "Profile, payment details and logo",
+      "sources": [
+        {
+          "path": "my-app/app/settings/page.tsx",
+          "line": 29,
+          "end_line": 52
+        },
+        {
+          "path": "my-app/app/api/business/route.ts",
+          "line": 18,
+          "end_line": 41
+        },
+        {
+          "path": "my-app/app/api/business/logo/route.ts",
+          "line": 66,
+          "end_line": 111
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "lane": "app",
+      "col": 3,
+      "type": "backend",
+      "icon": "edit",
+      "label": "Customer and proforma work",
+      "sublabel": "Create, edit, filter and confirm",
+      "sources": [
+        {
+          "path": "my-app/app/api/clients/route.ts",
+          "line": 5,
+          "end_line": 32
+        },
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 17,
+          "end_line": 79
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 25,
+          "end_line": 83
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "lane": "supabase",
+      "col": 4,
+      "type": "database",
+      "icon": "database",
+      "label": "Tenant records",
+      "sublabel": "RPCs, tables and logo storage",
+      "sources": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 58,
+          "end_line": 79
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 67,
+          "end_line": 83
+        },
+        {
+          "path": "my-app/app/api/business/logo/route.ts",
+          "line": 82,
+          "end_line": 108
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "lane": "app",
+      "col": 5,
+      "type": "frontend",
+      "icon": "doc",
+      "label": "View, download or print",
+      "sublabel": "Proforma preview and PDF",
+      "sources": [
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 38,
+          "end_line": 63
+        },
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 74,
+          "end_line": 80
+        },
+        {
+          "path": "my-app/app/documents/[id]/download-pdf-button.tsx",
+          "line": 11,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "lane": "app",
+      "col": 4,
+      "type": "backend",
+      "icon": "person",
+      "label": "Manage team",
+      "sublabel": "Invites, roles and office access",
+      "sources": [
+        {
+          "path": "my-app/app/team/page.tsx",
+          "line": 10,
+          "end_line": 20
+        },
+        {
+          "path": "my-app/app/api/team/invitations/route.ts",
+          "line": 8,
+          "end_line": 39
+        },
+        {
+          "path": "my-app/app/api/team/members/[userId]/route.ts",
+          "line": 7,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "lane": "admin",
+      "col": 3,
+      "type": "backend",
+      "icon": "lock",
+      "label": "Platform administration",
+      "sublabel": "Inspect accounts and suspend companies",
+      "sources": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 9,
+          "end_line": 22
+        },
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 14,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "auth_error",
+      "lane": "EX",
+      "col": 0,
+      "type": "security",
+      "icon": "failure",
+      "label": "Authentication failed",
+      "sublabel": "Show error; stay signed out",
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 56,
+          "end_line": 59
+        }
+      ]
+    },
+    {
+      "id": "access_error",
+      "lane": "EX",
+      "col": 1,
+      "type": "security",
+      "icon": "failure",
+      "label": "Access denied",
+      "sublabel": "No membership or office access",
+      "sources": [
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 12,
+          "end_line": 20
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 45,
+          "end_line": 52
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 82,
+          "end_line": 94
+        }
+      ]
+    },
+    {
+      "id": "input_error",
+      "lane": "EX",
+      "col": 3,
+      "type": "security",
+      "icon": "failure",
+      "label": "Request rejected",
+      "sublabel": "Auth, role or input guard",
+      "sources": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 8,
+          "end_line": 24
+        },
+        {
+          "path": "my-app/app/api/clients/route.ts",
+          "line": 8,
+          "end_line": 21
+        },
+        {
+          "path": "my-app/app/api/team/invitations/route.ts",
+          "line": 10,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "save_error",
+      "lane": "EX",
+      "col": 4,
+      "type": "security",
+      "icon": "failure",
+      "label": "Save failed",
+      "sublabel": "Return error; clean up new items",
+      "sources": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 51,
+          "end_line": 78
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 60,
+          "end_line": 81
+        }
+      ]
+    },
+    {
+      "id": "admin_error",
+      "lane": "EX",
+      "col": 5,
+      "type": "security",
+      "icon": "failure",
+      "label": "Suspension blocked",
+      "sublabel": "Protected or own company",
+      "sources": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 19,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "email_confirm",
+      "lane": "people",
+      "col": 1,
+      "type": "external",
+      "icon": "mail",
+      "label": "Confirm signup email",
+      "sublabel": "Then sign in",
+      "sources": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 43,
+          "end_line": 54
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "entry",
+      "to": "auth",
+      "label": "Sign in or sign up",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/page.tsx",
+          "line": 190,
+          "end_line": 195
+        }
+      ],
+      "id": "edge-3968f8e79b2ef0198bc5"
+    },
+    {
+      "from": "auth",
+      "to": "identity",
+      "label": "Submit credentials",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 30,
+          "end_line": 46
+        }
+      ],
+      "id": "edge-df44284d6605097aa63e"
+    },
+    {
+      "from": "identity",
+      "to": "access",
+      "label": "Authenticated session",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 38,
+          "end_line": 54
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 29,
+          "end_line": 32
+        }
+      ],
+      "id": "edge-312e41295cae35e4d38c"
+    },
+    {
+      "from": "identity",
+      "to": "email_confirm",
+      "label": "Signup needs confirmation",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 43,
+          "end_line": 54
+        }
+      ],
+      "id": "edge-76298ee21d45f8ece310"
+    },
+    {
+      "from": "email_confirm",
+      "to": "auth",
+      "label": "Return to sign in",
+      "role": "return",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 53,
+          "end_line": 54
+        }
+      ],
+      "id": "edge-b9cf5959ed3e58c4a876"
+    },
+    {
+      "from": "access",
+      "to": "select",
+      "label": "Choose authorized workspace",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 55,
+          "end_line": 58
+        },
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 13,
+          "end_line": 21
+        }
+      ],
+      "id": "edge-c31669acbf18818f8cc7"
+    },
+    {
+      "from": "select",
+      "to": "dashboard",
+      "label": "Company and office verified",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 13,
+          "end_line": 21
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 92,
+          "end_line": 100
+        }
+      ],
+      "id": "edge-9c379e23966cd54890c3"
+    },
+    {
+      "from": "access",
+      "to": "dashboard",
+      "label": "Use current authorized workspace",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 72,
+          "end_line": 100
+        },
+        {
+          "path": "my-app/app/dashboard/page.tsx",
+          "line": 34,
+          "end_line": 55
+        }
+      ],
+      "id": "edge-b18b98564d12085b4eea"
+    },
+    {
+      "from": "dashboard",
+      "to": "setup",
+      "label": "No business yet or manage profile",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/dashboard/page.tsx",
+          "line": 85,
+          "end_line": 96
+        },
+        {
+          "path": "my-app/app/settings/page.tsx",
+          "line": 29,
+          "end_line": 52
+        }
+      ],
+      "id": "edge-5d19b6b26cf55b98da23"
+    },
+    {
+      "from": "setup",
+      "to": "access",
+      "label": "Save profile and establish workspace",
+      "role": "return",
+      "citations": [
+        {
+          "path": "my-app/app/api/business/route.ts",
+          "line": 18,
+          "end_line": 41
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 72,
+          "end_line": 100
+        }
+      ],
+      "id": "edge-f20cf76ec81c2b435040"
+    },
+    {
+      "from": "dashboard",
+      "to": "work",
+      "label": "Open customers or proformas",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/dashboard/page.tsx",
+          "line": 108,
+          "end_line": 119
+        },
+        {
+          "path": "my-app/app/documents/page.tsx",
+          "line": 76,
+          "end_line": 124
+        }
+      ],
+      "id": "edge-40318f6f57361055b8c3"
+    },
+    {
+      "from": "work",
+      "to": "records",
+      "label": "Validate and persist tenant data",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/api/clients/route.ts",
+          "line": 17,
+          "end_line": 32
+        },
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 23,
+          "end_line": 79
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 52,
+          "end_line": 83
+        }
+      ],
+      "id": "edge-9008270df2af660ce95a"
+    },
+    {
+      "from": "records",
+      "to": "preview",
+      "label": "Load saved proforma",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 38,
+          "end_line": 55
+        }
+      ],
+      "id": "edge-4af597b61253287eaf0e"
+    },
+    {
+      "from": "work",
+      "to": "team",
+      "label": "Manager opens team tools",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/team/page.tsx",
+          "line": 10,
+          "end_line": 20
+        }
+      ],
+      "id": "edge-2d2db662e56768f60cfb"
+    },
+    {
+      "from": "team",
+      "to": "records",
+      "label": "Invite or update membership",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/api/team/invitations/route.ts",
+          "line": 23,
+          "end_line": 39
+        },
+        {
+          "path": "my-app/app/api/team/members/[userId]/route.ts",
+          "line": 25,
+          "end_line": 32
+        }
+      ],
+      "id": "edge-d5bb6852e08b944ff15e"
+    },
+    {
+      "from": "dashboard",
+      "to": "platform",
+      "label": "Platform administrator role",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 38,
+          "end_line": 44
+        },
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 9,
+          "end_line": 14
+        }
+      ],
+      "id": "edge-6841a4095e838240e834"
+    },
+    {
+      "from": "platform",
+      "to": "records",
+      "label": "Read admin data or request suspension",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 14,
+          "end_line": 21
+        },
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 14,
+          "end_line": 27
+        }
+      ],
+      "id": "edge-754a9b14969e9caa291a"
+    },
+    {
+      "from": "auth",
+      "to": "auth_error",
+      "label": "Auth provider error",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/auth-form.tsx",
+          "line": 56,
+          "end_line": 59
+        }
+      ],
+      "id": "edge-cdfd6ac60047abd35dc2"
+    },
+    {
+      "from": "access",
+      "to": "access_error",
+      "label": "No authorized company or office",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/api/workspace/select/route.ts",
+          "line": 14,
+          "end_line": 20
+        },
+        {
+          "path": "my-app/lib/business.ts",
+          "line": 91,
+          "end_line": 94
+        }
+      ],
+      "id": "edge-f4c2a1d7455171a6aac4"
+    },
+    {
+      "from": "work",
+      "to": "input_error",
+      "label": "Unauthenticated, forbidden or invalid",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 8,
+          "end_line": 24
+        },
+        {
+          "path": "my-app/app/api/clients/route.ts",
+          "line": 8,
+          "end_line": 21
+        },
+        {
+          "path": "my-app/app/api/team/invitations/route.ts",
+          "line": 10,
+          "end_line": 22
+        }
+      ],
+      "id": "edge-9b13d9f0760345b6e17d"
+    },
+    {
+      "from": "records",
+      "to": "save_error",
+      "label": "Write error; roll back new items",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 51,
+          "end_line": 78
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 60,
+          "end_line": 81
+        }
+      ],
+      "id": "edge-30f2408b7c85678f4a7a"
+    },
+    {
+      "from": "platform",
+      "to": "admin_error",
+      "label": "Admin member or own company",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 19,
+          "end_line": 23
+        }
+      ],
+      "id": "edge-9875167e0f033d6b27a0"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Tenant and role boundaries",
+      "items": [
+        "Workspace access resolves the selected company and an authorized office. Workers are scoped by assigned office and creator. Owners and managers see company records.",
+        "Platform admins can inspect platform data, while company proforma and customer APIs reject platform_admin writes. Companies containing a platform admin, or one the actor belongs to, cannot be suspended."
+      ]
+    }
+  ],
+  "schema_version": 2,
+  "diagram_type": "workflow"
+}

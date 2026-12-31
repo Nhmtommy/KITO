@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\candidate.json",
+    "sha256": "5c63ce6cd2452143ae32f8a04509fd6ba18e9d016c464146cf21abc0701bc9ed",
+    "bytes": 19518
+  },
+  "artifact": {
+    "path": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\workflow.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "workflow/node-overlap",
+      "severity": "error",
+      "message": "Workflow nodes \"select\" and \"dashboard\" are less than 8px apart in lane \"app\".",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "dashboard",
+        "path": "/nodes/5"
+      },
+      "evidence": {
+        "lane": "app",
+        "minimumClearancePx": 8,
+        "nodes": [
+          {
+            "id": "select",
+            "rect": {
+              "x": 626,
+              "y": 212,
+              "width": 232,
+              "height": 72
+            }
+          },
+          {
+            "id": "dashboard",
+            "rect": {
+              "x": 626,
+              "y": 212,
+              "width": 232,
+              "height": 72
+            }
+          }
+        ]
+      }
+    },
+    {
+      "code": "workflow/node-overlap",
+      "severity": "error",
+      "message": "Workflow nodes \"setup\" and \"work\" are less than 8px apart in lane \"app\".",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "work",
+        "path": "/nodes/7"
+      },
+      "evidence": {
+        "lane": "app",
+        "minimumClearancePx": 8,
+        "nodes": [
+          {
+            "id": "setup",
+            "rect": {
+              "x": 970,
+              "y": 212,
+              "width": 232,
+              "height": 72
+            }
+          },
+          {
+            "id": "work",
+            "rect": {
+              "x": 970,
+              "y": 212,
+              "width": 232,
+              "height": 72
+            }
+          }
+        ]
+      }
+    },
+    {
+      "code": "workflow/node-overlap",
+      "severity": "error",
+      "message": "Workflow nodes \"input_error\" and \"admin_error\" are less than 8px apart in lane \"EX\".",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "admin_error",
+        "path": "/nodes/16"
+      },
+      "evidence": {
+        "lane": "EX",
+        "minimumClearancePx": 8,
+        "nodes": [
+          {
+            "id": "input_error",
+            "rect": {
+              "x": 970,
+              "y": 761,
+              "width": 232,
+              "height": 72
+            }
+          },
+          {
+            "id": "admin_error",
+            "rect": {
+              "x": 970,
+              "y": 761,
+              "width": 232,
+              "height": 72
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 3,
+    "shown": 3,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\workflow.finalize.json",
+    "summaryReceipt": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\workflow.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-31T01:46:37.234Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 17137,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-bEpoIo\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

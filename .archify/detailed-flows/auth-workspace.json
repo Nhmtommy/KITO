@@ -1,0 +1,327 @@
+{
+  "meta": {
+    "title": "Sign-in and workspace setup"
+  },
+  "lanes": [
+    {
+      "id": "people",
+      "label": "User"
+    },
+    {
+      "id": "app",
+      "label": "Kito"
+    },
+    {
+      "id": "supabase",
+      "label": "Supabase"
+    },
+    {
+      "id": "EX",
+      "label": "Blocked or failed",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "open",
+    "authenticate",
+    "identity",
+    "access",
+    "dashboard"
+  ],
+  "nodes": [
+    {
+      "id": "open",
+      "lane": "people",
+      "col": 0,
+      "type": "frontend",
+      "icon": "globe",
+      "label": "Open Kito",
+      "sublabel": "Sign in or create account",
+      "sources": [
+        "E26:190-195"
+      ]
+    },
+    {
+      "id": "authenticate",
+      "lane": "app",
+      "col": 0,
+      "type": "frontend",
+      "icon": "key",
+      "label": "Submit credentials",
+      "sublabel": "Email and password",
+      "sources": [
+        "E13:30-46"
+      ]
+    },
+    {
+      "id": "identity",
+      "lane": "supabase",
+      "col": 1,
+      "type": "external",
+      "icon": "cloud",
+      "label": "Supabase Auth",
+      "sublabel": "Verify or create account",
+      "sources": [
+        "E13:36-54"
+      ]
+    },
+    {
+      "id": "confirm_email",
+      "lane": "people",
+      "col": 1,
+      "type": "external",
+      "icon": "mail",
+      "label": "Confirm signup email",
+      "sublabel": "Then sign in",
+      "sources": [
+        "E13:43-54"
+      ]
+    },
+    {
+      "id": "access",
+      "lane": "app",
+      "col": 2,
+      "type": "backend",
+      "icon": "lock",
+      "label": "Resolve company access",
+      "sublabel": "Membership, role and offices",
+      "sources": [
+        "E18:35-69",
+        "E18:72-100"
+      ]
+    },
+    {
+      "id": "choose",
+      "lane": "people",
+      "col": 3,
+      "type": "frontend",
+      "icon": "filter",
+      "label": "Choose workspace",
+      "sublabel": "Company and office",
+      "sources": [
+        "E33:5-21"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "lane": "app",
+      "col": 4,
+      "type": "frontend",
+      "icon": "chart",
+      "label": "Workspace dashboard",
+      "sublabel": "Company view or setup prompt",
+      "sources": [
+        "E2:71-96"
+      ]
+    },
+    {
+      "id": "profile",
+      "lane": "people",
+      "col": 4,
+      "type": "frontend",
+      "icon": "briefcase",
+      "label": "Enter business profile",
+      "sublabel": "Name, address and payment details",
+      "sources": [
+        "E25:92-126"
+      ]
+    },
+    {
+      "id": "save",
+      "lane": "app",
+      "col": 5,
+      "type": "backend",
+      "icon": "server",
+      "label": "Save workspace",
+      "sublabel": "Set selected company cookie",
+      "sources": [
+        "E34:18-41"
+      ]
+    },
+    {
+      "id": "auth_fail",
+      "lane": "EX",
+      "col": 1,
+      "type": "security",
+      "icon": "failure",
+      "label": "Sign-in error",
+      "sublabel": "Show provider error",
+      "sources": [
+        "E13:56-59"
+      ]
+    },
+    {
+      "id": "workspace_fail",
+      "lane": "EX",
+      "col": 2,
+      "type": "security",
+      "icon": "failure",
+      "label": "Access unavailable",
+      "sublabel": "No membership or office access",
+      "sources": [
+        "E18:91-94",
+        "E33:14-20"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "open",
+      "to": "authenticate",
+      "label": "Sign in or sign up",
+      "variant": "emphasis",
+      "citations": [
+        "E26:190-195"
+      ]
+    },
+    {
+      "from": "authenticate",
+      "to": "identity",
+      "label": "Send credentials",
+      "variant": "emphasis",
+      "citations": [
+        "E13:36-46"
+      ]
+    },
+    {
+      "from": "identity",
+      "to": "access",
+      "label": "Signed-in user",
+      "variant": "emphasis",
+      "citations": [
+        "E13:38-54",
+        "E18:29-32"
+      ]
+    },
+    {
+      "from": "identity",
+      "to": "confirm_email",
+      "label": "Signup email confirmed",
+      "role": "branch",
+      "citations": [
+        "E13:43-54"
+      ]
+    },
+    {
+      "from": "confirm_email",
+      "to": "authenticate",
+      "label": "Return to sign in",
+      "role": "return",
+      "citations": [
+        "E13:53-54"
+      ]
+    },
+    {
+      "from": "access",
+      "to": "choose",
+      "label": "Select authorized workspace",
+      "role": "branch",
+      "citations": [
+        "E18:55-58",
+        "E33:12-21"
+      ]
+    },
+    {
+      "from": "choose",
+      "to": "dashboard",
+      "label": "Office verified",
+      "variant": "emphasis",
+      "citations": [
+        "E33:13-21",
+        "E18:92-100"
+      ]
+    },
+    {
+      "from": "access",
+      "to": "dashboard",
+      "label": "Use active workspace",
+      "variant": "emphasis",
+      "citations": [
+        "E18:72-100",
+        "E2:34-55"
+      ]
+    },
+    {
+      "from": "dashboard",
+      "to": "profile",
+      "label": "No company profile",
+      "role": "branch",
+      "citations": [
+        "E2:85-96",
+        "E27:29-52"
+      ]
+    },
+    {
+      "from": "profile",
+      "to": "save",
+      "label": "Save business settings",
+      "variant": "emphasis",
+      "citations": [
+        "E25:92-126",
+        "E34:13-41"
+      ]
+    },
+    {
+      "from": "save",
+      "to": "access",
+      "label": "Refresh workspace access",
+      "role": "return",
+      "citations": [
+        "E34:31-41",
+        "E18:72-100"
+      ]
+    },
+    {
+      "from": "authenticate",
+      "to": "auth_fail",
+      "label": "Invalid credentials",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        "E13:56-59"
+      ]
+    },
+    {
+      "from": "access",
+      "to": "workspace_fail",
+      "label": "No authorized office",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        "E18:91-94",
+        "E33:14-20"
+      ]
+    }
+  ],
+  "coverage": {
+    "Q1": [
+      "open",
+      "authenticate",
+      "identity",
+      "confirm_email",
+      "auth_fail"
+    ],
+    "Q2": [
+      "access",
+      "choose",
+      "dashboard",
+      "workspace_fail"
+    ],
+    "Q3": [
+      "profile",
+      "save"
+    ],
+    "Q4": {
+      "excluded": "Outside this authentication and workspace flow"
+    },
+    "Q5": {
+      "excluded": "Outside this authentication and workspace flow"
+    },
+    "Q6": {
+      "excluded": "Outside this authentication and workspace flow"
+    },
+    "Q7": {
+      "excluded": "Outside this authentication and workspace flow"
+    }
+  }
+}

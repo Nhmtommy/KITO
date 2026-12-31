@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "repository": {
+      "url": "https://github.com/Nhmtommy/KITO",
+      "revision": "7821791a7b1d15519224121cdaba04fdd6a35354"
+    },
+    "locale": "en",
+    "output": "workflow.html",
+    "quality_profile": "showcase",
+    "title": "Customer and proforma flow"
+  },
+  "lanes": [
+    {
+      "id": "people",
+      "label": "User"
+    },
+    {
+      "id": "app",
+      "label": "Kito"
+    },
+    {
+      "id": "data",
+      "label": "Supabase"
+    },
+    {
+      "id": "EX",
+      "label": "Rejected or failed",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "new_page",
+    "form",
+    "handler",
+    "records",
+    "preview",
+    "download"
+  ],
+  "nodes": [
+    {
+      "id": "new_page",
+      "lane": "app",
+      "col": 0,
+      "type": "backend",
+      "icon": "search",
+      "label": "Load workspace options",
+      "sublabel": "Customers and item library",
+      "sources": [
+        {
+          "path": "my-app/app/documents/new/page.tsx",
+          "line": 10,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "form",
+      "lane": "people",
+      "col": 1,
+      "type": "frontend",
+      "icon": "edit",
+      "label": "Prepare proforma",
+      "sublabel": "Customer, items, VAT and vehicle",
+      "sources": [
+        {
+          "path": "my-app/app/documents/new/proforma-form.tsx",
+          "line": 25,
+          "end_line": 45
+        },
+        {
+          "path": "my-app/app/documents/new/proforma-form.tsx",
+          "line": 56,
+          "end_line": 67
+        }
+      ]
+    },
+    {
+      "id": "handler",
+      "lane": "app",
+      "col": 2,
+      "type": "backend",
+      "icon": "gateway",
+      "label": "Validate and save",
+      "sublabel": "Create or update API route",
+      "sources": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 17,
+          "end_line": 47
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 18,
+          "end_line": 50
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "lane": "data",
+      "col": 3,
+      "type": "database",
+      "icon": "database",
+      "label": "Save tenant records",
+      "sublabel": "Items, document and lines",
+      "sources": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 51,
+          "end_line": 79
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 60,
+          "end_line": 83
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "lane": "people",
+      "col": 4,
+      "type": "frontend",
+      "icon": "doc",
+      "label": "Open proforma preview",
+      "sublabel": "Business, customer and line data",
+      "sources": [
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 25,
+          "end_line": 55
+        }
+      ]
+    },
+    {
+      "id": "download",
+      "lane": "people",
+      "col": 5,
+      "type": "frontend",
+      "icon": "download",
+      "label": "Download PDF or print",
+      "sublabel": "Generated in browser",
+      "sources": [
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 74,
+          "end_line": 80
+        },
+        {
+          "path": "my-app/app/documents/[id]/download-pdf-button.tsx",
+          "line": 11,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "lane": "app",
+      "col": 5,
+      "type": "backend",
+      "icon": "sync",
+      "label": "Confirm acceptance",
+      "sublabel": "Manager action records date",
+      "sources": [
+        {
+          "path": "my-app/app/documents/[id]/confirm-proforma-button.tsx",
+          "line": 12,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "bad_input",
+      "lane": "EX",
+      "col": 2,
+      "type": "security",
+      "icon": "failure",
+      "label": "Input rejected",
+      "sublabel": "Missing customer or invalid lines",
+      "sources": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 17,
+          "end_line": 47
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 18,
+          "end_line": 50
+        }
+      ]
+    },
+    {
+      "id": "save_failed",
+      "lane": "EX",
+      "col": 3,
+      "type": "security",
+      "icon": "failure",
+      "label": "Save failed",
+      "sublabel": "Remove newly added library items",
+      "sources": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 51,
+          "end_line": 78
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 60,
+          "end_line": 81
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "new_page",
+      "to": "form",
+      "label": "Provide options",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/documents/new/page.tsx",
+          "line": 18,
+          "end_line": 22
+        },
+        {
+          "path": "my-app/app/documents/new/proforma-form.tsx",
+          "line": 25,
+          "end_line": 45
+        }
+      ],
+      "id": "edge-964332ed0b88af5390d9"
+    },
+    {
+      "from": "form",
+      "to": "handler",
+      "label": "Submit proforma",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/documents/new/proforma-form.tsx",
+          "line": 56,
+          "end_line": 67
+        }
+      ],
+      "id": "edge-375ef73567133ebfcd62"
+    },
+    {
+      "from": "handler",
+      "to": "records",
+      "label": "Create or update",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 51,
+          "end_line": 79
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 60,
+          "end_line": 83
+        }
+      ],
+      "id": "edge-912a0348c0a13d4395d7"
+    },
+    {
+      "from": "records",
+      "to": "preview",
+      "label": "Load saved data",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 38,
+          "end_line": 55
+        }
+      ],
+      "id": "edge-f9660f7bd007628b204b"
+    },
+    {
+      "from": "preview",
+      "to": "download",
+      "label": "Export or print",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 74,
+          "end_line": 80
+        },
+        {
+          "path": "my-app/app/documents/[id]/download-pdf-button.tsx",
+          "line": 11,
+          "end_line": 27
+        }
+      ],
+      "id": "edge-83e9d3967a949ce24d57"
+    },
+    {
+      "from": "preview",
+      "to": "confirm",
+      "label": "Manager confirms",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/documents/[id]/page.tsx",
+          "line": 74,
+          "end_line": 76
+        },
+        {
+          "path": "my-app/app/documents/[id]/confirm-proforma-button.tsx",
+          "line": 12,
+          "end_line": 24
+        }
+      ],
+      "id": "edge-05b372cb04e557488112"
+    },
+    {
+      "from": "confirm",
+      "to": "records",
+      "label": "Record confirmation",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/documents/[id]/confirm-proforma-button.tsx",
+          "line": 16,
+          "end_line": 20
+        }
+      ],
+      "id": "edge-98bd6e5ee1171e4b8fed"
+    },
+    {
+      "from": "handler",
+      "to": "bad_input",
+      "label": "Invalid request or line",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 17,
+          "end_line": 47
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 18,
+          "end_line": 50
+        }
+      ],
+      "id": "edge-c541409e5e90c5fda6c7"
+    },
+    {
+      "from": "records",
+      "to": "save_failed",
+      "label": "RPC fails; roll back new items",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/api/documents/route.ts",
+          "line": 51,
+          "end_line": 78
+        },
+        {
+          "path": "my-app/app/api/documents/[id]/route.ts",
+          "line": 60,
+          "end_line": 81
+        }
+      ],
+      "id": "edge-0d68a8519cd2c5d300d4"
+    }
+  ],
+  "schema_version": 2,
+  "diagram_type": "workflow"
+}

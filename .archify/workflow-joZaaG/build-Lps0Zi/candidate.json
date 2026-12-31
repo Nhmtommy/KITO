@@ -1,0 +1,340 @@
+{
+  "meta": {
+    "repository": {
+      "url": "https://github.com/Nhmtommy/KITO",
+      "revision": "7821791a7b1d15519224121cdaba04fdd6a35354"
+    },
+    "locale": "en",
+    "output": "workflow.html",
+    "quality_profile": "showcase",
+    "title": "Platform administration and suspension"
+  },
+  "lanes": [
+    {
+      "id": "people",
+      "label": "Platform admin"
+    },
+    {
+      "id": "app",
+      "label": "Kito"
+    },
+    {
+      "id": "data",
+      "label": "Supabase"
+    },
+    {
+      "id": "EX",
+      "label": "Denied or failed",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "screen",
+    "guard",
+    "load",
+    "toggle",
+    "route",
+    "protect",
+    "write"
+  ],
+  "nodes": [
+    {
+      "id": "screen",
+      "lane": "app",
+      "col": 0,
+      "type": "frontend",
+      "icon": "eye",
+      "label": "Open admin overview",
+      "sublabel": "Companies, accounts and audit",
+      "sources": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 9,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "lane": "app",
+      "col": 1,
+      "type": "backend",
+      "icon": "lock",
+      "label": "Require platform admin",
+      "sublabel": "Other users return to dashboard",
+      "sources": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 9,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "lane": "data",
+      "col": 2,
+      "type": "database",
+      "icon": "database",
+      "label": "Load platform records",
+      "sublabel": "Businesses, memberships and audit",
+      "sources": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 14,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "toggle",
+      "lane": "people",
+      "col": 3,
+      "type": "frontend",
+      "icon": "edit",
+      "label": "Request suspension change",
+      "sublabel": "Suspend or reactivate company",
+      "sources": [
+        {
+          "path": "my-app/app/platform-admin/suspension-control.tsx",
+          "line": 8,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "lane": "app",
+      "col": 3,
+      "type": "backend",
+      "icon": "gateway",
+      "label": "Validate request",
+      "sublabel": "Signed-in actor and boolean status",
+      "sources": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 5,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "protect",
+      "lane": "app",
+      "col": 4,
+      "type": "backend",
+      "icon": "security",
+      "label": "Check protected companies",
+      "sublabel": "Admin member or actor's company",
+      "sources": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 14,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "lane": "data",
+      "col": 5,
+      "type": "database",
+      "icon": "sync",
+      "label": "Set suspension status",
+      "sublabel": "Database RPC",
+      "sources": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 25,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "not_admin",
+      "lane": "EX",
+      "col": 1,
+      "type": "security",
+      "icon": "failure",
+      "label": "Admin access denied",
+      "sublabel": "Redirect away from admin view",
+      "sources": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 11,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "protected",
+      "lane": "EX",
+      "col": 4,
+      "type": "security",
+      "icon": "failure",
+      "label": "Suspension blocked",
+      "sublabel": "Protected membership or own company",
+      "sources": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 19,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "write_error",
+      "lane": "EX",
+      "col": 5,
+      "type": "security",
+      "icon": "failure",
+      "label": "Status update failed",
+      "sublabel": "Return database error",
+      "sources": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 25,
+          "end_line": 27
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "screen",
+      "to": "guard",
+      "label": "Load page",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 9,
+          "end_line": 14
+        }
+      ],
+      "id": "edge-11951936edb6b40f1540"
+    },
+    {
+      "from": "guard",
+      "to": "load",
+      "label": "Authorized admin",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 11,
+          "end_line": 21
+        }
+      ],
+      "id": "edge-8df43832d808d86baaae"
+    },
+    {
+      "from": "load",
+      "to": "toggle",
+      "label": "Show company controls",
+      "role": "branch",
+      "citations": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 14,
+          "end_line": 24
+        },
+        {
+          "path": "my-app/app/platform-admin/suspension-control.tsx",
+          "line": 8,
+          "end_line": 14
+        }
+      ],
+      "id": "edge-742d746c2b9ef6a716be"
+    },
+    {
+      "from": "toggle",
+      "to": "route",
+      "label": "PATCH status",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/platform-admin/suspension-control.tsx",
+          "line": 8,
+          "end_line": 12
+        }
+      ],
+      "id": "edge-a97264ed89ce469502d8"
+    },
+    {
+      "from": "route",
+      "to": "protect",
+      "label": "Validate actor and request",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 5,
+          "end_line": 13
+        }
+      ],
+      "id": "edge-83d886d0123dd8bdfac6"
+    },
+    {
+      "from": "protect",
+      "to": "write",
+      "label": "Protection checks pass",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 14,
+          "end_line": 25
+        }
+      ],
+      "id": "edge-86c3cc98f4fba4701b90"
+    },
+    {
+      "from": "guard",
+      "to": "not_admin",
+      "label": "Not a platform admin",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/platform-admin/page.tsx",
+          "line": 11,
+          "end_line": 14
+        }
+      ],
+      "id": "edge-59bcb7e4572fe2015e70"
+    },
+    {
+      "from": "protect",
+      "to": "protected",
+      "label": "Admin member or own company",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 19,
+          "end_line": 23
+        }
+      ],
+      "id": "edge-f9a3e7420f2e4882e9e9"
+    },
+    {
+      "from": "write",
+      "to": "write_error",
+      "label": "RPC error",
+      "role": "error",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "my-app/app/api/platform-admin/businesses/[id]/suspension/route.ts",
+          "line": 25,
+          "end_line": 27
+        }
+      ],
+      "id": "edge-f12733ad25199b211cb0"
+    }
+  ],
+  "schema_version": 2,
+  "diagram_type": "workflow"
+}

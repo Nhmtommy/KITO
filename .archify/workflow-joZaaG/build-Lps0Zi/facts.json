@@ -1,0 +1,366 @@
+{
+  "session": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\session-2b1037311dcd531b6314813ebd71301ad6397a131109ac5ef0ac72af89fdef43.json",
+  "coverage": [
+    {
+      "id": "Q1",
+      "text": "Diagram the application's complete user and data flow. Cover public entry and authentication"
+    },
+    {
+      "id": "Q2",
+      "text": "workspace selection and access guards"
+    },
+    {
+      "id": "Q3",
+      "text": "core dashboard/client/proforma document operations"
+    },
+    {
+      "id": "Q4",
+      "text": "team administration"
+    },
+    {
+      "id": "Q5",
+      "text": "platform-admin suspension"
+    },
+    {
+      "id": "Q6",
+      "text": "Supabase persistence"
+    },
+    {
+      "id": "Q7",
+      "text": "and significant failure paths. Base all steps on source evidence and identify optional or legacy modules separately."
+    }
+  ],
+  "patch": {
+    "meta": {
+      "title": "Platform administration and suspension"
+    },
+    "lanes": [
+      {
+        "id": "people",
+        "label": "Platform admin"
+      },
+      {
+        "id": "app",
+        "label": "Kito"
+      },
+      {
+        "id": "data",
+        "label": "Supabase"
+      },
+      {
+        "id": "EX",
+        "label": "Denied or failed",
+        "variant": "exception"
+      }
+    ],
+    "mainPath": [
+      "screen",
+      "guard",
+      "load",
+      "toggle",
+      "route",
+      "protect",
+      "write"
+    ],
+    "nodes": [
+      {
+        "id": "screen",
+        "lane": "app",
+        "col": 0,
+        "type": "frontend",
+        "icon": "eye",
+        "label": "Open admin overview",
+        "sublabel": "Companies, accounts and audit",
+        "sources": [
+          "E1:9-28"
+        ]
+      },
+      {
+        "id": "guard",
+        "lane": "app",
+        "col": 1,
+        "type": "backend",
+        "icon": "lock",
+        "label": "Require platform admin",
+        "sublabel": "Other users return to dashboard",
+        "sources": [
+          "E1:9-14"
+        ]
+      },
+      {
+        "id": "load",
+        "lane": "data",
+        "col": 2,
+        "type": "database",
+        "icon": "database",
+        "label": "Load platform records",
+        "sublabel": "Businesses, memberships and audit",
+        "sources": [
+          "E1:14-22"
+        ]
+      },
+      {
+        "id": "toggle",
+        "lane": "people",
+        "col": 3,
+        "type": "frontend",
+        "icon": "edit",
+        "label": "Request suspension change",
+        "sublabel": "Suspend or reactivate company",
+        "sources": [
+          "E8:8-14"
+        ]
+      },
+      {
+        "id": "route",
+        "lane": "app",
+        "col": 3,
+        "type": "backend",
+        "icon": "gateway",
+        "label": "Validate request",
+        "sublabel": "Signed-in actor and boolean status",
+        "sources": [
+          "E3:5-13"
+        ]
+      },
+      {
+        "id": "protect",
+        "lane": "app",
+        "col": 4,
+        "type": "backend",
+        "icon": "security",
+        "label": "Check protected companies",
+        "sublabel": "Admin member or actor's company",
+        "sources": [
+          "E3:14-24"
+        ]
+      },
+      {
+        "id": "write",
+        "lane": "data",
+        "col": 5,
+        "type": "database",
+        "icon": "sync",
+        "label": "Set suspension status",
+        "sublabel": "Database RPC",
+        "sources": [
+          "E3:25-27"
+        ]
+      },
+      {
+        "id": "not_admin",
+        "lane": "EX",
+        "col": 1,
+        "type": "security",
+        "icon": "failure",
+        "label": "Admin access denied",
+        "sublabel": "Redirect away from admin view",
+        "sources": [
+          "E1:11-14"
+        ]
+      },
+      {
+        "id": "protected",
+        "lane": "EX",
+        "col": 4,
+        "type": "security",
+        "icon": "failure",
+        "label": "Suspension blocked",
+        "sublabel": "Protected membership or own company",
+        "sources": [
+          "E3:19-23"
+        ]
+      },
+      {
+        "id": "write_error",
+        "lane": "EX",
+        "col": 5,
+        "type": "security",
+        "icon": "failure",
+        "label": "Status update failed",
+        "sublabel": "Return database error",
+        "sources": [
+          "E3:25-27"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "screen",
+        "to": "guard",
+        "label": "Load page",
+        "variant": "emphasis",
+        "citations": [
+          "E1:9-14"
+        ]
+      },
+      {
+        "from": "guard",
+        "to": "load",
+        "label": "Authorized admin",
+        "variant": "emphasis",
+        "citations": [
+          "E1:11-21"
+        ]
+      },
+      {
+        "from": "load",
+        "to": "toggle",
+        "label": "Show company controls",
+        "role": "branch",
+        "citations": [
+          "E1:14-24",
+          "E8:8-14"
+        ]
+      },
+      {
+        "from": "toggle",
+        "to": "route",
+        "label": "PATCH status",
+        "variant": "emphasis",
+        "citations": [
+          "E8:8-12"
+        ]
+      },
+      {
+        "from": "route",
+        "to": "protect",
+        "label": "Validate actor and request",
+        "variant": "emphasis",
+        "citations": [
+          "E3:5-13"
+        ]
+      },
+      {
+        "from": "protect",
+        "to": "write",
+        "label": "Protection checks pass",
+        "variant": "emphasis",
+        "citations": [
+          "E3:14-25"
+        ]
+      },
+      {
+        "from": "guard",
+        "to": "not_admin",
+        "label": "Not a platform admin",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E1:11-14"
+        ]
+      },
+      {
+        "from": "protect",
+        "to": "protected",
+        "label": "Admin member or own company",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E3:19-23"
+        ]
+      },
+      {
+        "from": "write",
+        "to": "write_error",
+        "label": "RPC error",
+        "role": "error",
+        "variant": "security",
+        "citations": [
+          "E3:25-27"
+        ]
+      }
+    ],
+    "coverage": {
+      "Q1": {
+        "excluded": "Sign-in and workspace setup are in flow-auth-workspace.html"
+      },
+      "Q2": {
+        "excluded": "Workspace setup is in flow-auth-workspace.html"
+      },
+      "Q3": {
+        "excluded": "Proforma operations are in flow-proforma.html"
+      },
+      "Q4": {
+        "excluded": "Team invitations are in flow-team.html"
+      },
+      "Q5": [
+        "screen",
+        "guard",
+        "load",
+        "toggle",
+        "route",
+        "protect",
+        "write",
+        "not_admin",
+        "protected",
+        "write_error"
+      ],
+      "Q6": [
+        "load",
+        "write"
+      ],
+      "Q7": [
+        "not_admin",
+        "protected",
+        "write_error"
+      ]
+    }
+  },
+  "briefCoverage": [
+    {
+      "id": "Q1",
+      "status": "excluded",
+      "reason": "Sign-in and workspace setup are in flow-auth-workspace.html"
+    },
+    {
+      "id": "Q2",
+      "status": "excluded",
+      "reason": "Workspace setup is in flow-auth-workspace.html"
+    },
+    {
+      "id": "Q3",
+      "status": "excluded",
+      "reason": "Proforma operations are in flow-proforma.html"
+    },
+    {
+      "id": "Q4",
+      "status": "excluded",
+      "reason": "Team invitations are in flow-team.html"
+    },
+    {
+      "id": "Q5",
+      "status": "answered",
+      "items": [
+        "screen",
+        "guard",
+        "load",
+        "toggle",
+        "route",
+        "protect",
+        "write",
+        "not_admin",
+        "protected",
+        "write_error"
+      ]
+    },
+    {
+      "id": "Q6",
+      "status": "answered",
+      "items": [
+        "load",
+        "write"
+      ]
+    },
+    {
+      "id": "Q7",
+      "status": "answered",
+      "items": [
+        "not_admin",
+        "protected",
+        "write_error"
+      ]
+    }
+  ],
+  "omitted": []
+}

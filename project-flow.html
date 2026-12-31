@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kito project flow diagrams</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: #0d1817; color: #e8f1ef; }
+    body { max-width: 850px; margin: 0 auto; padding: 48px 24px; }
+    h1 { margin: 0 0 12px; font-size: clamp(2rem, 5vw, 3rem); }
+    p { color: #afc3bf; line-height: 1.6; }
+    ul { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 28px; }
+    a { display: block; padding: 18px 20px; border: 1px solid #31514a; border-radius: 14px; color: #bff6df; text-decoration: none; background: #142421; }
+    a:hover, a:focus-visible { border-color: #5ee0ac; background: #1a302b; }
+    small { display: block; color: #afc3bf; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Kito project flow</h1>
+  <p>Open the overview first, then use the focused diagrams for the main user and admin paths. The standalone Second app is included in the overview.</p>
+  <ul>
+    <li><a href="project-overview.html">Project architecture overview<small>Next.js, Supabase, PDF/PWA and the separate Express/SQLite app</small></a></li>
+    <li><a href="flow-auth-workspace.html">Sign-in and workspace setup<small>Authentication, company access, office selection and business profile setup</small></a></li>
+    <li><a href="flow-proforma.html">Customer and proforma flow<small>Form, validation, save, preview, confirm and PDF export</small></a></li>
+    <li><a href="flow-team.html">Team invitations and access<small>Role and office guards, invitation record and optional auth email</small></a></li>
+    <li><a href="flow-admin.html">Platform administration<small>Admin access, company data and suspension protections</small></a></li>
+    <li><a href="flow-second-app.html">Standalone Second app<small>Express routes, invoice transactions, SQLite storage and returned invoice data</small></a></li>
+  </ul>
+</body>
+</html>
+

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a0d1361f-ea79-4d96-829e-b385d8057b85",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-DsbXYI\\candidate.json",
+  "output": "D:\\Programming\\PROJECTS\\Business Projects\\BRAKES PRICES\\KITO\\.archify\\workflow-joZaaG\\build-DsbXYI\\workflow.html",
+  "specification": {
+    "sha256": "71283ce1c3eb88740738378d9e06c4ac1d43458074ec85d30b808665f9562f39",
+    "bytes": 6172
+  },
+  "artifact": {
+    "sha256": "e4048a9143dd932ef844bb70622f98be7220000e86bb82b3ebf85e9bb2bfd1a8",
+    "bytes": 878319
+  }
+}
